@@ -10810,7 +10810,7 @@ async function trolleyBuild(){
         });
         ROWS.forEach((r,i)=>{ const src=artModels[i]; if(!src) return;   // メイン画面で 読んだ 出土品（形と画像は 共有）
             const ud=src.userData; src.userData={}; const hi=src.clone(); src.userData=ud;
-            hi.position.set(0,0,0); hi.rotation.set(0,0,0); hi.scale.setScalar(1);
+            hi.position.set(0,0,0); hi.rotation.set(0,0,0); hi.scale.setScalar(1); hi.visible=true;   // メイン画面の 出土品は 掘るまで かくしてあるので、その 状態を うつさない
             const o=new THREE.Group(); o.add(hi); o.scale.setScalar(S); o.updateMatrixWorld(true);   // 軽い 形は liteFill で 足す
             const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new THREE.Vector3());
             o.userData.bw=Math.hypot(sz.x, sz.z)/2; o.userData.bh=sz.y/2; o.userData.c=bb.getCenter(new THREE.Vector3());   // 画面の 発掘で 置く 大きさ（回しても はみ出さない 横はば・高さの 半分）・中心
@@ -11562,7 +11562,7 @@ async function trolleyBuild(){
         renderer.render(tScene, cam);
     }
     // ---- 準備：遺跡（メイン画面と 形・画像を 共有）・コース・出土品・説明パネル（メイン画面の 準備の あとに 裏で）----
-    if(siteRoot){ const st=siteRoot.clone(); st.position.set(0,0,0); st.rotation.set(0,-Math.PI/2,0); st.scale.setScalar(1);
+    if(siteRoot){ const st=siteRoot.clone(); st.position.set(0,0,0); st.rotation.set(0,-Math.PI/2,0); st.scale.setScalar(1); st.visible=true;   // メイン画面で かくしていても トロッコでは 見せる
         const own=m=>{ const k=m.clone(), a=m.userData._sa0; if(a){ k.transparent=a.t; k.opacity=a.o; k.depthWrite=a.dw; } k.userData={}; return k; };   // 会場設定の 透過率は 使わない
         st.traverse(o=>{ if(o.isMesh && o.material){ o.renderOrder=0; o.material=Array.isArray(o.material) ? o.material.map(own) : own(o.material); } });
         await pause(); st.traverse(o=>{ if(o.isMesh){ const g=liteGeo(o.geometry, LITE_SITE); if(g) o.geometry=g; } });   // 高い 所から 見るので 軽い 形で
