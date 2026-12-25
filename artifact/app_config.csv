@@ -5,16 +5,26 @@ subtitle,歩いて探して、出土品を掘り当てよう,タイトルの下�
 siteName,越前国府,遺跡の名前（あそび方の説明に出す。空なら出さない）
 cardLabel,越前国府発掘カード,出土品カードの左上の名称
 siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu3.glb,遺構モデル（GLB）。空なら「VR・ARで ほんかくはっくつ」と おまけ（トロッコ）を出さない
+sitesCsv,,遺構モデルを 2つ以上 並べる 時の いちらん（例：sites.csv。列は no・name・url・x・y・z・rotation・scale・desc・link）。書くと siteUrl・siteDesc・siteLink は 使わない
 artifactBase,https://echizencity.github.io/opendata/kokufuhakkutsu3/,出土品モデル（dig_spots.csv の model）の場所。空なら このアプリの場所
 panelBase,,説明パネルの画像（dig_spots.csv の image）の場所。空なら artifactBase と同じ
-modelsCsv,,models.csv（説明文・関連URL・遺構の行）。空なら artifactBase の models.csv
+modelsCsv,https://echizencity.github.io/opendata/kokufuhakkutsu3/models.csv,models.csv（説明文・関連URL・遺構の行）。空なら 使わない（説明・関連URLは dig_spots.csv の desc・url、遺構は siteDesc・siteLink）
 digSpotsCsv,dig_spots.csv,出土品の いちらん（index.html からの場所か URL）
 sitePrefix,遺構,models.csv で 遺構の行とみなす 名前の頭
 siteYOffset,0,遺構の高さの微調整（m）
+siteRotation,-90,遺構の むき（度。上から 見て 左回りが ＋）
+siteDesc,,遺構の 説明（モデルを みよう で 出す。models.csv に 遺構の 行が ある時は そちら。sitesCsv の 時は その desc）
+siteLink,,遺構の 関連URL（モデルを みよう で 出す。models.csv に 遺構の 行が ある時は そちら。sitesCsv の 時は その link）
 digSpotFallbackScale,3,遺構を読めない時の 発掘場所の倍率
 dataCredit,越前市（越前市オープンデータ）,出土品・遺構の データ（3Dモデル・画像・説明文）の 出典（ライセンス・権利の 画面に 出す）
 dataLicense,,その ライセンス（例：CC BY 4.0）。空なら「利用条件は 提供元の 定めに したがいます」と 出す
 dataUrl,https://github.com/echizencity/opendata,出典の URL（ライセンス・権利の 画面に リンクで 出す）
+areaColor,#ffcc33,掘ると 光る 範囲（dig_spots.csv の area）の 色（#rrggbb など）
+sphereColorModel,#00ffff,球の 色（出土品モデルの ある 地点）：ほんかくはっくつ の 見学・トロッコ。空なら #00ffff（水色）
+sphereColorArea,#ffffff,球の 色（モデルの ない 地点＝おすと 範囲が 光る 地点）：ほんかくはっくつ の 見学・トロッコ。空なら #ffffff（白）
+overviewImage,40000_kokufuhakkutsu3.png,ほんかくはっくつ：遺跡全体の説明パネル（panelBase からの場所か URL。遺構の 長い方の 両はしに 2まい）。空なら出さない
+overviewSize,100,ほんかくはっくつ：遺跡全体の説明パネルの 大きさ（%。100＝遺構の 短い方の 半分の 高さ。10〜400）
+panelsCsv,,遺跡全体の説明パネルを 何まいでも 好きな 場所・むきに 置く 時の いちらん（例：panels.csv）。空なら overviewImage・trolleyOverviewImage の 自動の 2まい
 trolleyOverviewImage,40000_kokufuhakkutsu3.png,トロッコ：遺跡全体の説明パネル（panelBase からの場所か URL）。空なら出さない
 trolleySiteScale,5,トロッコ：遺構の 大きさ（倍率。1〜10）
 trolleySiteRotation,0,トロッコ：遺構の むき（度。上から 見て 左回りが ＋。-180〜180）

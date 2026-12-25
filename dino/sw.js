@@ -1,10 +1,11 @@
 // 端末への保存（Service Worker）：index.html から登録される。
 //   lib＝ライブラリ（lib・coloring と外部の予備）
 //   一度読んだファイルは端末に保存し、次からは端末のものを使う（ページ本体は、つながる時はネットの最新を使う）
-//   保存場所の名前は index.html の storeCacheName と同じ（出土品版・恐竜版は 版の名前を付けて、同じサイトに置いた ほかの版と分ける）
+//   保存場所の名前は index.html の storeCacheName と同じ（版の名前と フォルダで、同じサイトに置いた ほかの版・ほかの フォルダの アプリと分ける）
 const BASE = new URL("./", self.location.href).href;
 const CDN = ["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@", "https://cdn.jsdelivr.net/npm/js-aruco2@"];
-const NAME = c => "quest-" + "dino-" + c;
+const DIR = new URL(BASE).pathname.replace(/^\/+|\/+$/g, "");   // このアプリの フォルダ（同じサイトの ほかの フォルダに 置いた アプリと 分ける）
+const NAME = c => "quest-" + "dino-" + (DIR ? DIR + "|" : "") + c;
 
 function catOf(url) {
   if (url.startsWith(BASE)) {

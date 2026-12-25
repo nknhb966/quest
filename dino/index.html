@@ -1084,7 +1084,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <span class="mini">
       <span class="k">W A S D</span> 歩く
       <span class="k">マウス</span> 見回す（クリックで視点固定）
-      <span class="k">左クリック</span> 掘る
+      <span class="k">左クリック</span> <span id="dClickLbl">掘る</span>
     </span>
     <span style="flex-basis:100%;width:100%;height:0"></span>
     <button id="taCardBtn" style="display:none;">カードを見る</button>
@@ -1816,7 +1816,7 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
                 <li><b>2ほんゆび</b>で ひねる → むきを かえる</li>
                 <li><b>2ほんゆび</b>で つまむ／ひろげる → ちいさく／おおきく（ぬりえの おおきさの ときは かわらないよ）</li>
                 <li><b>ゆかを タップ</b> → その ばしょへ いどう</li>
-                <li><b>きょうりゅうを タップ</b> → よろこぶ</li>
+                <li class="mvDogOnly"><b>きょうりゅうを タップ</b> → よろこぶ</li>
             </ul>
             <button id="lphHelpOk">OK</button>
         </div>
@@ -4203,9 +4203,52 @@ import * as THREE from "three";
 import {VRButton} from "three/addons/webxr/VRButton.js";
 import {ARButton} from "three/addons/webxr/ARButton.js";
 window.__qMain=true; { const e=document.getElementById("qLibErr"); if(e) e.remove(); }   // three.js が読めて、本体が動き出した（読み込み先は上の import map の所）
-// 端末に保存する時の名前の頭（localStorage・IndexedDB・Cache Storage）。出土品版・恐竜版は 版の名前を付けて、同じサイトに置いた ほかの版と分ける（統合版は 付けない）
-const SAVE_PREFIX="dino-";
+// 端末に保存する時の名前の頭（localStorage・IndexedDB・Cache Storage）
+//   版の名前（出土品版・恐竜版。統合版は 付けない）＋このページの フォルダ（同じサイトの ほかの フォルダに 置いた アプリと 分ける。sw.js の NAME も 同じ）
+const SAVE_BUILD="dino-";
+const SAVE_DIR=location.pathname.replace(/[^/]*$/, "").replace(/^\/+|\/+$/g, "");
+const CACHE_PREFIX=SAVE_BUILD+(SAVE_DIR ? SAVE_DIR+"|" : "");
+const SAVE_PREFIX=CACHE_PREFIX;
 const LS={ getItem:k=>localStorage.getItem(SAVE_PREFIX+k), setItem:(k,v)=>localStorage.setItem(SAVE_PREFIX+k, v), removeItem:k=>localStorage.removeItem(SAVE_PREFIX+k) };
+if(CACHE_PREFIX!==SAVE_BUILD) await nsMoveOld();
+async function nsMoveOld(){   // フォルダで 分ける前（版の名前だけ）に 保存した データを、はじめに 開いた フォルダの アプリが 1回だけ 引き継ぐ
+    const mark="quest-ns-moved|"+SAVE_BUILD;
+    try{ if(localStorage.getItem(mark)!==null) return; localStorage.setItem(mark, SAVE_DIR); }catch(_){ return; }
+    const keys=[]; try{ for(let i=0;i<localStorage.length;i++) keys.push(localStorage.key(i)); }catch(_){ }
+    for(const k of keys){
+        if(!k || !k.startsWith(SAVE_BUILD) || k.startsWith("quest-ns-moved|")) continue;
+        const r=k.slice(SAVE_BUILD.length); if(!r || r.includes("|") || (!SAVE_BUILD && /^(artifact|dino)-/.test(k))) continue;
+        try{ if(localStorage.getItem(CACHE_PREFIX+r)===null) localStorage.setItem(CACHE_PREFIX+r, localStorage.getItem(k)); }catch(_){ }
+    }
+    try{ if(typeof caches!=="undefined" && window.isSecureContext) for(const cat of ["site","art","lib"]){
+        const from="quest-"+SAVE_BUILD+cat; if(!(await caches.has(from))) continue;
+        const a=await caches.open(from), b=await caches.open("quest-"+CACHE_PREFIX+cat);
+        for(const req of await a.keys()){ try{ const res=await a.match(req); if(res && !(await b.match(req))) await b.put(req, res); }catch(_){ } }
+        await caches.delete(from);
+    } }catch(_){ }
+    try{ if(window.indexedDB && indexedDB.databases){ const have=new Set((await indexedDB.databases()).map(d=>d.name));
+        for(const n of ["nurieScanCache", "nurieEventCards"]) if(have.has(SAVE_BUILD+n) && !have.has(CACHE_PREFIX+n)) await idbCopy(SAVE_BUILD+n, CACHE_PREFIX+n);
+    } }catch(_){ }
+}
+function idbOpen(name, ver, up){ return new Promise(res=>{ try{ const q=ver ? indexedDB.open(name, ver) : indexedDB.open(name);
+    if(up) q.onupgradeneeded=()=>up(q.result, q.transaction); q.onsuccess=()=>res(q.result); q.onerror=q.onblocked=()=>res(null); }catch(_){ res(null); } }); }
+async function idbCopy(from, to){   // IndexedDB を まるごと 写す（入れ物の 作りも 同じに）
+    const a=await idbOpen(from); if(!a) return;
+    try{
+        const names=[...a.objectStoreNames], spec={};
+        if(names.length){ const tx=a.transaction(names, "readonly"); for(const n of names){ const st=tx.objectStore(n); spec[n]={ keyPath:st.keyPath, autoIncrement:st.autoIncrement }; } }
+        const b=await idbOpen(to, a.version, db=>{ for(const n of names) if(!db.objectStoreNames.contains(n)) db.createObjectStore(n, spec[n].keyPath ? spec[n] : { autoIncrement:spec[n].autoIncrement }); });
+        if(!b) return;
+        for(const n of names){
+            const rows=await new Promise(res=>{ const out=[], q=a.transaction(n, "readonly").objectStore(n).openCursor();
+                q.onsuccess=()=>{ const c=q.result; if(c){ out.push([c.primaryKey, c.value]); c.continue(); } else res(out); }; q.onerror=()=>res(out); });
+            await new Promise(res=>{ const tx=b.transaction(n, "readwrite"), st=tx.objectStore(n);
+                for(const [k, v] of rows){ try{ if(spec[n].keyPath) st.put(v); else st.put(v, k); }catch(_){ } }
+                tx.oncomplete=tx.onerror=tx.onabort=()=>res(); });
+        }
+        b.close();
+    }finally{ a.close(); }
+}
 const VENUE_KEY="venue_v1";   // 会場設定（この端末に保存）。無い項目は 端末ごとの初期値
 let VENUE_SAVED={}; try{ VENUE_SAVED=JSON.parse(LS.getItem(VENUE_KEY)||"{}")||{}; }catch(_){ VENUE_SAVED={}; }
 // イベント用カード作成（?cardDebug=2）：ぬりえの読み取りとカード作りだけを行う。ゲーム（恐竜の事前生成、
@@ -4661,7 +4704,7 @@ const STORE_CATS=[
     { id:"lib",  label:"🧩 ライブラリ", from:"このアプリの lib・coloring（three.js・model-viewer・ぬりえ）と ページ本体" },
 ];
 function storeAbs(u){ try{ return new URL(u, location.href).href.split("#")[0]; }catch(_){ return ""; } }
-function storeCacheName(cat){ return "quest-"+SAVE_PREFIX+cat; }   // sw.js の NAME と同じ
+function storeCacheName(cat){ return "quest-"+CACHE_PREFIX+cat; }   // sw.js の NAME と同じ（つくっている遺跡でも 同じ）
 function storeSwActive(){ try{ return !!(navigator.serviceWorker && navigator.serviceWorker.controller); }catch(_){ return false; } }
 async function storeOpen(cat){ if(!STORE_OK) return null; try{ return await caches.open(storeCacheName(cat)); }catch(_){ return null; } }
 async function storeMatch(c, url){ try{ return (await c.match(url, { ignoreVary:true })) || null; }catch(_){ return null; } }
@@ -6703,7 +6746,7 @@ function buildHologram(idx){
         // モデルも透明パス(transparent)＋renderOrder1100 にして暗幕の後に描画（不透明のままだと暗幕に覆われて暗くなる）。
         model.traverse(o=>{ if(o.isMesh && o.material){
             const wasArr=Array.isArray(o.material);
-            const arr=(wasArr?o.material:[o.material]).map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity!==undefined?m.opacity:1); c.depthTest=true; c.depthWrite=true; return c; });
+            const arr=(wasArr?o.material:[o.material]).map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity!==undefined?m.opacity:1); c.depthTest=true; c.depthWrite=!m.userData.glow; return c; });
             o.material=wasArr?arr:arr[0]; o.renderOrder=1100;
         }});
         const sz=bb.getSize(new THREE.Vector3()), rad=0.5*Math.hypot(sz.x, sz.z);   // 回しても カードに かからない 横の はば
@@ -7960,7 +8003,7 @@ function askDog(){
         bubble.say(_m, 2000);
         return;
     }
-    const t = GAME.targets.find(x=>!x.discovered) || GAME.targets[0];
+    const t = (GAME.targets.find(x=>!x.discovered) || GAME.targets[0]);   // 
     if(!t){ sfxBark(); bubble.say(dexFoundCount()>=targetN() ? line("done") : line("again"), 1800); return; }
     if(digBusy){ sfxBark(); bubble.say(line("here"), 1600); return; }   // 発掘中は新しいヒントを出さない
     const hitProb = Math.min(1, t.diff.dogRel + petBoost);   // 撫でるほど当たりやすい
@@ -8211,7 +8254,7 @@ function updateRecoVisibility(){   // オン＝モードと札（＋オンでも
     const off=!on, rareOk=cardRareOk();
     show("optReco", true); show("optMode", true);
     show("optTimeLimit", off && !col);                      // タイムアタック・発掘チャレンジ（3ターン目）
-    show("optDifficulty", off && !ch);
+    show("optDifficulty", off && !ch);   // 
     show("optBuddy", off && !ch);
     show("optCard", off && !ch);
     { const b=document.querySelector('#segCard button[data-v="rare"]'); if(b) b.style.display=rareOk ? "" : "none"; }
@@ -8472,7 +8515,7 @@ function startGame(desktop){
     updateGoal(); dexPanel.draw(); updateTAButton();
     bubble.say(line("start"), 2600);
     if(TABAR.on){ showCenterHint("ひかっている ブロックを タッチで ほる", 4600); }
-    else if(IS_TOUCH && desktop){ showCenterHint("左で移動／右をなぞって見回す／ブロックをタップで発掘"+(noBuddy()? "" : "・相棒をタップでなでる"), 4600); }
+    else if(IS_TOUCH && desktop){ showCenterHint("左で移動／右をなぞって見回す／"+("ブロックをタップで発掘")+(noBuddy()? "" : "・相棒をタップでなでる"), 4600); }
     if(typeof updateBuddyStandbyUI==="function") updateBuddyStandbyUI();
     unlockAudio();
 }
@@ -12715,7 +12758,7 @@ function handleVRDig(){
         }
     }
     toolActive = showTool;
-    toolHolder.visible = GAME.active && showTool;
+    toolHolder.visible = GAME.active && showTool;   // 
     // A=犬に聞く／ Ｙ長押し=図鑑リセット（左手）
     for(const src of s.inputSources){
         if(src.handedness==="right" && src.gamepad){
@@ -12911,7 +12954,7 @@ function updateDog(dt, now){
     {
         const now2=performance.now();
         let nearBlk=false;
-        for(const t of GAME.targets){ if(t && t.discovered && !t.done && Math.hypot(playerPos.x-t.pos.x, playerPos.z-t.pos.z) < DOG_STAY_R){ nearBlk=true; break; } }
+        for(const t of GAME.targets){ if(t && t.discovered && !t.done && Math.hypot(playerPos.x-t.pos.x, playerPos.z-t.pos.z) < DOG_STAY_R){ nearBlk=true; break; } }   // 
         digBusy = nearBlk || (digBusyUntil>0 && now2 < digBusyUntil);
     }
     // 相棒が「プレイヤーを向いて待っている」状態か（撫でられる条件）
