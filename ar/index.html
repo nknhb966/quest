@@ -32,7 +32,7 @@ button:disabled{ cursor:default; opacity:.45; }
 .screen{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom)); background:linear-gradient(160deg,#173f4d,#0b1820 72%); overflow:auto; }
 .card{ width:min(460px,100%); margin:auto 0; background:#fff; border-radius:18px; padding:22px 20px 14px; box-shadow:0 10px 40px rgba(0,0,0,.35); text-align:center; }
 .card h1{ font-size:21px; margin:0 0 4px; line-height:1.4; }
-.card .sub{ margin:0 0 14px; color:#4f5f6c; font-size:14px; }
+.card .sub{ margin:0 0 14px; min-height:1.4em; color:#4f5f6c; font-size:14px; }
 .prog{ height:8px; border-radius:99px; background:#e3ebef; overflow:hidden; margin:6px 0 4px; }
 #stBar{ height:100%; width:0; background:#00a3b4; transition:width .2s; }
 .small{ font-size:13px; color:#56636e; margin:4px 0; line-height:1.6; }
@@ -50,6 +50,7 @@ button:disabled{ cursor:default; opacity:.45; }
 .dev .t{ font-weight:700; color:#7a5a12; margin-bottom:6px; font-size:14px; }
 .dev .btn2{ font-size:14px; }
 .dev label{ display:block; font-size:13px; margin:6px 0; }
+.dev .d{ font-size:12px; color:#6b5a33; margin:2px 0 8px; line-height:1.5; }
 
 /* AR の間の画面 */
 #hud{ position:absolute; inset:0; }
@@ -126,7 +127,7 @@ button:disabled{ cursor:default; opacity:.45; }
   <div id="start" class="screen">
     <div class="card">
       <h1>越前国府発掘プロジェクトAR</h1>
-      <p class="sub" id="stSub">～越前国府跡発掘調査～</p>
+      <p class="sub" id="stSub"></p>
       <div class="prog"><div id="stBar"></div></div>
       <p class="small" id="stLoad">読み込み中…</p>
       <div class="geo" id="stGeo">現在地を確認しています…</div>
@@ -136,7 +137,9 @@ button:disabled{ cursor:default; opacity:.45; }
       <div class="dev" id="stDev" hidden>
         <div class="t">🛠 開発モード（?dev=1）：どこにいても見られます</div>
         <button class="btn2" id="dvOnsite" style="width:100%" disabled>📍 現地として表示</button>
+        <p class="d">ふだん現地で始めた時と同じです。ar_config.csv の siteBearing（方位）を書くと、方位センサーで遺構の向きを合わせます（空なら、始めた時に向いている方向に置きます）。</p>
         <div class="row"><button class="btn2" id="dvAny" disabled>🏠 どこでも：目の前に置く</button><select id="dvScale" class="btn2" style="flex:0 0 6.5em"></select></div>
+        <p class="d">方位は使わず、向いている方向に置きます。1/2〜1/20 は小さな模型になります。Android は床をタップした所に遺構のまん中を置きます（iPhone の 1/1 は 現地として表示 と同じ見え方です）。</p>
         <button class="btn2" id="dvScreen" style="width:100%" disabled>🖥 画面だけ（カメラなし）</button>
         <label><input type="checkbox" id="dvCam"> Android でも「カメラ映像＋傾き」の方式で見る</label>
         <button class="btn2" id="dvPanelBtn" style="width:100%">🛠 開発パネル</button>
@@ -245,6 +248,7 @@ key,value,memo
 dataBase,https://echizencity.github.io/opendata/kokufuhakkutsu/,遺構・出土品・画像を置いた場所（下のファイル名は ここからの場所。https:// から書けば そのまま使う）
 siteUrl,00101_kokufuhakkutsu_small.glb,遺構モデル（GLB）
 siteTitle,越前国府発掘プロジェクト,遺構表示 での 遺構の名前
+subtitle,～越前国府跡発掘調査2023～,はじめの画面と 概要 の サブタイトル（空なら locations.csv の subtitle）
 overviewCsv,locations.csv,概要（1行目の title・subtitle・description・image・url を出す）
 spotsCsv,ar_spots.csv,地点の CSV（index.html と同じ場所からの位置。読めない時は index.html の中の値）
 lat,35.905512,現地の中心（緯度）
@@ -433,7 +437,7 @@ const labelsGroup=new THREE.Group(); container.add(labelsGroup);
 const overviewGroup=new THREE.Group(); container.add(overviewGroup);
 const controllers=[0,1].map(i=>{ const c=renderer.xr.getController(i); rig.add(c); return c; });   // WebXR の入力（スマートフォンは画面のタップ、ゴーグルは左右のコントローラー）
 const gltfLoader=new GLTFLoader();
-const ASSETS={ site:null, models:new Map(), tex:new Map(), overview:null };
+const ASSETS={ site:null, models:new Map(), modelBox:new Map(), tex:new Map(), overview:null };
 let OVERVIEW=null;   // locations.csv の1行目
 
 /* ===== 読み込み（端末にも保存。sw.js と同じ保存場所） ===== */
@@ -470,7 +474,7 @@ const SPH_GEO=new THREE.SphereGeometry(0.111, 24, 16);   // 球（もとの AR �
 const HIT_GEO=new THREE.SphereGeometry(1, 12, 8);
 const HIT_MAT=new THREE.MeshBasicMaterial({ visible:false });
 const PLANE_GEO=new THREE.PlaneGeometry(1, 1);
-const MODEL_RISE=0.333, ANIM_MS=2000, SPIN_MS=20000;   // 出土品：球から 0.33m 上へ 2秒で出て、20秒で1回転
+const MODEL_RISE=0.333, ANIM_MS=2000, SPIN_MS=20000, POP_MS=350;   // 出土品：球から 0.33m 上へ 2秒で出て、20秒で1回転／球が はじける 0.35秒
 let _haloTex=null;
 function haloTex(){
     if(_haloTex) return _haloTex;
@@ -482,9 +486,9 @@ function placeContainerDefault(){ const p=cv("containerPos",[-0.5,0,-15]); conta
 function placeSite(){ const s=ASSETS.site; if(!s) return; const p=cv("sitePos",[0,-0.5,0]); s.position.set(p[0],p[1],p[2]); s.rotation.set(0, cn("siteRot",20)*RAD, 0); s.scale.setScalar(cn("siteScale",1)); }
 function disposeTree(o){ o.traverse(m=>{ if(m.userData.shared) return; if(m.geometry && !m.isSprite && m.geometry!==SPH_GEO && m.geometry!==HIT_GEO && m.geometry!==PLANE_GEO) m.geometry.dispose(); if(m.material && m.material!==HIT_MAT){ (Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{ if(x.map && x.map.userData.own) x.map.dispose(); x.dispose(); }); } }); }
 
-const SP=[];   // 地点：{ d, g, core, halo, hit, stage, model, panel, line, area, links, t0m, t0p }
+const SP=[];   // 地点：{ d, g, core, halo, hit, on, model, aura, panel, line, area, links, t0m, t0p, pop }
 function buildSpots(){
-    const keep=new Map(SP.map(s=>[s.d.no, s.stage]));
+    const keep=new Set(SP.filter(s=>s.on).map(s=>s.d.no));
     SP.forEach(s=>{ spotsGroup.remove(s.g); disposeTree(s.g); if(s.area){ container.remove(s.area); disposeTree(s.area); } });
     SP.length=0;
     const cM=cssColor(CFG.sphereColorModel,"#00ffff"), cA=cssColor(CFG.sphereColorArea,"#ffffff");
@@ -495,7 +499,7 @@ function buildSpots(){
         const core=new THREE.Mesh(SPH_GEO, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.92 })); g.add(core);
         const halo=new THREE.Sprite(new THREE.SpriteMaterial({ map:haloTex(), color:col, transparent:true, opacity:0.55, depthWrite:false, blending:THREE.AdditiveBlending }));
         halo.scale.setScalar(0.5); g.add(halo);
-        const s={ d, g, core, halo, hit:null, stage:0, model:null, panel:null, line:null, area:null, links:[], t0m:0, t0p:0, ph:Math.random()*6 };
+        const s={ d, g, core, halo, hit:null, on:false, model:null, aura:null, panel:null, line:null, area:null, links:[], t0m:0, t0p:0, pop:-1e9, ph:Math.random()*6 };
         const hit=new THREE.Mesh(HIT_GEO, HIT_MAT); hit.userData.spot=s; g.add(hit); s.hit=hit;
         SP.push(s);
     }
@@ -504,7 +508,7 @@ function buildSpots(){
         s.hit.scale.setScalar(Math.max(0.111, Math.min(0.22, near/2)));
     });
     buildLabels();
-    SP.forEach(s=>{ const st=keep.get(s.d.no); if(st) setStage(s, Math.min(st, spotMax(s)), true); });
+    SP.forEach(s=>{ if(keep.has(s.d.no)) setShown(s, true, true); });
 }
 function labelMesh(text){   // 名札：地面と平行に置く文字（文字の上が -z、+x の方へ読む。もとの text01.glb などと同じ向き）
     const em=cn("labelSize",0.145), fs=96, pad=14;
@@ -543,27 +547,106 @@ function buildOverview(){
     }
 }
 
-/* 地点を押した時：出土品（または光る範囲）→ 説明パネルも → 消す（もとの AR と同じ3段階） */
+/* 地点を押した時：出土品（または光る範囲）と説明パネルを まとめて出す → もう一度押すと消す */
 function spotKinds(s){ return { first:s.d.model ? (ASSETS.models.has(s.d.model) ? "model" : null) : (s.d.area ? "area" : null), panel:!!(s.d.image && ASSETS.tex.has(s.d.image) && s.d.panel) }; }
-function spotMax(s){ const k=spotKinds(s); return (k.first ? 1 : 0)+(k.panel ? 1 : 0); }
-function spotTap(s){ const max=spotMax(s); if(!max) return; setStage(s, s.stage+1>max ? 0 : s.stage+1); }
-function setStage(s, st, instant){
+function spotHas(s){ const k=spotKinds(s); return !!(k.first || k.panel); }
+function spotTap(s){ if(!spotHas(s)) return; const on=!s.on; setShown(s, on); if(on) revealFx([s]); }
+function setShown(s, on, instant){
     const k=spotKinds(s);
-    const wantFirst=!!k.first && st>=1, wantPanel=k.panel && (k.first ? st>=2 : st>=1);
-    if(wantFirst) showFirst(s, instant); else hideFirst(s);
-    if(wantPanel) showPanel(s, instant); else hidePanel(s);
-    s.stage=st;
+    if(on && k.first) showFirst(s, instant); else hideFirst(s);
+    if(on && k.panel) showPanel(s, instant); else hidePanel(s);
+    s.on=on && !!(k.first || k.panel);
+}
+function revealFx(list){   // 出る時の演出：球がはじけて キラキラ＋効果音（全部表示でも 音は1回）
+    if(!list.length) return;
+    const now=performance.now();
+    list.forEach(s=>{ s.pop=now; sparkle(s.g.position, 16); });
+    chime();
 }
 function showFirst(s, instant){
     if(s.d.model){
         if(s.model) return; const src=ASSETS.models.get(s.d.model); if(!src) return;
         const h=new THREE.Group(); h.add(src.clone(true)); s.g.add(h); s.model=h; s.t0m=instant ? -1e9 : performance.now();
         h.children[0].traverse(o=>{ o.userData.shared=true; });
+        s.aura=buildAura(s); s.g.add(s.aura);
     } else if(s.d.area && !s.area){ s.area=buildArea(s); }
 }
 function hideFirst(s){
     if(s.model){ s.g.remove(s.model); s.model=null; }
+    if(s.aura){ s.g.remove(s.aura); disposeTree(s.aura); s.aura=null; }
     if(s.area){ container.remove(s.area); disposeTree(s.area); s.area=null; }
+}
+
+/* 光のオーラ：出土品が出ている間、出土品のまわりの光と 球のまわりの輪が ゆっくり脈打つ */
+let _auraTex=null;
+function auraTex(){
+    if(_auraTex) return _auraTex;
+    const cv=document.createElement("canvas"); cv.width=cv.height=128; const c=cv.getContext("2d"), g=c.createRadialGradient(64,64,4,64,64,64);
+    g.addColorStop(0,"rgba(255,255,255,0)"); g.addColorStop(0.45,"rgba(255,255,255,0)"); g.addColorStop(0.62,"rgba(255,255,255,.45)"); g.addColorStop(0.8,"rgba(255,255,255,.22)"); g.addColorStop(1,"rgba(255,255,255,0)");   // 中は抜く（出土品を隠さない）
+    c.fillStyle=g; c.fillRect(0,0,128,128); _auraTex=new THREE.CanvasTexture(cv); return _auraTex;
+}
+const RING_GEO=new THREE.RingGeometry(0.16, 0.2, 40).rotateX(-Math.PI/2);
+function buildAura(s){
+    const col=cssColor(CFG.sphereColorModel,"#00ffff"), b=ASSETS.modelBox.get(s.d.model) || { cy:0.05, r:0.1 };
+    const g=new THREE.Group();
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({ map:auraTex(), color:col, transparent:true, opacity:0.7, blending:THREE.AdditiveBlending, depthWrite:false }));
+    glow.userData.size=Math.max(0.45, b.r*5); glow.userData.cy=MODEL_RISE+b.cy; glow.renderOrder=-1; g.add(glow);
+    const ring=new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }));
+    g.add(ring); g.userData.glow=glow; g.userData.ring=ring; return g;
+}
+function auraTick(s, now, e){
+    const u=s.aura.userData, pulse=0.85+Math.sin(now*0.003+s.ph)*0.15;
+    u.glow.position.y=u.glow.userData.cy*e; u.glow.scale.setScalar(Math.max(1e-4, u.glow.userData.size*pulse*e));
+    u.glow.material.opacity=0.45+0.25*pulse;
+    u.ring.scale.setScalar(1+0.25*Math.sin(now*0.002+s.ph)); u.ring.material.opacity=(0.3+0.3*pulse)*e;
+}
+
+/* キラキラ：金色の光の粒が 立ちのぼって チカチカ消える（遺構の中に置くので、どこでもの縮小にも合う） */
+const SPARKS=[];
+let _sparkTex=null;
+function sparkTex(){
+    if(_sparkTex) return _sparkTex;
+    const cv=document.createElement("canvas"); cv.width=cv.height=64; const c=cv.getContext("2d"); c.translate(32,32);
+    const g=c.createRadialGradient(0,0,0,0,0,30); g.addColorStop(0,"rgba(255,255,220,1)"); g.addColorStop(0.4,"rgba(255,230,120,.9)"); g.addColorStop(1,"rgba(255,220,90,0)");
+    c.fillStyle=g; c.beginPath(); c.arc(0,0,30,0,Math.PI*2); c.fill();
+    c.fillStyle="rgba(255,255,240,.95)";
+    for(let k=0;k<4;k++){ c.rotate(Math.PI/2); c.beginPath(); c.moveTo(0,-28); c.lineTo(4,-6); c.lineTo(0,0); c.lineTo(-4,-6); c.closePath(); c.fill(); }
+    _sparkTex=new THREE.CanvasTexture(cv); return _sparkTex;
+}
+function sparkle(p, n){
+    for(let i=0;i<n;i++){
+        let k=SPARKS.find(x=>!x.alive);
+        if(!k){ k={ spr:new THREE.Sprite(new THREE.SpriteMaterial({ map:sparkTex(), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })), alive:false, life:0, vy:0 };
+            k.spr.renderOrder=1000; container.add(k.spr); SPARKS.push(k); }
+        k.spr.position.set(p.x+(Math.random()-0.5)*0.26, p.y-0.05+Math.random()*0.14, p.z+(Math.random()-0.5)*0.26);
+        k.vy=0.18+Math.random()*0.14; k.life=0.9+Math.random()*0.3; k.alive=true; k.spr.visible=true;
+    }
+}
+function sparkTick(dt, now){
+    for(const k of SPARKS){ if(!k.alive) continue;
+        k.life-=dt; k.spr.position.y+=k.vy*dt;
+        const a=Math.max(0, k.life); k.spr.material.opacity=Math.min(1,a)*(0.6+0.4*Math.abs(Math.sin(now*0.02)));
+        k.spr.scale.setScalar(0.12+0.08*Math.min(1,a));
+        if(k.life<=0){ k.alive=false; k.spr.visible=false; }
+    }
+}
+
+/* 効果音（ポロン）：iPhone では マナーモードの時は鳴らない（効果音として扱う） */
+let AC=null, _acOk=false;
+function audioUnlock(){   // 音は タップの中でしか始められないので、タップのたびに 使える状態にしておく
+    try{ if(navigator.audioSession && navigator.audioSession.type!=="ambient") navigator.audioSession.type="ambient"; }catch(_){ }
+    if(!AC){ const C=window.AudioContext || window.webkitAudioContext; if(!C) return; try{ AC=new C(); }catch(_){ return; } }
+    if(AC.state!=="running"){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(_){ } }
+    if(!_acOk){ try{ const b=AC.createBuffer(1,1,22050), src=AC.createBufferSource(); src.buffer=b; src.connect(AC.destination); src.start(0); }catch(_){ } if(AC.state==="running") _acOk=true; }
+}
+["click","touchend","pointerup"].forEach(ev=>document.addEventListener(ev, audioUnlock, { capture:true, passive:true }));
+function chime(){
+    if(!AC || AC.state!=="running") return;
+    const t0=AC.currentTime;
+    [523,659,784,1047].forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(), t=t0+i*0.09;
+        o.type="triangle"; o.connect(g); g.connect(AC.destination);
+        o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t+0.5);
+        o.start(t); o.stop(t+0.55); });
 }
 function showPanel(s, instant){
     if(s.panel) return; const tex=ASSETS.tex.get(s.d.image); if(!tex || !s.d.panel) return;
@@ -584,7 +667,12 @@ function animPanel(s, now){
     s.panel.position.set(P[0]*e, P[1]*e, P[2]*e); s.panel.scale.set(Math.max(1e-4,z[0]*e), Math.max(1e-4,z[1]*e), 1);
 }
 let ALL_ON=false;
-function setAll(on){ ALL_ON=on; SP.forEach(s=>setStage(s, on ? spotMax(s) : 0)); $("bAll").classList.toggle("on", on); }
+function setAll(on){
+    ALL_ON=on; $("bAll").classList.toggle("on", on);
+    const added=on ? SP.filter(s=>!s.on && spotHas(s)) : [];
+    SP.forEach(s=>setShown(s, on));
+    revealFx(added);
+}
 
 /* 光る範囲（もとの AR の 動く板 のかわり）：光の壁（上ほどうすい）＋地面のふちの線とうすい塗り */
 const AREA={ h:1.2, ribbon:0.06, wall:0.7, fill:0.16, line:0.9, rise:1000, pulse:2400, seg:64 };
@@ -669,11 +757,23 @@ function renderVps(){
     });
 }
 function camWorldPos(){ return camera.getWorldPosition(new THREE.Vector3()); }   // WebXR の間も three.js が camera を頭の位置に合わせる
-function teleport(v){
+/* 視点へ移動：もとの AR と同じく 約1.7秒かけて なめらかに（はじめと終わりは ゆっくり） */
+const MOVE_MS=1667;
+let MOVE=null;
+function teleport(v, instant){
     world.updateMatrixWorld(true);
     const t=world.localToWorld(v.p.clone());
-    if(AR.backend==="screen"){ camera.position.set(t.x, t.y+cn("eyeHeight",1.27), t.z); ORBIT.target.copy(siteCenter()); ORBIT.update(); return; }
-    const c=camWorldPos(); rig.position.x+=t.x-c.x; rig.position.z+=t.z-c.z; rig.position.y=t.y+AR.rigY0;
+    let obj, to;
+    if(AR.backend==="screen"){ obj=camera; to=new THREE.Vector3(t.x, t.y+cn("eyeHeight",1.27), t.z); ORBIT.target.copy(siteCenter()); }
+    else { const c=camWorldPos(); obj=rig; to=new THREE.Vector3(rig.position.x+t.x-c.x, t.y+AR.rigY0, rig.position.z+t.z-c.z); }
+    MOVE={ obj, from:obj.position.clone(), to, t0:performance.now() };
+    if(instant) moveTick(MOVE.t0+MOVE_MS);
+}
+function moveTick(now){
+    if(!MOVE) return;
+    const k=Math.min(1, (now-MOVE.t0)/MOVE_MS);
+    MOVE.obj.position.lerpVectors(MOVE.from, MOVE.to, ease(k));
+    if(k>=1) MOVE=null;
 }
 function siteCenter(){ container.updateMatrixWorld(true); return container.localToWorld(new THREE.Vector3(0.6, 0.5, 0)); }
 
@@ -734,7 +834,7 @@ function anywhereLayout(){   // どこでも：1/1 は現地と同じ置き方�
 function enter(backend, mode, scale){
     AR.on=true; AR.backend=backend; AR.mode=mode; AR.scale=scale||1;
     AR.rigY0=(backend==="xr" && !XR.lf) ? cn("eyeHeight",1.27) : 0;
-    rig.position.set(0, AR.rigY0, 0); world.position.set(0,0,0); world.rotation.set(0,0,0);
+    MOVE=null; rig.position.set(0, AR.rigY0, 0); world.position.set(0,0,0); world.rotation.set(0,0,0);
     camera.position.set(0, backend==="cam" ? cn("eyeHeight",1.27) : 0, 0); camera.quaternion.identity();
     anywhereLayout();
     AR.needPlace=(backend==="xr" && mode==="anywhere");
@@ -751,7 +851,7 @@ function enter(backend, mode, scale){
         camera.fov=60; onResize();
         ORBIT=new OrbitControls(camera, renderer.domElement); ORBIT.enableDamping=true;
         const st=VPS.find(v=>v.kind==="start") || VPS[0];
-        if(st) teleport(st); else { camera.position.set(0, 3, 6); ORBIT.target.copy(siteCenter()); ORBIT.update(); }
+        if(st) teleport(st, true); else { camera.position.set(0, 3, 6); ORBIT.target.copy(siteCenter()); }
         container.visible=true; hint("");
     } else if(AR.needPlace){
         container.visible=false; hint(PLACE_HINT);
@@ -764,7 +864,7 @@ function exitAR(){
     cleanupAR();
 }
 function cleanupAR(){
-    sensorsOff(); ALIGN.on=false; hint("");
+    sensorsOff(); ALIGN.on=false; MOVE=null; hint("");
     if(video.srcObject){ try{ video.srcObject.getTracks().forEach(t=>t.stop()); }catch(_){ } video.srcObject=null; }
     if(ORBIT){ ORBIT.dispose(); ORBIT=null; }
     if(XR.hit){ try{ XR.hit.cancel(); }catch(_){ } XR.hit=null; }
@@ -897,6 +997,7 @@ canvas.addEventListener("pointermove", e=>{
     const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
     if(Math.hypot(p.x-p.x0, p.y-p.y0)>8) gest.moved=true;
     if(AR.backend!=="cam") return;
+    if(gest.moved) MOVE=null;   // 視点への移動の途中でも、なぞったら止める
     if(PTR.size===1 && gest.moved){   // 1本指：なぞった向きに 移動（下へなぞると前へ。もとの AR と同じ）
         const h=headingOf(camera.quaternion)*RAD, fx=Math.sin(h), fz=-Math.cos(h), rx=Math.cos(h), rz=Math.sin(h), k=0.006;
         rig.position.x+=(-dx*rx+dy*fx)*k; rig.position.z+=(-dx*rz+dy*fz)*k;
@@ -927,9 +1028,11 @@ function onResize(){
     if(AR.backend==="cam") fitCamFov(); else { camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
 }
 addEventListener("resize", ()=>{ onResize(); setTimeout(onResize, 300); });
+let _lastT=0;
 renderer.setAnimationLoop((t, frame)=>{
     if(!AR.on) return;
-    const now=performance.now();
+    const now=performance.now(), dt=Math.min(0.1, Math.max(0, (now-(_lastT||now))/1000)); _lastT=now;
+    moveTick(now);
     if(AR.backend==="cam" && SENS.has) orientQuat(camera.quaternion, SENS.a, SENS.b, SENS.g);
     if(AR.backend==="screen" && ORBIT) ORBIT.update();
     if(AR.backend==="xr" && frame) xrFrame(frame);
@@ -937,11 +1040,13 @@ renderer.setAnimationLoop((t, frame)=>{
     const blink=Math.floor(now/1500)%2 ? 0.4 : 0;
     for(const s of SP){
         s.halo.material.opacity=0.42+0.18*Math.sin(now/600+s.ph);
-        if(s.model){ const e=ease(Math.min(1, Math.max(0, now-s.t0m)/ANIM_MS)); s.model.position.y=MODEL_RISE*e; s.model.scale.setScalar(Math.max(1e-4, e)); s.model.rotation.y=(now%SPIN_MS)/SPIN_MS*Math.PI*2; }
+        const pk=(now-s.pop)/POP_MS; s.core.scale.setScalar(pk>=0 && pk<1 ? 1+0.7*Math.sin(Math.PI*pk) : 1);   // はじける
+        if(s.model){ const e=ease(Math.min(1, Math.max(0, now-s.t0m)/ANIM_MS)); s.model.position.y=MODEL_RISE*e; s.model.scale.setScalar(Math.max(1e-4, e)); s.model.rotation.y=(now%SPIN_MS)/SPIN_MS*Math.PI*2; if(s.aura) auraTick(s, now, e); }
         if(s.panel) animPanel(s, now);
         if(s.area) areaTick(s.area, now);
         for(const l of s.links) l.material.opacity=blink;
     }
+    sparkTick(dt, now);
     renderer.render(scene, camera);
 });
 
@@ -987,7 +1092,7 @@ document.querySelectorAll(".modal").forEach(m=>{
 });
 function openOverview(){
     const o=OVERVIEW||{};
-    $("ovTitle").textContent=o.title||CFG.siteTitle||""; $("ovSub").textContent=o.subtitle||""; $("ovDesc").textContent=o.description||"";
+    $("ovTitle").textContent=o.title||CFG.siteTitle||""; $("ovSub").textContent=subText(); $("ovDesc").textContent=o.description||"";
     const img=$("ovImg"); if(o.image){ img.src=o.image; img.hidden=false; } else img.hidden=true;
     const a=$("ovUrl"); if(o.url){ a.href=o.url; a.hidden=false; } else a.hidden=true;
     openModal("ovModal");
@@ -1053,12 +1158,12 @@ document.querySelectorAll("#sheet [data-rot]").forEach(b=>b.addEventListener("cl
     if(AR.backend==="screen"){ rotateAbout(siteCenter(), d); return; }
     rotateAbout(camWorldPos(), d);
 }));
-document.querySelectorAll("#sheet [data-h]").forEach(b=>b.addEventListener("click", ()=>{ rig.position.y=Math.max(-3, Math.min(10, rig.position.y+parseFloat(b.dataset.h))); }));
+document.querySelectorAll("#sheet [data-h]").forEach(b=>b.addEventListener("click", ()=>{ MOVE=null; rig.position.y=Math.max(-3, Math.min(10, rig.position.y+parseFloat(b.dataset.h))); }));
 $("shReset").addEventListener("click", ()=>{
     $("sheet").hidden=true;
     if(AR.backend==="xr" && AR.mode==="anywhere"){ AR.needPlace=true; container.visible=false; hint(PLACE_HINT); return; }
-    rig.position.set(0, AR.rigY0, 0); renderVps();
-    if(AR.backend==="screen"){ world.position.set(0,0,0); world.rotation.set(0,0,0); const st=VPS.find(v=>v.kind==="start"); if(st) teleport(st); return; }
+    MOVE=null; rig.position.set(0, AR.rigY0, 0); renderVps();
+    if(AR.backend==="screen"){ world.position.set(0,0,0); world.rotation.set(0,0,0); const st=VPS.find(v=>v.kind==="start"); if(st) teleport(st, true); return; }
     anywhereLayout(); alignBegin();
 });
 $("shExit").addEventListener("click", ()=>{ $("sheet").hidden=true; exitAR(); });
@@ -1092,9 +1197,11 @@ async function loadOverviewCsv(){
     try{
         const t=csvParse(await (await fetchFresh(u)).text()); if(t.length<2) return;
         const h=t[0].map(v=>v.trim()), r=t[1], o={}; h.forEach((k,i)=>{ o[k]=String(r[i]==null?"":r[i]).trim(); });
-        OVERVIEW=o; if(o.subtitle) $("stSub").textContent=o.subtitle;
+        OVERVIEW=o; applySub();
     }catch(e){ console.warn("overview", e); }
 }
+function subText(){ return String(CFG.subtitle||"").trim() || (OVERVIEW && OVERVIEW.subtitle) || ""; }
+function applySub(){ $("stSub").textContent=subText(); }
 async function loadAssets(){
     const urls=new Set(), texs=new Set();
     SPOT_ROWS.map(spotDerive).forEach(d=>{ if(d.model) urls.add(d.model); if(d.image) texs.add(d.image); });
@@ -1104,7 +1211,11 @@ async function loadAssets(){
     const step=()=>{ done++; $("stBar").style.width=Math.round(done/total*100)+"%"; $("stLoad").textContent="読み込み中… "+done+" / "+total; };
     const site=dataUrl(CFG.siteUrl);
     jobs.push(()=>loadGLB(site).then(g=>{ ASSETS.site=g; siteHolder.add(g); placeSite(); }).catch(e=>{ console.error(e); LOAD_ERR="遺構モデルを読み込めませんでした。インターネットにつながっているか確かめて、再読込みしてください。"; }));
-    urls.forEach(u=>jobs.push(()=>loadGLB(u).then(g=>{ ASSETS.models.set(u, g); }).catch(e=>console.warn("model", u, e))));
+    urls.forEach(u=>jobs.push(()=>loadGLB(u).then(g=>{
+        ASSETS.models.set(u, g);
+        const b=new THREE.Box3().setFromObject(g), z=b.getSize(new THREE.Vector3());   // 出土品の まん中の高さと 大きさ（光のオーラの位置と大きさ）
+        if(!b.isEmpty()) ASSETS.modelBox.set(u, { cy:(b.min.y+b.max.y)/2, r:Math.max(z.x, z.y, z.z)/2 });
+    }).catch(e=>console.warn("model", u, e))));
     texs.forEach(u=>jobs.push(()=>loadTex(u).then(t=>{ ASSETS.tex.set(u, t); }).catch(e=>console.warn("image", u, e))));
     if(ov) jobs.push(()=>loadTex(ov).then(t=>{ ASSETS.overview=t; }).catch(e=>console.warn("overview image", e)));
     jobs.push(()=>loadOverviewCsv());
@@ -1130,6 +1241,7 @@ function swRegister(){
 async function boot(){
     $("stDev").hidden=!DEV; $("shDev").hidden=!DEV;
     await loadConfigFile();
+    applySub();
     await loadSpotsFile();
     parseVps();
     if(DEV) devInit();
@@ -1163,7 +1275,7 @@ function devInit(){
         const H=compassNow(); if(H==null){ $("dvBearMsg").textContent="方位がわかりません。AR を始めてから、スマートフォンを前に向けて押してください。"; return; }
         CFG.siteBearing=String(Math.round(H)); devCfgSave(); devCfgTable();
         $("dvBearMsg").innerHTML="スタートの正面を <span class='val'>"+Math.round(H)+"</span> 度にしました。ar_config.csv の siteBearing にこの値を書いてください。";
-        if(AR.on && AR.mode==="onsite"){ rig.position.set(0, AR.rigY0, 0); alignBegin(); }
+        if(AR.on && AR.mode==="onsite"){ MOVE=null; rig.position.set(0, AR.rigY0, 0); alignBegin(); }
     };
     $("dvBearClr").onclick=()=>{ CFG.siteBearing=""; devCfgSave(); devCfgTable(); $("dvBearMsg").textContent="方位を使わない（始めた時に向いている方向に置く）にしました。"; };
     $("dvSel").onchange=()=>{ DV.sel=parseInt($("dvSel").value,10)||0; DV.draw=false; devAreaBtn(); devTable(); devDraw(); };
@@ -1233,7 +1345,7 @@ function devCfgTable(){
 }
 function devCfgApply(k){
     if(k && CFG_RELOAD.includes(k)){ toast("再読込みすると反映します"); return; }
-    placeSite(); parseVps(); if(AR.on && $("vps").hidden===false) renderVps();
+    applySub(); placeSite(); parseVps(); if(AR.on && $("vps").hidden===false) renderVps();
     if(!AR.on || AR.backend==="screen") placeContainerDefault(); else if(!AR.needPlace && !(AR.backend==="xr" && AR.mode==="anywhere")) anywhereLayout();
     buildSpots(); buildOverview(); if(AR.backend==="cam") fitCamFov();
     DV.img=null; devMapImage(); devDraw();
