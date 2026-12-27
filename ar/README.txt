@@ -8,19 +8,33 @@
   ar_spots.csv   … 地点（球・名札・説明パネル・光る範囲・出土品モデル）
   sw.js          … 端末への保存（つながらない所でも開けるようにする）
   lib/           … 外部ライブラリの写し（three.js・model-viewer）
+  kokufu2023/    … データ（2023年度の調査。越前市オープンデータ kokufuhakkutsu/ のうち、この AR が使う物だけ）
   README.txt     … このファイル
 
   このフォルダの中身を、まとめて同じ場所にアップロードしてください（https で開きます）。
-  遺構・出土品のモデルと説明の画像は、今までどおり越前市オープンデータ
-  （https://echizencity.github.io/opendata/kokufuhakkutsu/）から読み込みます。
   ar_config.csv・ar_spots.csv が読めない時は、index.html の中に書いてある同じ値を使います。
 
+  データ（kokufu2023/）の中身（25ファイル・約20MB。フォルダの中は分けずに そのまま）
+    locations.csv ………………………… 概要（タイトル・サブタイトル・説明・画像・URL）。image はファイル名だけ
+                                       （locations.csv と同じ場所から読む。https:// から書いた URL も使える）
+    00110_kokufuhakkutsu.png …………… 概要の画像
+    00101_kokufuhakkutsu_small.glb …… 遺構
+    model02・04・09・11・12・14.glb …… 出土品
+    20100〜21600_kokufuhakkutsu.png …… 説明パネル（16枚）
+    ファイル名は 越前市オープンデータ kokufuhakkutsu/ と同じです（locations.csv の image だけ ファイル名に書きかえています）。
+    元のフォルダにあった model〇〇_small.glb（_small の付かない方と同じ中身）・text〇〇.glb（前の版の名札）・
+    10000番台の画像と資料・20000_00setsumei.pdf・20000_contents.csv・20000_kokufuhakkutsu.png・dataset/ は入れていません。
+
+  越前市オープンデータに 戻す時
+    1. kokufu2023/ を そのまま https://github.com/echizencity/opendata/ の中に置きます。
+    2. ar_config.csv の dataBase を https://echizencity.github.io/opendata/kokufu2023/ にします。
+    3. このフォルダの kokufu2023/ は 消してかまいません。
+    （dataBase は index.html からの場所でも https:// からの URL でも書けます。ファイル名は そのままで動きます）
+
   フォルダの分け方（おすすめ）
-    アプリ（このフォルダ）と、データ（越前市オープンデータの調査ごとのフォルダ）を分けます。
-      アプリ ……… index.html・ar_config.csv・ar_spots.csv・sw.js・README.txt・lib/
-      データ ……… 遺構・出土品の GLB、説明の画像、locations.csv（フォルダの中は分けずに そのまま）
-    ar_config.csv の dataBase に データのフォルダの URL を書くと、別の調査（例：kokufuhakkutsu3）に 切りかえられます。
-    同じアプリを 調査ごとに 使う時は、このフォルダを 調査ごとに 写して、ar_config.csv・ar_spots.csv だけを 書きかえます。
+    アプリ（index.html・ar_config.csv・ar_spots.csv・sw.js・README.txt・lib/）と、データ（調査ごとのフォルダ）を分けます。
+    ar_config.csv の dataBase に データのフォルダを書くと、別の調査（例：kokufuhakkutsu3）に 切りかえられます。
+    同じアプリを 調査ごとに 使う時は、アプリを 調査ごとに 写して、ar_config.csv・ar_spots.csv だけを 書きかえます。
 
   前の版の model0.html〜model14.html は、index.html の「遺構表示」にまとめました。
   直接開く時は index.html?model=番号（0＝遺構、2・4・9・11・12・14＝出土品。番号は ar_spots.csv の no）です。
