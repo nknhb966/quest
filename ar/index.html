@@ -74,9 +74,6 @@ button:disabled{ cursor:default; opacity:.45; }
 #toast.show{ opacity:1; }
 .sheet{ position:absolute; right:8px; bottom:calc(54px + env(safe-area-inset-bottom)); width:min(310px,calc(100% - 16px)); max-height:72vh; overflow:auto; background:rgba(255,255,255,.97); border-radius:14px; padding:12px; box-shadow:0 6px 24px rgba(0,0,0,.3); }
 .sheet .t{ font-weight:700; margin:0 0 6px; }
-.sheet .srow{ display:flex; align-items:center; gap:6px; margin:6px 0; }
-.sheet .srow span{ flex:0 0 3.2em; font-size:14px; }
-.sheet .srow button{ flex:1; padding:9px 0; border-radius:10px; border:1px solid #c9d5dc; background:#fff; font-size:18px; }
 .sheet .wide{ display:block; width:100%; margin:6px 0; padding:10px; border-radius:10px; border:1px solid #c9d5dc; background:#fff; font-size:15px; text-align:left; }
 
 /* モーダル */
@@ -106,7 +103,13 @@ button:disabled{ cursor:default; opacity:.45; }
 
 /* 開発パネル */
 #devModal h2{ font-size:18px; margin:0 0 4px; padding-right:40px; }
-#devModal h3{ font-size:15px; margin:16px 0 6px; padding-top:10px; border-top:1px solid #e2e8ec; }
+#devModal .mbox{ width:100%; }
+.dvSec{ border-top:1px solid #e2e8ec; }
+.dvSec>summary{ font-size:15px; font-weight:700; padding:10px 2px; cursor:pointer; list-style:none; }
+.dvSec>summary::-webkit-details-marker{ display:none; }
+.dvSec>summary::before{ content:"▶"; display:inline-block; width:1.4em; font-size:11px; color:#7a8b96; transition:transform .15s; }
+.dvSec[open]>summary::before{ transform:rotate(90deg); }
+.dvSec[open]{ padding-bottom:10px; }
 #devModal .btn2{ font-size:14px; padding:8px 6px; }
 #devModal .val{ font-family:ui-monospace,Menlo,Consolas,monospace; background:#f2f6f8; padding:1px 6px; border-radius:6px; }
 #dvMapWrap{ position:relative; }
@@ -126,7 +129,11 @@ button:disabled{ cursor:default; opacity:.45; }
 .tbl input.w{ min-width:13em; }
 .tbl input.m{ min-width:8em; }
 .tbl input.bad{ border-color:#d33; background:#fff0f0; }
+.tbl textarea{ width:100%; padding:4px 6px; border:1px solid #cfd9df; border-radius:6px; font:inherit; font-size:13px; line-height:1.5; resize:vertical; }
+.tbl tr.d td{ border-top:none; padding-bottom:6px; }
+.tbl td.dk{ font-size:12px; color:#5d6a74; text-align:right; padding-top:6px; }
 .tbl .memo{ font-size:12px; color:#5d6a74; min-width:16em; }
+#dvCfg textarea{ min-width:24em; }
 .tbl button{ padding:3px 8px; border-radius:6px; border:1px solid #d7b4b4; background:#fff; color:#a33; font-size:12px; }
 </style>
 </head>
@@ -174,9 +181,6 @@ button:disabled{ cursor:default; opacity:.45; }
     <div class="sheet pe" id="sheet" hidden>
       <p class="t">調整</p>
       <p class="small" id="shHelp"></p>
-      <div class="srow"><span>向き</span><button data-rot="2" aria-label="左に回す">↺</button><button data-rot="-2" aria-label="右に回す">↻</button></div>
-      <div class="srow"><span>位置</span><button data-mv="-1 0" aria-label="遺構を左へ">←</button><button data-mv="0 1" aria-label="遺構を奥へ">↑</button><button data-mv="0 -1" aria-label="遺構を手前へ">↓</button><button data-mv="1 0" aria-label="遺構を右へ">→</button></div>
-      <div class="srow" id="shHeight"><span>高さ</span><button data-h="0.1" aria-label="上へ">▲</button><button data-h="-0.1" aria-label="下へ">▼</button></div>
       <button class="wide" id="shReset">↺ 位置と向きを元に戻す</button>
       <button class="wide" id="shExit">✕ ARを終わる</button>
       <div class="upd" id="shUpd" hidden><span id="shUpdT"></span><button class="wide" id="shUpdGo">🔄 新しいデータを読み込む</button></div>
@@ -247,52 +251,52 @@ button:disabled{ cursor:default; opacity:.45; }
       <h2>🛠 開発パネル</h2>
       <p class="small">ここで直した値は、この端末で <b>?dev=1</b> を付けて開いた時だけ使います（ふだんの表示には使いません）。みんなの端末に反映するには、書き出した CSV で、サーバーの ar_spots.csv・ar_config.csv を入れかえてください。</p>
 
-      <h3>📍 現在地と 現地の範囲</h3>
+      <details class="dvSec" data-sec="geo"><summary>📍 現在地と 現地の範囲</summary>
       <div class="small" id="dvGeo"></div>
       <div class="stRow">仮の現在地 <label>緯度 <input id="dvSimLat" inputmode="decimal" style="width:7.5em"></label><label>経度 <input id="dvSimLng" inputmode="decimal" style="width:7.5em"></label></div>
       <div class="row"><button class="btn2" id="dvSimCenter">現地の まん中に 置く</button><button class="btn2" id="dvSimOff">本物の 現在地に 戻す</button></div>
       <div id="gmWrap"><canvas id="gmMap"></canvas>
         <div class="gmBtns"><button class="btn2" id="gmIn" aria-label="大きく">＋</button><button class="btn2" id="gmOut" aria-label="小さく">－</button><button class="btn2" id="gmKind">写真</button><button class="btn2" id="gmHome" aria-label="現地へ">⌖</button></div></div>
-      <p class="small">地図を タップすると、そこを 仮の現在地（📍）に します。オレンジの 四角＝現地の範囲（まん中の ● で 動かす、角の ■ で 大きさを 変える）。📍 は ドラッグでも 動かせます。青い ●＝本物の 現在地。</p>
+      <p class="small">ホイール・2本指で 拡大・縮小（カーソル・指の 所が 中心）。地図を タップすると、そこを 仮の現在地（📍）に します。オレンジの 四角＝現地の範囲（まん中の ● で 動かす、角の ■ で 大きさを 変える）。📍 は ドラッグでも 動かせます。青い ●＝本物の 現在地。</p>
       <p class="small" id="gmInfo"></p>
       <div class="row"><button class="btn2" id="gmSite">🏛 遺構を 地図の まん中に 置く</button><button class="btn2" id="gmSiteClr">遺構を 消す</button></div>
       <p class="small" id="gmSiteInfo"></p>
       <p class="small gmAttr">地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）</p>
       <button class="btn2" id="dvPreview" style="width:100%">👁 ふだんの画面で 試す</button>
       <p class="small">開発パネルで 直した値と 仮の現在地を 使って、ふだんの人が 見る はじめの画面を 開きます（開発用の ボタンは 出ません。「🛠 開発モードに 戻る」で 戻れます）。</p>
-
-      <h3>🧭 方位（siteBearing）</h3>
+      </details>
+      <details class="dvSec" data-sec="bear"><summary>🧭 方位（siteBearing）</summary>
       <div class="small" id="dvComp"></div>
-      <div class="stRow"><label><input type="checkbox" id="dvSimCompOn"> 仮の方位を 使う</label><input type="range" id="dvSimComp" min="0" max="359" step="1" style="flex:1;min-width:8em"><span class="val" id="dvSimCompVal"></span></div>
-      <p class="small" id="dvSimCompMsg"></p>
+      <div class="row"><button class="btn2" id="dvCompOn">🧭 方位センサーを 使う</button></div>
       <div class="row"><button class="btn2" id="dvBear">今の向きを 看板を向く方向にする</button><button class="btn2" id="dvBearClr">方位を使わない</button></div>
       <p class="small" id="dvBearMsg"></p>
-
-      <h3>📌 遺構の置き方</h3>
-      <p class="small">新しいモデルの時は、現地で 看板の正面 約1m に立って 看板を向き、「現地として表示」を始め、⚙ の 向き・位置 で実際の場所に重ねてから押してください。その時の置き方から、スタート地点（startPos）と 看板を向く方向（startDir）を決め直します（高さは変えません）。下の地図の 📷・🪧 と 矢印 でも直せます。</p>
+      </details>
+      <details class="dvSec" data-sec="place"><summary>📌 遺構の置き方</summary>
+      <p class="small">新しいモデルの時は、現地で 看板の正面 約1m に立って 看板を向き、「現地として表示」を始めます。左下の スティック（移動）と、画面の 右半分を なぞる 操作（左右＝向き・上下＝高さ）で 遺構を 実際の場所に 重ねてから 押してください。その時の 見え方から、スタート地点（startPos の x z と 高さ）と 看板を向く方向（startDir）を 決め直します。下の地図の 📷・🪧 と 矢印 でも直せます。</p>
       <button class="btn2" id="dvPlace" style="width:100%" disabled>📌 今の置き方を設定にする</button>
       <p class="small" id="dvPlaceMsg"></p>
-
-      <h3>🗺 地図（遺構を 真上から見た図。遺構の中の位置）</h3>
-      <div class="stRow">📷 スタート地点（看板の 約1m 手前） <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
+      </details>
+      <details class="dvSec" data-sec="map"><summary>🗺 地図（遺構を 真上から見た図。遺構の中の位置）</summary>
+      <div class="stRow">📷 スタート地点（看板の 約1m 手前） <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>高さ <input id="dvStH" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
       <div class="row"><select class="btn2" id="dvSel"></select><button class="btn2" id="dvAreaDraw">範囲をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button><button class="btn2" id="dvAdd">＋ 地点を足す</button></div>
       <div class="row"><button class="btn2" id="dvCardAuto">🃏 カードを 自動で 並べる</button></div>
       <p class="small" id="dvCardMsg">遺構の 長い辺の 外側（地点と 範囲の いちばん 外から 30cm）に、カードを 遺構の方に 向けて、地点の 近くに 重ならないように 並べます。</p>
       <div id="dvMapWrap"><canvas id="dvMap"></canvas></div>
       <p class="small" id="dvNorth"></p>
       <p class="small">📷 スタート地点＝看板の 約1m 手前の 立つ位置（ドラッグで動かす）／🪧 QRコードの看板（📷 の 1m 先。ドラッグで 📷 ごと 動かす）／矢印の先の ● 看板を向く方向（ドラッグで回す。むき は 地図の上＝0°、左回りが＋）／北 の 矢印＝実際の 北（上の 地理院地図で 遺構を 合わせると 出る）／● 球（ドラッグ）／▭ 名札（ドラッグ）／▬ 説明カード（長さは カードの 実際の はば。ドラッグ。細い線は 向き）／◆ 範囲の角（ドラッグ）／▲ 視点（ドラッグ。高さ・名前は 設定の表の viewpoints で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
-
-      <h3>📋 地点（ar_spots.csv）</h3>
+      </details>
+      <details class="dvSec" data-sec="spots"><summary>📋 地点（ar_spots.csv）</summary>
       <p class="small" id="dvSpotsSrc"></p>
       <div class="tblWrap"><table class="tbl" id="dvTbl"></table></div>
       <div class="row"><button class="btn2" id="dvSpotsDl">⬇ ar_spots.csv を書き出す</button><button class="btn2" id="dvSpotsUp">⬆ CSV を読み込む</button><button class="btn2" id="dvSpotsRv">↺ 元に戻す</button></div>
       <input type="file" id="dvSpotsFile" accept=".csv,text/csv" hidden>
-
-      <h3>⚙ 設定（ar_config.csv）</h3>
+      </details>
+      <details class="dvSec" data-sec="cfg"><summary>⚙ 設定（ar_config.csv）</summary>
       <div class="tblWrap"><table class="tbl" id="dvCfg"></table></div>
       <div class="row"><button class="btn2" id="dvCfgDl">⬇ ar_config.csv を書き出す</button><button class="btn2" id="dvCfgUp">⬆ CSV を読み込む</button><button class="btn2" id="dvCfgRv">↺ 元に戻す</button></div>
       <input type="file" id="dvCfgFile" accept=".csv,text/csv" hidden>
       <p class="small" id="dvCfgNote"></p>
+      </details>
     </div>
   </div>
 </div>
@@ -313,10 +317,9 @@ lat,35.905512,現地の中心（緯度。開発パネルの 現地の範囲の�
 lng,136.166730,現地の中心（経度）
 latRange,0.001,現地の範囲：中心から南北に ±何度（開発パネルの 地図の 角の ■）
 lngRange,0.001,現地の範囲：中心から東西に ±何度
-startFacing,QRコードの看板,スタートで 正面に 立つ 看板の 呼び名（はじめの画面に「〇〇の正面に立って、看板を向いて「ARを始める」を押してください」と出す）
 siteBearing,,看板を向く方向（地図の 矢印）の方位。北＝0・東＝90（度。方位センサーの 北＝磁北）。空なら AR を始めた時に 看板を 向いているとして 置く（おすすめ）
-siteGeo,,遺構の 実際の 場所：遺構の中の 0 0 の 緯度 経度 と、地図の上（遺構の中の -x）の 方位（度。北＝0・東＝90）。開発パネルの 地理院地図で 写真に 重ねて 合わせる（地図の 北の矢印に 使う。AR の 合わせ方には 使わない）
-startPos,15 -0.5,スタート地点：看板の 正面 約1m の 立つ位置。遺構の中の x z（m。開発パネルの地図の 📷。🪧 は その 1m 先）
+siteGeo,,遺構の 実際の 場所：遺構の 基準点（遺構の中の x＝0・z＝0 の 点。開発パネルの 地図の ✛）の 緯度 経度 と、地図の上（遺構の中の -x）の 方位（度。北＝0・東＝90）。開発パネルの 地理院地図で 写真に 重ねて 合わせる（地図の 北の矢印に 使う。AR の 合わせ方には 使わない）
+startPos,15 -0.5,スタート地点：看板の 正面 約1m の 立つ位置。遺構の中の x z（m。開発パネルの地図の 📷。🪧 は その 1m 先）。3つめに 立つ地面の 高さ（m。📌 で 上下の 調整を 入れる。空なら 0）
 startDir,0,看板を向く方向（度。地図の上＝0、左回りが＋。地図の 矢印）
 sitePos,0 -0.5 0,遺構モデルのずらし：x y z（m）
 siteRot,20,遺構モデルの向き（度）
@@ -743,11 +746,12 @@ function haloTex(){
 }
 /* スタート地点（看板の前。遺構の中の x z）と 看板を向く方向（度。地図の上＝遺構の中の -x が 0、左回りが＋）から、
  * スタート地点に立って その方向を向いた時の 遺構の置き方を 決める（向いている方向が この 3D の -z） */
-function startPose(){ const p=cv("startPos",[15,-0.5]); return { x:p[0], z:p[1], dir:cn("startDir",0) }; }
+function startPose(){ const p=cv("startPos",[15,-0.5]), h=vecN(CFG.startPos, 3); return { x:p[0], z:p[1], h:h ? h[2] : 0, dir:cn("startDir",0) }; }
+function startStr(s){ const r=v=>String(Math.round(v*100)/100); return r(s.x)+" "+r(s.z)+(Math.abs(s.h||0)>=0.005 ? " "+r(s.h) : ""); }
 function containerRotOf(dir){ return -(90+dir)*RAD; }
 function placeContainerDefault(){
     const s=startPose(), t=containerRotOf(s.dir), c=Math.cos(t), n=Math.sin(t);
-    container.position.set(-(s.x*c+s.z*n), 0, -(s.z*c-s.x*n)); container.rotation.set(0, t, 0); container.scale.setScalar(1);
+    container.position.set(-(s.x*c+s.z*n), -s.h, -(s.z*c-s.x*n)); container.rotation.set(0, t, 0); container.scale.setScalar(1);
 }
 function placeSite(){ const s=ASSETS.site; if(!s) return; const p=cv("sitePos",[0,-0.5,0]); s.position.set(p[0],p[1],p[2]); s.rotation.set(0, cn("siteRot",20)*RAD, 0); s.scale.setScalar(cn("siteScale",1)); }
 function disposeTree(o){ o.traverse(m=>{ if(m.userData.shared) return; if(m.geometry && !m.isSprite && m.geometry!==SPH_GEO && m.geometry!==HIT_GEO && m.geometry!==PLANE_GEO) m.geometry.dispose(); if(m.material && m.material!==HIT_MAT){ (Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{ if(x.map && x.map.userData.own) x.map.dispose(); x.dispose(); }); } }); }
@@ -1232,7 +1236,7 @@ function headingOf(q){   // カメラの向いている方位（この 3D の中
 const SENS={ a:0, b:0, g:0, has:false, rel:0, abs:0, comp:null, compT:0 };   // 向きセンサー（has：カメラの向きに使える値がある）／comp：方位（北＝0）
 function onOrient(e){
     if(e.beta!=null){
-        const late=!SENS.rel && SENS.has && AR.backend==="cam";   // Android：北を基準にした向きで 表示していた所へ、ふつうの向きが 遅れて届いた
+        const late=AR.on && !SENS.rel && SENS.has && AR.backend==="cam";   // Android：北を基準にした向きで 表示していた所へ、ふつうの向きが 遅れて届いた
         const h0=late ? headingOf(orientQuat(_qa, SENS.a, SENS.b, SENS.g)) : 0;
         SENS.rel=performance.now(); SENS.a=e.alpha||0; SENS.b=e.beta; SENS.g=e.gamma||0; SENS.has=true;
         if(late){   // 向きの基準が 変わった分だけ 遺構を回して、同じ所に 見えるようにする（合わせている最中なら やり直す）
@@ -1250,8 +1254,7 @@ function onOrientAbs(e){   // Android：北を基準にした向き（方位に�
 }
 function sensorsOn(){ SENS.has=false; SENS.rel=0; SENS.abs=0; window.addEventListener("deviceorientation", onOrient); window.addEventListener("deviceorientationabsolute", onOrientAbs); }
 function sensorsOff(){ window.removeEventListener("deviceorientation", onOrient); window.removeEventListener("deviceorientationabsolute", onOrientAbs); }
-const SIMC=Object.assign({ on:false, deg:0 }, DEV ? lsGet("simCompass") : null);   // 仮の方位（開発モードだけ。方位センサーの かわりに 使う）
-function compassNow(){ if(DEV && SIMC.on) return SIMC.deg; return (SENS.comp!=null && performance.now()-SENS.compT<600) ? SENS.comp : null; }
+function compassNow(){ return (SENS.comp!=null && performance.now()-SENS.compT<600) ? SENS.comp : null; }
 function curCamQuat(){ return AR.backend==="xr" ? camera.quaternion : AR.backend==="cam" && SENS.has ? camera.quaternion : null; }
 /* 方位あわせ：siteBearing があれば 方位（コンパス）で、なければ 始めた時に向いていた方向に 遺構を置く */
 const ALIGN={ on:false, t0:0, samples:[], start:null, useB:false, frames:0, base:null };
@@ -1299,11 +1302,10 @@ function enter(backend, mode, scale){
     scene.background=backend==="screen" ? new THREE.Color(0xc7dce6) : null;
     const showVp=backend==="screen" || mode==="onsite" || (mode==="anywhere" && AR.scale===1 && backend!=="xr");
     $("vps").hidden=!showVp; renderVps();
-    $("shHeight").hidden=backend==="screen";
     $("shHelp").textContent=backend==="screen" ? "ドラッグで回す、ホイール・2本指で寄る・離れる。左下の スティックで 移動。"
         : (backend==="xr" ? "歩くと そのまま近づけます。" : "")+"左下の スティックで 移動（上に たおすと 見ている方へ）。画面の右半分を 左右に なぞると 向き、上下に なぞると 高さが 変わります（向きを 変えた時は「🧭 向きを もどす」で 現地の向きに 戻ります）。";
     $("shReset").textContent=AR.needPlace ? "↺ 置き直す" : mode!=="onsite" ? "↺ 位置と向きを元に戻す" : bearing()!=null ? "🧭 方位で合わせ直す" : "🧭 看板の前で 合わせ直す";
-    if(mode==="onsite") $("shHelp").textContent+=" ずれた時は、"+facingText()+"の正面で "+(bearing()!=null ? "スマートフォンを前に向けて" : "看板を向いて")+"「合わせ直す」を押してください。";
+    if(mode==="onsite") $("shHelp").textContent+=" ずれた時は、"+SIGN_NAME+"の正面で "+(bearing()!=null ? "スマートフォンを前に向けて" : "看板を向いて")+"「合わせ直す」を押してください。";
     const chip=$("chip"); chip.hidden=!DEV_UI; chip.textContent=(mode==="onsite" ? "現地" : mode==="anywhere" ? "どこでも 1/"+AR.scale : "画面だけ")+"・"+(backend==="xr" ? "WebXR" : backend==="cam" ? "カメラ＋傾き" : "3D");
     if(backend==="screen"){
         camera.fov=60; onResize();
@@ -1315,12 +1317,10 @@ function enter(backend, mode, scale){
     } else alignBegin();
     if(backend==="cam") fitCamFov();
 }
-function screenStart(){   // 画面だけ：スタートの視点から（開発モードで 仮の方位と siteBearing が ある時は、その方位で 始めた時の 見え方）
+function screenStart(){   // 画面だけ：スタートの視点から
     world.position.set(0,0,0); world.rotation.set(0,0,0);
     const st=VPS.find(v=>v.kind==="start") || VPS[0];
     if(st) teleport(st, true); else { camera.position.set(0, 3, 6); ORBIT.target.copy(siteCenter()); }
-    const b=bearing();
-    if(DEV && SIMC.on && b!=null){ rotateAbout(camera.position.clone(), wrap180(SIMC.deg-b)); toast("仮の方位 "+SIMC.deg+"° を 向いて 始めた時の 見え方です", 3200); }
 }
 function exitAR(){
     if(AR.backend==="xr" && XR.ses){ XR.ses.end().catch(()=>{}); return; }
@@ -1694,24 +1694,6 @@ $("bOverview").addEventListener("click", openOverview);
 $("bAll").addEventListener("click", ()=>setAll(!ALL_ON));
 $("bModel").addEventListener("click", ()=>openModel(0));
 $("bMenu").addEventListener("click", ()=>{ $("sheet").hidden=!$("sheet").hidden; if(!$("sheet").hidden) keepRender(); });
-/* ⚙ の 向き・位置・高さ：押している間は くり返す */
-function holdRepeat(b, fn){
-    let t=null;
-    const stop=()=>{ clearTimeout(t); clearInterval(t); t=null; };
-    b.addEventListener("pointerdown", e=>{ e.preventDefault(); stop(); fn(); t=setTimeout(()=>{ t=setInterval(fn, 90); }, 400); });
-    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev, stop));
-    b.addEventListener("click", e=>{ if(e.detail===0) fn(); });   // キーボード
-}
-document.querySelectorAll("#sheet [data-rot]").forEach(b=>holdRepeat(b, ()=>{
-    const d=parseFloat(b.dataset.rot);
-    rotateAbout(AR.backend==="screen" ? siteCenter() : camWorldPos(), d);
-}));
-const MOVE_STEP=0.1;   // 位置の ←↑↓→：1回で 0.1m（見ている向きが基準）
-document.querySelectorAll("#sheet [data-mv]").forEach(b=>holdRepeat(b, ()=>{
-    const [r, f]=b.dataset.mv.split(" ").map(Number), h=headingOf(camWorldQuat())*RAD;
-    world.position.x+=(r*Math.cos(h)+f*Math.sin(h))*MOVE_STEP; world.position.z+=(r*Math.sin(h)-f*Math.cos(h))*MOVE_STEP;
-}));
-document.querySelectorAll("#sheet [data-h]").forEach(b=>holdRepeat(b, ()=>{ MOVE=null; rig.position.y=Math.max(-3, Math.min(10, rig.position.y+parseFloat(b.dataset.h))); }));
 $("shReset").addEventListener("click", ()=>{
     $("sheet").hidden=true;
     if(AR.backend==="xr" && AR.mode==="anywhere"){ AR.needPlace=true; container.visible=false; hint(PLACE_HINT); return; }
@@ -1813,8 +1795,8 @@ function spotsUse(){
     else if(SPOTS_FILE){ SPOT_ROWS=SPOTS_FILE.map(o=>Object.assign({}, o)); SPOTS_SRC=String(CFG.spotsCsv); }
     else { SPOT_ROWS=spotsFromCsv($("defSpots").textContent); SPOTS_SRC="index.html の中の値"; }
 }
-function facingText(){ return String(CFG.startFacing||"").trim() || "看板"; }
-function applyFacing(){ $("stFace").textContent=bearing()==null ? "🧭 "+facingText()+"の正面に立って、看板を向いて「ARを始める」を押してください" : ""; }
+const SIGN_NAME="QRコードの看板";
+function applyFacing(){ $("stFace").textContent="🧭 "+SIGN_NAME+"の正面に立って、"+(bearing()==null ? "看板を向いて「ARを始める」を押してください" : "「ARを始める」を押してください（向きは 方位センサーで 合わせます）"); }
 function subText(){ return String(CFG.subtitle||"").trim(); }
 function applySub(){ $("stSub").textContent=subText(); }
 async function loadAssets(){
@@ -1884,7 +1866,7 @@ async function boot(){
 }
 
 /* ===== 開発パネル（?dev=1） ===== */
-let DV={ sel:0, draw:false, drag:null, img:null, map:null, handles:[] };
+let DV={ sel:0, draw:false, drag:null, img:null, map:null, handles:[], comp:false };   // comp：AR の前から 方位センサーを 使う
 function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; }
 function devCfgSave(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; lsSet("config", Object.keys(diff).length ? diff : null); }
 function devRebuild(){ buildSpots(); devTable(); devDraw(); }
@@ -1901,22 +1883,27 @@ function devInit(){
         devSaveSpots(); buildSpots(); devTable(); devDraw(); gmDraw();
         $("dvCardMsg").innerHTML=r.n+"枚を 並べ直しました（2列に "+r.sides[0]+"枚・"+r.sides[1]+"枚。地点からの ずれは 最大 <span class='val'>"+r.maxShift.toFixed(1)+"m</span>）。地図で ドラッグして 直せます。「⬇ ar_spots.csv を書き出す」で 書き出してください。";
     }; $("shDev").onclick=()=>{ $("sheet").hidden=true; devOpen(); };
+    $("dvCompOn").onclick=async ()=>{   // AR を 始める前から 方位を 測る（iPhone・iPad は 許可を 求める）
+        try{ const O=window.DeviceOrientationEvent; if(O && typeof O.requestPermission==="function" && (await O.requestPermission())!=="granted"){ $("dvBearMsg").textContent="方位センサーが 許可されませんでした（設定の Safari →「モーションと画面の向きのアクセス」を オンにしてください）。"; return; } }catch(_){ }
+        DV.comp=true; sensorsOn(); $("dvCompOn").textContent="🧭 方位センサーを 使っています";
+    };
     $("dvBear").onclick=()=>{
-        const H=compassNow(); if(H==null){ $("dvBearMsg").textContent="方位がわかりません。AR を始めてから、スマートフォンを前に向けて押してください。"; return; }
-        CFG.siteBearing=String(Math.round(H)); devCfgSave(); devCfgTable(); applyFacing(); devSimCompFill();
+        const H=compassNow(); if(H==null){ $("dvBearMsg").textContent="方位がわかりません。「🧭 方位センサーを 使う」を押してから、看板の 正面で スマートフォンを 看板に 向けて 押してください。"; return; }
+        CFG.siteBearing=String(Math.round(H)); devCfgSave(); devCfgTable(); applyFacing();
         $("dvBearMsg").innerHTML="看板を向く方向を <span class='val'>"+Math.round(H)+"</span> 度にしました。ar_config.csv の siteBearing にこの値を書いてください。";
         if(AR.on && AR.mode==="onsite"){ MOVE=null; LOOK.back=null; rig.position.set(0, AR.rigY0, 0); rig.rotation.set(0,0,0); alignBegin(); }
     };
     $("dvPlace").onclick=()=>{
-        if(!placeReady()){ $("dvPlaceMsg").textContent=Math.abs(rig.rotation.y)>=0.5*RAD ? "先に「🧭 向きを もどす」を押してください。" : "AR の「現地として表示」の間に押してください。"; return; }
+        if(!placeReady()){ $("dvPlaceMsg").textContent="AR の「現地として表示」の間に押してください。"; return; }
         const v=placeFromView();
-        devStartSet(v.x, v.z, v.dir); placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
-        $("dvPlaceMsg").innerHTML="startPos を <span class='val'>"+esc(CFG.startPos)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。「⬇ ar_config.csv を書き出す」で書き出してください。";
+        devStartSet(v.x, v.z, v.dir, v.h); MOVE=null; LOOK.back=null; rig.position.set(0, AR.rigY0, 0); rig.rotation.set(0,0,0);
+        placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
+        $("dvPlaceMsg").innerHTML="startPos（x z 高さ）を <span class='val'>"+esc(CFG.startPos)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。「⬇ ar_config.csv を書き出す」で書き出してください。";
         DV.img=null; devMapImage(); devDraw();
     };
-    [["dvStX","x"],["dvStZ","z"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
+    [["dvStX","x"],["dvStZ","z"],["dvStH","h"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
         const v=parseFloat($(id).value), s=startPose(); if(!Number.isFinite(v)){ devStartFill(); return; }
-        s[k]=v; devStartSet(s.x, s.z, s.dir); devCfgApply("startPos");
+        s[k]=v; devStartSet(s.x, s.z, s.dir, s.h); devCfgApply("startPos");
     }));
     $("dvBearClr").onclick=()=>{ CFG.siteBearing=""; devCfgSave(); devCfgTable(); devCfgApply("siteBearing"); $("dvBearMsg").textContent="方位を使わない（始めた時に向いている方向に置く）にしました。"; };
     $("dvSel").onchange=()=>{ DV.sel=parseInt($("dvSel").value,10)||0; DV.draw=false; devAreaBtn(); devTable(); devDraw(); };
@@ -1938,14 +1925,24 @@ function devInit(){
         const kv=csvKV(await f.text()); if(!kv.order.length){ toast("読み込めませんでした（key,value の行がありません）", 4000); return; }
         kv.order.forEach(k=>{ CFG[k]=kv.map[k].value; }); devCfgSave(); devCfgApply(); devCfgTable(); toast("読み込みました"); };
     $("dvCfgRv").onclick=()=>{ if(!confirm("この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻しますか？")) return; lsSet("config", null); cfgApply(); devCfgApply(); devCfgTable(); };
-    devMapEvents(); gmEvents();
-    $("dvSimCompOn").onchange=()=>{ SIMC.on=$("dvSimCompOn").checked; lsSet("simCompass", SIMC); devSimCompFill(); };
-    $("dvSimComp").oninput=()=>{ SIMC.deg=parseInt($("dvSimComp").value, 10)||0; lsSet("simCompass", SIMC); devSimCompFill(); };
+    devMapEvents(); gmEvents(); devSecInit();
 }
-function devOpen(){ openModal("devModal"); devSelOpts(); devGeo(); gmDraw(); devTable(); devCfgTable(); devStartFill(); devSimCompFill(); devMapImage(); devDraw(); devCompLoop(); }
+function devSecInit(){   // 開いた・閉じた 状態を この端末に 覚える（はじめは すべて 閉じる）
+    const st=lsGet("devOpen")||{};
+    document.querySelectorAll("#devModal .dvSec").forEach(d=>{
+        d.open=!!st[d.dataset.sec];
+        d.addEventListener("toggle", ()=>{
+            const o=lsGet("devOpen")||{}; o[d.dataset.sec]=d.open; lsSet("devOpen", o);
+            if(!d.open) return;
+            if(d.dataset.sec==="geo") gmDraw();
+            if(d.dataset.sec==="map"){ if(!DV.img) devMapImage(); devDraw(); }
+        });
+    });
+}
+function devOpen(){ if(DV.comp) sensorsOn(); openModal("devModal"); devSelOpts(); devGeo(); gmDraw(); devTable(); devCfgTable(); devStartFill(); devMapImage(); devDraw(); devCompLoop(); }
 const rd2=v=>String(Math.round(v*100)/100);
-function devStartSet(x, z, dir){ dir=wrap180(dir); CFG.startPos=rd2(x)+" "+rd2(z); CFG.startDir=String(Math.round(dir*10)/10); devCfgSave(); devCfgTable(); devStartFill(); }
-function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
+function devStartSet(x, z, dir, h){ dir=wrap180(dir); CFG.startPos=startStr({ x, z, h:h==null ? startPose().h : h }); CFG.startDir=String(Math.round(dir*10)/10); devCfgSave(); devCfgTable(); devStartFill(); }
+function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStH").value=rd2(s.h); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
 function devGeo(){
     if(!DEV) return;
     const g=$("dvGeo"); if(!g) return;
@@ -1971,11 +1968,11 @@ function gmTile(z, x, y){
 function gmFmt(v){ return String(+(+v).toFixed(6)); }
 function gmDraw(){
     const c=$("gmMap"); if(!c || $("devModal").hidden) return;
-    const w=Math.min(600, $("gmWrap").clientWidth||360), h=Math.round(w*0.72), dpr=Math.min(2, devicePixelRatio||1);
+    const w=Math.min(1200, $("gmWrap").clientWidth||360), h=Math.round(Math.min(w*0.72, innerHeight*0.7)), dpr=Math.min(2, devicePixelRatio||1);
     if(!GM.c) gmFit(w, h);
     if(GM.w!==w){ c.style.width=w+"px"; c.style.height=h+"px"; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); GM.w=w; GM.h=h; }
     const x=c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.fillStyle="#e8ecef"; x.fillRect(0,0,w,h);
-    const z=GM.z, C=gmPx(GM.c[0], GM.c[1], z), ox=C[0]-w/2, oy=C[1]-h/2, tz=Math.min(z, GM_ZTILE), T=256*2**(z-tz), N=2**tz;
+    const z=GM.z, C=gmPx(GM.c[0], GM.c[1], z), ox=C[0]-w/2, oy=C[1]-h/2, tz=Math.min(Math.round(z), GM_ZTILE), T=256*2**(z-tz), N=2**tz;
     for(let ty=Math.floor(oy/T); ty<=Math.floor((oy+h)/T); ty++) for(let tx=Math.floor(ox/T); tx<=Math.floor((ox+w)/T); tx++){
         if(ty<0 || ty>=N) continue;
         const im=gmTile(tz, ((tx%N)+N)%N, ty); if(im.complete && im.naturalWidth) x.drawImage(im, tx*T-ox, ty*T-oy, T, T);
@@ -1995,7 +1992,7 @@ function gmDraw(){
     gmSiteInfo();
     $("gmInfo").innerHTML="現地の範囲：中心 <span class='val'>"+gmFmt(la)+", "+gmFmt(lo)+"</span>・南北 ±"+gmFmt(dla)+"°（約"+Math.round(ns)+"m）× 東西 ±"+gmFmt(dlo)+"°（約"+Math.round(ew)+"m）";
 }
-/* 遺構を 地理院地図に 重ねる（siteGeo：遺構の中の 0 0 の 緯度 経度・地図の上の 方位）
+/* 遺構を 地理院地図に 重ねる（siteGeo：遺構の 基準点＝遺構の中の x 0・z 0 の 緯度 経度・地図の上の 方位）
  *   遺構の中の 点（x z）は、地図の上＝-x・右＝-z の 向きで、方位 b だけ 右に 回して 置く */
 function siteGeo(){ const v=String(CFG.siteGeo||"").trim().split(/\s+/).map(parseFloat); return v.length>=3 && v.slice(0,3).every(Number.isFinite) ? { lat:v[0], lng:v[1], b:v[2] } : null; }
 function northUp(){   // 地図の上の 方位（siteGeo。ない時は 現地で 測った siteBearing から）
@@ -2030,27 +2027,38 @@ function gmSiteDraw(x){
     x.beginPath(); x.arc(kn[0], kn[1], 8, 0, Math.PI*2); x.fillStyle="#fff"; x.fill(); x.lineWidth=2.5; x.strokeStyle="#7a1a48"; x.stroke();
     x.beginPath(); x.arc(m[0], m[1], 11, 0, Math.PI*2); x.fillStyle="rgba(122,26,72,.85)"; x.fill();
     x.font="700 15px "+FONT; x.fillStyle="#fff"; x.fillText("✥", m[0], m[1]+1); x.textAlign="start"; x.textBaseline="alphabetic";
+    const o0=gmSitePx(g, 0, 0); x.strokeStyle="#7a1a48"; x.lineWidth=2; x.beginPath(); x.moveTo(o0[0]-7, o0[1]); x.lineTo(o0[0]+7, o0[1]); x.moveTo(o0[0], o0[1]-7); x.lineTo(o0[0], o0[1]+7); x.stroke();   // 基準点 ✛
     GM.handles.push({ t:"siteMove", p:m }, { t:"siteRot", p:kn });
 }
 function gmSiteInfo(){
     const g=siteGeo(), e=$("gmSiteInfo"); if(!e) return;
     $("gmSiteClr").disabled=!g;
-    e.innerHTML=g ? "遺構：0 0 の 位置 <span class='val'>"+gmFmt(g.lat)+", "+gmFmt(g.lng)+"</span>・地図の上の 方位 <span class='val'>"+g.b+"°</span>（siteGeo。開発パネルの 地図の 北の矢印に 使います）。✥ を ドラッグで 動かす、白い ● を ドラッグで 回す。写真は 1ピクセル 約50cm なので 目安です（＋で 大きくできます）。"
+    e.innerHTML=g ? "遺構の 基準点（✛。遺構の中の x＝0・z＝0 の 点）の 位置 <span class='val'>"+gmFmt(g.lat)+", "+gmFmt(g.lng)+"</span>・地図の上の 方位 <span class='val'>"+g.b+"°</span>（siteGeo。開発パネルの 地図の 北の矢印に 使います）。✥ を ドラッグで 動かす、白い ● を ドラッグで 回す。写真は 1ピクセル 約50cm なので 目安です（＋で 大きくできます）。"
         : "遺構の 位置と 向き（siteGeo）は まだ ありません。「🏛 遺構を 地図の まん中に 置く」を押して、写真に 合わせて 動かしてください。";
 }
 function gmEvents(){
     const c=$("gmMap");
     const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
     const ll=q=>gmLL(q[0]+GM.ox, q[1]+GM.oy, GM.z);
+    const PT=new Map();   // 画面に ふれている 指（2本で 拡大・縮小）
+    const pinch=()=>{ const [a, b]=[...PT.values()]; return { d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2] }; };
     c.addEventListener("pointerdown", e=>{
-        if(!GM.P) return; const q=pos(e); let best=null, bd=16; const order={ sim:0, siteRot:1, corner:2, siteMove:3, center:4 };
+        if(!GM.P) return; const q=pos(e); PT.set(e.pointerId, q);
+        try{ c.setPointerCapture(e.pointerId); }catch(_){ }
+        if(PT.size===2){ const p=pinch(); GM.drag={ t:"pinch", d0:p.d, z0:GM.z, g:ll(p.m), moved:true }; return; }
+        if(PT.size>2) return;
+        let best=null, bd=16; const order={ sim:0, siteRot:1, corner:2, siteMove:3, center:4 };
         for(const h of GM.handles){ const d=Math.hypot(h.p[0]-q[0], h.p[1]-q[1]); if(d<bd || (best && d<=bd+0.01 && order[h.t]<order[best.t])){ best=h; bd=d; } }
         GM.drag={ t:best ? best.t : "pan", q0:q, c0:gmPx(GM.c[0], GM.c[1], GM.z), moved:false, h:best };
         if(best && best.t==="siteRot"){ const m=GM.handles.find(h=>h.t==="siteMove"); GM.drag.m=m.p; GM.drag.mll=ll(m.p); }   // 回す 間は 地点の まん中を 動かさない
-        try{ c.setPointerCapture(e.pointerId); }catch(_){ }
     });
     c.addEventListener("pointermove", e=>{
+        if(PT.has(e.pointerId)) PT.set(e.pointerId, pos(e));
         const d=GM.drag; if(!d) return; const q=pos(e);
+        if(d.t==="pinch"){   // 2本の指の まん中に はじめの 場所が 来るように
+            if(PT.size<2) return; const p=pinch(), z1=Math.max(GM_ZMIN, Math.min(GM_ZMAX, d.z0+Math.log2(p.d/Math.max(1, d.d0)))), g=gmPx(d.g[0], d.g[1], z1);
+            GM.z=z1; GM.c=gmLL(g[0]-p.m[0]+GM.w/2, g[1]-p.m[1]+GM.h/2, z1); gmDraw(); return;
+        }
         if(Math.hypot(q[0]-d.q0[0], q[1]-d.q0[1])>5) d.moved=true; if(!d.moved) return;
         const p=ll(q);
         if(d.t==="pan") GM.c=gmLL(d.c0[0]-(q[0]-d.q0[0]), d.c0[1]-(q[1]-d.q0[1]), GM.z);
@@ -2062,14 +2070,23 @@ function gmEvents(){
         gmDraw();
     });
     const end=e=>{
-        const d=GM.drag; if(!d) return; GM.drag=null;
+        PT.delete(e.pointerId);
+        const d=GM.drag; if(!d) return;
+        if(d.t==="pinch"){ if(!PT.size) GM.drag=null; return; }
+        GM.drag=null;
         if(!d.moved){ if(e.type==="pointerup"){ const p=ll(pos(e)); simSet(p[0], p[1]); } return; }
         if(d.t==="center" || d.t==="corner"){ devCfgSave(); devCfgTable(); geoUpdate(); }
         else if(d.t==="siteMove" || d.t==="siteRot"){ devCfgSave(); devCfgTable(); devDraw(); }
         else if(d.t==="sim") simSet(SIM.lat, SIM.lng);
     };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
-    c.addEventListener("wheel", e=>{ e.preventDefault(); gmZoom(e.deltaY<0 ? 1 : -1); }, { passive:false });
+    $("devModal").addEventListener("scroll", ()=>{ GM.scrollT=performance.now(); }, { passive:true });
+    c.addEventListener("wheel", e=>{   // ホイール：なめらかに（1目盛りで 約1/3段）。パネルを スクロール中は 地図を 動かさない
+        if(performance.now()-(GM.scrollT||0)<500) return;
+        e.preventDefault();
+        const px=e.deltaY*(e.deltaMode===1 ? 33 : e.deltaMode===2 ? 400 : 1);
+        gmZoomAt(pos(e), Math.max(-0.6, Math.min(0.6, -px/(e.ctrlKey ? 100 : 300))));
+    }, { passive:false });
     $("gmIn").onclick=()=>gmZoom(1); $("gmOut").onclick=()=>gmZoom(-1);
     $("gmKind").onclick=()=>{ GM.kind=GM.kind==="std" ? "photo" : "std"; $("gmKind").textContent=GM.kind==="std" ? "写真" : "地図"; gmDraw(); };
     $("gmHome").onclick=()=>{ GM.c=null; gmDraw(); };
@@ -2091,44 +2108,46 @@ function gmFit(w, h){   // 現地の範囲が 地図の 半分ほどに なる �
     GM.c=[la, lo]; GM.z=GM_ZMIN;
     for(let z=GM_ZMAX; z>=GM_ZMIN; z--){ const a=gmPx(la+dla, lo-dlo, z), b=gmPx(la-dla, lo+dlo, z); if(b[0]-a[0]<=w*0.55 && b[1]-a[1]<=h*0.55){ GM.z=z; break; } }
 }
-function gmZoom(k){ GM.z=Math.max(GM_ZMIN, Math.min(GM_ZMAX, GM.z+k)); gmDraw(); }
-/* 今の見え方（⚙ で回した・動かした分を含む）から、スタート地点（遺構の中の x z）と 看板を向く方向（度）を 求める */
-function placeReady(){ return AR.on && AR.mode==="onsite" && !ALIGN.on && ALIGN.base!=null && AR.backend!=="screen" && Math.abs(rig.rotation.y)<0.5*RAD; }
+function gmZoomAt(q, dz){   // q（地図の上の 点）の 場所を 動かさずに 拡大・縮小（段は 小数も 使う）
+    const z0=GM.z, z1=Math.max(GM_ZMIN, Math.min(GM_ZMAX, z0+dz)); if(z1===z0 || !GM.c) return;
+    const C=gmPx(GM.c[0], GM.c[1], z0), k=2**(z1-z0), px=(C[0]-GM.w/2+q[0])*k, py=(C[1]-GM.h/2+q[1])*k;
+    GM.c=gmLL(px-q[0]+GM.w/2, py-q[1]+GM.h/2, z1); GM.z=z1; gmDraw();
+}
+function gmZoom(k){ gmZoomAt([GM.w/2, GM.h/2], Math.round(GM.z)+k-GM.z); }
+/* 今の見え方（スティックで 動いた分・右半分を なぞって 回した分・上下に なぞって 変えた 高さを 含む）から、
+ * スタート地点（遺構の中の x z と 立つ地面の 高さ）と 看板を向く方向（度）を 求める。
+ * スティックと なぞりは カメラ（rig）を 動かすので、カメラを 動かさずに 遺構を 逆に 動かしたとして 計算する */
+function placeReady(){ return AR.on && AR.mode==="onsite" && !ALIGN.on && ALIGN.base!=null && AR.backend!=="screen"; }
 function placeFromView(){
-    const c=container.position, t=container.rotation.y, w=world.rotation.y, b=ALIGN.base;
-    const wx=world.position.x+c.x*Math.cos(w)+c.z*Math.sin(w), wz=world.position.z-c.x*Math.sin(w)+c.z*Math.cos(w);   // 遺構の置き場所（今のワールド）
+    const c=container.position, t=container.rotation.y, w=world.rotation.y, b=ALIGN.base+rig.rotation.y;
+    const wx=world.position.x+c.x*Math.cos(w)+c.z*Math.sin(w)-rig.position.x, wz=world.position.z-c.x*Math.sin(w)+c.z*Math.cos(w)-rig.position.z;   // 遺構の置き場所（カメラの 台から 見た 位置）
+    const y=world.position.y+c.y-(rig.position.y-AR.rigY0);   // 遺構の 高さ（上下に なぞった分を 含む）
     const px=wx*Math.cos(-b)+wz*Math.sin(-b), pz=-wx*Math.sin(-b)+wz*Math.cos(-b), th=t+w-b;   // 看板を向く方向を基準にした 遺構の置き場所・向き
     const C=Math.cos(th), S=Math.sin(th);
-    return { x:-(px*C-pz*S), z:-(px*S+pz*C), dir:wrap180(-th/RAD-90) };
+    return { x:-(px*C-pz*S), z:-(px*S+pz*C), h:-y, dir:wrap180(-th/RAD-90) };
 }
 function devCompLoop(){
     if($("devModal").hidden) return;
     const H=compassNow(), b=bearing();
-    $("dvComp").innerHTML="今の向きの方位："+(H==null ? (AR.on ? "わかりません" : "AR を始めると測れます") : "<span class='val'>"+Math.round(H)+"°</span>"+(SIMC.on ? "（仮）" : ""))
+    $("dvComp").innerHTML="今の向きの方位："+(H==null ? (AR.on || DV.comp ? "わかりません（スマートフォンを 前に 向けてください。パソコンでは 測れません）" : "「🧭 方位センサーを 使う」を押すと 測れます") : "<span class='val'>"+Math.round(H)+"°</span>")
         +"・看板を向く方向（siteBearing）："+(b==null ? "使わない" : "<span class='val'>"+b+"°</span>");
     $("dvPlace").disabled=!placeReady();
     setTimeout(devCompLoop, 300);
 }
-function devSimCompFill(){
-    $("dvSimCompOn").checked=SIMC.on; $("dvSimComp").value=SIMC.deg; $("dvSimCompVal").textContent=SIMC.deg+"°";
-    const b=bearing(), m=$("dvSimCompMsg");
-    if(!SIMC.on) m.textContent="方位センサーの ない パソコンでも、siteBearing の 合わせ方を 試せます。";
-    else if(b==null) m.textContent="siteBearing が 空なので、方位は 使いません（試す時は、下の 設定の表で siteBearing を 書いてください）。";
-    else { const d=Math.round(wrap180(b-SIMC.deg)); m.textContent="方位 "+SIMC.deg+"° を 向いて 始めると、看板を向く方向（siteBearing "+b+"°）は "+(d===0 ? "正面" : "正面から "+(d>0 ? "右" : "左")+"へ "+Math.abs(d)+"°")+" に 出ます。「🖥 画面だけ」や「📍 現地として表示」で 確かめられます。"; }
-}
 function devSelOpts(){ const s=$("dvSel"); s.innerHTML=""; SPOT_ROWS.forEach((o,i)=>{ const op=document.createElement("option"); op.value=i; op.textContent=o.no+"．"+(o.name||"（名前なし）"); s.appendChild(op); }); DV.sel=Math.min(DV.sel, Math.max(0, SPOT_ROWS.length-1)); s.value=DV.sel; }
 function devAreaBtn(){ $("dvAreaDraw").textContent=DV.draw ? "✓ 範囲をかき終わる" : "範囲をかく"; }
 function devAreaFinish(){ const o=SPOT_ROWS[DV.sel]; if(o && DV.drawPts && DV.drawPts.length>=3){ o.area=areaStr({ type:"poly", pts:DV.drawPts }); devSaveSpots(); devRebuild(); } else if(DV.drawPts && DV.drawPts.length) toast("角は3つ以上 置いてください"); DV.draw=false; DV.drawPts=[]; }
-const DV_COLS=[["no",""],["name","m"],["title","m"],["model","m"],["x",""],["y",""],["z",""],["image","m"],["panel","m"],["labels","w"],["area","w"],["desc","w"]];
+const DV_COLS=[["no",""],["name","m"],["title","m"],["model","m"],["x",""],["y",""],["z",""],["image","m"],["panel","m"],["labels","w"],["area","w"]];   // desc は 各地点の 2行目
 function devTable(){
     const t=$("dvTbl"); if(!t || $("devModal").hidden) return;
     $("dvSpotsSrc").textContent="今使っている値："+SPOTS_SRC;
-    t.innerHTML="<tr>"+DV_COLS.map(c=>"<th>"+c[0]+"</th>").join("")+"<th></th></tr>"+SPOT_ROWS.map((o,i)=>"<tr data-i='"+i+"'"+(i===DV.sel ? " class='sel'" : "")+">"+DV_COLS.map(c=>"<td><input data-k='"+c[0]+"' class='"+c[1]+"' value='"+esc(o[c[0]])+"'></td>").join("")+"<td><button data-del>削除</button></td></tr>").join("");
-    t.querySelectorAll("input").forEach(inp=>{
+    const sel=i=>i===DV.sel ? " class='sel'" : "";
+    t.innerHTML="<tr>"+DV_COLS.map(c=>"<th>"+c[0]+"</th>").join("")+"<th></th></tr>"+SPOT_ROWS.map((o,i)=>"<tr data-i='"+i+"'"+sel(i)+">"+DV_COLS.map(c=>"<td><input data-k='"+c[0]+"' class='"+c[1]+"' value='"+esc(o[c[0]])+"'></td>").join("")+"<td><button data-del>削除</button></td></tr><tr class='d"+(i===DV.sel ? " sel" : "")+"' data-i='"+i+"'><td class='dk'>desc</td><td colspan='"+DV_COLS.length+"'><textarea data-k='desc' rows='2'>"+esc(o.desc)+"</textarea></td></tr>").join("");
+    t.querySelectorAll("input,textarea").forEach(inp=>{
         const i=parseInt(inp.closest("tr").dataset.i,10), k=inp.dataset.k;
         const check=()=>{ let bad=false; if(k==="area"){ try{ areaParse(inp.value); }catch(_){ bad=true; } } else if(["x","y","z"].includes(k)) bad=!Number.isFinite(parseFloat(inp.value)); else if(k==="panel") bad=!!inp.value.trim() && !vec4(inp.value); inp.classList.toggle("bad", bad); };
         check();
-        inp.addEventListener("focus", ()=>{ if(DV.sel!==i){ DV.sel=i; $("dvSel").value=i; t.querySelectorAll("tr").forEach(tr=>tr.classList.toggle("sel", tr.dataset.i==String(i))); devDraw(); } });
+        inp.addEventListener("focus", ()=>{ if(DV.sel!==i){ DV.sel=i; $("dvSel").value=i; t.querySelectorAll("tr[data-i]").forEach(tr=>tr.classList.toggle("sel", tr.dataset.i==String(i))); devDraw(); } });
         inp.addEventListener("change", ()=>{ SPOT_ROWS[i][k]=inp.value.trim(); check(); devSaveSpots(); buildSpots(); devDraw(); if(k==="no" || k==="name") devSelOpts(); });
     });
     t.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{ const i=parseInt(b.closest("tr").dataset.i,10); const o=SPOT_ROWS[i]; if(!confirm(o.no+"．"+o.name+" を削除しますか？")) return; SPOT_ROWS.splice(i,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); }));
@@ -2142,8 +2161,8 @@ const CFG_RELOAD=["dataBase","siteUrl","siteMaxTris","spotsCsv","textureMax"];
 function devCfgTable(){
     const t=$("dvCfg"); if(!t) return;
     const keys=CFG_DEF.order.concat(Object.keys(CFG).filter(k=>!CFG_DEF.order.includes(k)));
-    t.innerHTML="<tr><th>key</th><th>value</th><th>memo</th></tr>"+keys.map(k=>"<tr><td>"+esc(k)+"</td><td><input data-k='"+esc(k)+"' class='w' value='"+esc(CFG[k])+"'></td><td class='memo'>"+esc((CFG_DEF.map[k]||{}).memo||"")+"</td></tr>").join("");
-    t.querySelectorAll("input").forEach(inp=>inp.addEventListener("change", ()=>{ const k=inp.dataset.k; CFG[k]=inp.value.trim(); devCfgSave(); devCfgApply(k); }));
+    t.innerHTML="<tr><th>key</th><th>value</th><th>memo</th></tr>"+keys.map(k=>"<tr><td>"+esc(k)+"</td><td>"+(String(CFG[k]==null?"":CFG[k]).length>40 || k==="overviewDesc" ? "<textarea data-k='"+esc(k)+"' rows='3'>"+esc(CFG[k])+"</textarea>" : "<input data-k='"+esc(k)+"' class='w' value='"+esc(CFG[k])+"'>")+"</td><td class='memo'>"+esc((CFG_DEF.map[k]||{}).memo||"")+"</td></tr>").join("");
+    t.querySelectorAll("input,textarea").forEach(inp=>inp.addEventListener("change", ()=>{ const k=inp.dataset.k; CFG[k]=inp.value.trim(); devCfgSave(); devCfgApply(k); }));
     $("dvCfgNote").textContent="次の項目は、再読込みすると反映します："+CFG_RELOAD.join("・")+"。";
 }
 function devCfgApply(k){
@@ -2189,6 +2208,7 @@ function devDraw(){
     const x=c.getContext("2d"), k=c.width/600; x.clearRect(0,0,c.width,c.height);
     x.fillStyle="#dfe7ea"; x.fillRect(0,0,c.width,c.height); if(DV.img) x.drawImage(DV.img, 0, 0, c.width, c.height);
     DV.handles=[];
+    { const o=devXY(0, 0), r=8*k; x.strokeStyle="rgba(122,26,72,.85)"; x.lineWidth=2*k; x.beginPath(); x.moveTo(o[0]-r, o[1]); x.lineTo(o[0]+r, o[1]); x.moveTo(o[0], o[1]-r); x.lineTo(o[0], o[1]+r); x.stroke(); }   // 基準点 ✛（x 0・z 0）
     const dot=(p, r, fill, stroke)=>{ x.beginPath(); x.arc(p[0],p[1],r,0,Math.PI*2); x.fillStyle=fill; x.fill(); if(stroke){ x.lineWidth=2*k; x.strokeStyle=stroke; x.stroke(); } };
     const cM="#"+cssColor(CFG.sphereColorModel,"#00ffff").getHexString(), cA="#"+cssColor(CFG.sphereColorArea,"#ffffff").getHexString();
     // 視点
@@ -2221,7 +2241,7 @@ function devDraw(){
     const sc=[st.x+fx*SIGN_DIST, st.z+fz*SIGN_DIST], sg=devXY(sc[0], sc[1]), sa=devXY(sc[0]+fz*0.45, sc[1]-fx*0.45), sb=devXY(sc[0]-fz*0.45, sc[1]+fx*0.45);
     x.strokeStyle="#5b3a1a"; x.lineWidth=6*k; x.lineCap="round"; x.beginPath(); x.moveTo(sa[0],sa[1]); x.lineTo(sb[0],sb[1]); x.stroke(); x.lineCap="butt";
     const sl=devXY(sc[0]+fz*1.1, sc[1]-fx*1.1);
-    x.font="700 "+(12*k)+"px "+FONT; x.fillStyle="#5b3a1a"; x.textAlign=sl[0]>=sg[0] ? "left" : "right"; x.textBaseline="middle"; x.fillText("🪧 "+facingText(), sl[0], sl[1]);
+    x.font="700 "+(12*k)+"px "+FONT; x.fillStyle="#5b3a1a"; x.textAlign=sl[0]>=sg[0] ? "left" : "right"; x.textBaseline="middle"; x.fillText("🪧 "+SIGN_NAME, sl[0], sl[1]);
     x.textAlign="center"; x.font=(20*k)+"px "+FONT; x.fillText("📷", sp0[0], sp0[1]); x.textAlign="start"; x.textBaseline="alphabetic";
     DV.handles.push({ t:"start", p:sp0 }, { t:"sign", p:sg }, { t:"startDir", p:tp });
     devNorth(x, k);
@@ -2288,7 +2308,7 @@ function devMapEvents(){
         const h=DV.drag; if(!h) return; const q=devXZ(...pos(e));
         if(h.t==="start" || h.t==="sign" || h.t==="startDir"){ const s=startPose();
             if(h.t==="start"){ s.x=q[0]; s.z=q[1]; } else if(h.t==="sign"){ s.x=q[0]+Math.cos(s.dir*RAD)*SIGN_DIST; s.z=q[1]-Math.sin(s.dir*RAD)*SIGN_DIST; } else if(Math.hypot(q[0]-s.x, q[1]-s.z)>0.2) s.dir=Math.round(Math.atan2(q[1]-s.z, -(q[0]-s.x))/RAD);
-            CFG.startPos=rd2(s.x)+" "+rd2(s.z); CFG.startDir=String(s.dir); devStartFill(); devDraw(); return; }
+            CFG.startPos=startStr(s); CFG.startDir=String(s.dir); devStartFill(); devDraw(); return; }
         if(h.t==="vp"){ const v=VPS[h.vi]; if(v){ v.p.x=+rd2(q[0]); v.p.z=+rd2(q[1]); } devDraw(); return; }
         const o=SPOT_ROWS[h.i]; if(!o) return;
         if(h.t==="sphere"){ o.x=r2(q[0]); o.z=r2(q[1]); }
