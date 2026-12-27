@@ -5,15 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#10303c">
 <title>越前国府発掘プロジェクトAR</title>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-5V5YH4HSCW"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-5V5YH4HSCW');
-</script>
 <style>
 *{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; overflow:hidden; background:#0b1820; color:#1d2530; font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif; -webkit-text-size-adjust:100%; overscroll-behavior:none; }
@@ -66,7 +57,9 @@ button:disabled{ cursor:default; opacity:.45; }
 .vp.start{ width:60px; height:60px; font-size:12px; white-space:nowrap; animation:vpPulse 1s infinite alternate; }
 @keyframes vpPulse{ from{ transform:translate(-50%,-50%) scale(1); background:rgba(0,255,255,.8); } to{ transform:translate(-50%,-50%) scale(1.35); background:rgba(0,255,255,1); } }
 #chip{ position:absolute; left:8px; top:calc(8px + env(safe-area-inset-top)); padding:4px 9px; border-radius:8px; background:rgba(122,90,18,.85); color:#fff; font-size:12px; }
-#hint{ position:absolute; left:50%; bottom:calc(64px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; padding:9px 14px; border-radius:12px; background:rgba(10,20,26,.78); color:#fff; font-size:15px; line-height:1.5; text-align:center; white-space:pre-line; }
+#hint{ position:absolute; left:50%; bottom:calc(196px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:88%; padding:9px 14px; border-radius:12px; background:rgba(10,20,26,.78); color:#fff; font-size:15px; line-height:1.5; text-align:center; white-space:pre-line; }
+#joy{ position:absolute; left:calc(14px + env(safe-area-inset-left)); bottom:calc(62px + env(safe-area-inset-bottom)); width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.22); border:2px solid rgba(255,255,255,.7); box-shadow:0 2px 10px rgba(0,0,0,.25); touch-action:none; user-select:none; -webkit-user-select:none; }
+#joyKnob{ position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:0 2px 8px rgba(0,0,0,.3); pointer-events:none; }
 #toast{ position:absolute; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translateX(-50%); max-width:90%; padding:9px 14px; border-radius:12px; background:rgba(10,20,26,.85); color:#fff; font-size:14px; line-height:1.5; opacity:0; transition:opacity .25s; text-align:center; white-space:pre-line; z-index:30; }
 #toast.show{ opacity:1; }
 .sheet{ position:absolute; right:8px; bottom:calc(54px + env(safe-area-inset-bottom)); width:min(310px,calc(100% - 16px)); max-height:72vh; overflow:auto; background:rgba(255,255,255,.97); border-radius:14px; padding:12px; box-shadow:0 6px 24px rgba(0,0,0,.3); }
@@ -107,6 +100,8 @@ button:disabled{ cursor:default; opacity:.45; }
 #devModal .btn2{ font-size:14px; padding:8px 6px; }
 #devModal .val{ font-family:ui-monospace,Menlo,Consolas,monospace; background:#f2f6f8; padding:1px 6px; border-radius:6px; }
 #dvMapWrap{ position:relative; }
+.stRow{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:14px; margin:6px 0; }
+.stRow input{ width:5.5em; padding:5px 6px; border:1px solid #cfd9df; border-radius:6px; font-size:14px; }
 #dvMap{ display:block; margin:0 auto; max-width:100%; border-radius:10px; background:#dfe7ea; touch-action:none; }
 .tblWrap{ overflow:auto; max-height:52vh; border:1px solid #e2e8ec; border-radius:8px; }
 .tbl{ border-collapse:collapse; font-size:13px; }
@@ -155,9 +150,10 @@ button:disabled{ cursor:default; opacity:.45; }
     <div id="vps"></div>
     <div id="chip" hidden></div>
     <div id="hint" hidden></div>
+    <div id="joy" class="pe" hidden aria-label="移動のスティック"><div id="joyKnob"></div></div>
     <div class="sheet pe" id="sheet" hidden>
       <p class="t">調整</p>
-      <p class="small" id="shHelp">1本指でなぞると移動、2本指で広げる・せばめると高さが変わります。</p>
+      <p class="small" id="shHelp"></p>
       <div class="srow"><span>向き</span><button data-rot="2" aria-label="左に回す">↺</button><button data-rot="-2" aria-label="右に回す">↻</button></div>
       <div class="srow"><span>位置</span><button data-mv="-1 0" aria-label="遺構を左へ">←</button><button data-mv="0 1" aria-label="遺構を奥へ">↑</button><button data-mv="0 -1" aria-label="遺構を手前へ">↓</button><button data-mv="1 0" aria-label="遺構を右へ">→</button></div>
       <div class="srow" id="shHeight"><span>高さ</span><button data-h="0.1" aria-label="上へ">▲</button><button data-h="-0.1" aria-label="下へ">▼</button></div>
@@ -206,8 +202,6 @@ button:disabled{ cursor:default; opacity:.45; }
       </ul>
       <h3>3Dモデル・画像・説明文（データ）</h3>
       <ul id="licData"></ul>
-      <h3>アクセス解析</h3>
-      <ul><li>このページは、利用状況を知るために Google アナリティクスを使っています（Cookie を使います）。</li></ul>
       <h3>ライセンスの全文</h3>
       <details data-src="lib/three/LICENSE"><summary>three.js（MIT）</summary><pre>読み込み中…</pre></details>
       <details data-src="lib/model-viewer/LICENSE"><summary>model-viewer（Apache-2.0）</summary><pre>読み込み中…</pre></details>
@@ -227,14 +221,15 @@ button:disabled{ cursor:default; opacity:.45; }
       <p class="small" id="dvBearMsg"></p>
 
       <h3>📌 遺構の置き方</h3>
-      <p class="small">新しいモデルの時は、現地で「現地として表示」をスタート地点で始め、⚙ の 向き・位置 で実際の場所に重ねてから押してください。スタートで向く方向（startFacing）を基準にした置き方として、containerPos・containerRot に入ります（高さは変えません）。</p>
+      <p class="small">新しいモデルの時は、現地で「現地として表示」をスタート地点で始め、⚙ の 向き・位置 で実際の場所に重ねてから押してください。その時の置き方から、スタート地点（startPos）と スタートで向く方向（startDir）を決め直します（高さは変えません）。下の地図の 📷 と 矢印 でも直せます。</p>
       <button class="btn2" id="dvPlace" style="width:100%" disabled>📌 今の置き方を設定にする</button>
       <p class="small" id="dvPlaceMsg"></p>
 
-      <h3>🗺 地図（上＝スタートで向く方向。遺構の中の位置）</h3>
+      <h3>🗺 地図（遺構を 真上から見た図。遺構の中の位置）</h3>
+      <div class="stRow">📷 スタート地点 <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
       <div class="row"><select class="btn2" id="dvSel"></select><button class="btn2" id="dvAreaDraw">範囲をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button><button class="btn2" id="dvAdd">＋ 地点を足す</button></div>
       <div id="dvMapWrap"><canvas id="dvMap"></canvas></div>
-      <p class="small">● 球（ドラッグで動かす）／▭ 名札（ドラッグ）／■ 説明パネル（ドラッグ。線は向き）／◆ 範囲の角（ドラッグ）／▲ 視点（設定の表で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
+      <p class="small">📷 スタート地点（ドラッグで動かす）／矢印の先の ● スタートで向く方向（ドラッグで回す。むき は 地図の上＝0°、左回りが＋）／● 球（ドラッグ）／▭ 名札（ドラッグ）／■ 説明パネル（ドラッグ。線は向き）／◆ 範囲の角（ドラッグ）／▲ 視点（設定の表で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
 
       <h3>📋 地点（ar_spots.csv）</h3>
       <p class="small" id="dvSpotsSrc"></p>
@@ -265,21 +260,22 @@ lng,136.166730,現地の中心（経度）
 latRange,0.001,現地の範囲：中心から南北に ±何度
 lngRange,0.001,現地の範囲：中心から東西に ±何度
 startFacing,北,スタート地点で向く方向（はじめの画面に「〇〇を向いて、「ARを始める」を押してください」と出す。空なら「スタートの正面」）
-siteBearing,,スタートの正面（遺構の方向）の方位。北＝0・東＝90（度）。空なら AR を始めた時に向いている方向
-containerPos,-0.5 0 -15,遺構の置き場所：スタート地点から x y z（m。-z が正面）
-containerRot,-90,遺構の向き（度）
+siteBearing,,スタートで向く方向（地図の 矢印）の方位。北＝0・東＝90（度）。空なら AR を始めた時に向いている方向
+startPos,15 -0.5,スタート地点：遺構の中の x z（m。開発パネルの地図の 📷）
+startDir,0,スタートで向く方向（度。地図の上＝0、左回りが＋。地図の 矢印）
 sitePos,0 -0.5 0,遺構モデルのずらし：x y z（m）
 siteRot,20,遺構モデルの向き（度）
 siteScale,1,遺構モデルの倍率
 eyeHeight,1.27,カメラの高さ（m。カメラ映像＋傾き の方式）
 cameraFov,65,カメラの画角：映像の長い辺の方向（度）
-viewpoints,start -0.5 0 -6.51 スタート|side -0.5 0 -22 北|side -0.5 0 -18.5|side -0.5 0 -15|side -0.5 0 -11.5|side -0.5 0 -8 南|top -0.5 5 -5 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。位置はスタート地点から）
+viewpoints,start 8.49 0 0 スタート|side -7 0 0 北|side -3.5 0 0|side 0 0 0|side 3.5 0 0|side 7 0 0 南|top 10 5 0 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は 遺構の中の位置（地図と同じ）、y は 高さ（m））
 panelSize,1.5,地点の説明パネルのはば（m）
 labelSize,0.145,名札の文字の大きさ（m）
 sphereColorModel,#00ffff,出土品モデルのある地点の球の色
 sphereColorArea,#ffffff,出土品モデルのない地点の球の色
 areaColor,#ffcc33,範囲が光る色
 anywhereScales,1 2 5 10 20,どこでも（?dev=1）で選べる大きさ（1/何）
+textureMax,,モデルの 色の画像の 大きさの 上限（px）。これより 大きい 画像は 読み込む時に 小さくする。空なら 自動（スマートフォン 2048・メモリの 少ない端末 1024・パソコン 4096）
 dataVersion,1,データの版（遺構・出土品・画像を 同じ名前のまま入れかえた時に 数を変えると、端末に保存した古いファイルを使わなくなる）
 dataCredit,越前市（越前市オープンデータ）,ライセンス画面に出す 出典
 dataLicense,,データのライセンス（空なら「利用条件は提供元の定めにしたがいます」）
@@ -289,19 +285,19 @@ dataUrl,https://github.com/echizencity/opendata,出典の URL
 <script type="text/csv" id="defSpots">
 no,name,title,model,x,y,z,image,panel,labels,area,desc
 1,区画溝,区画溝,,1.5,0.8,-0.5,20100_kokufuhakkutsu.png,-0.5 1.2 -2.3 0,1.9 0.8 -0.5 0,poly 1.15 3.1 2.65 3.1 2.25 -2.7 0.75 -2.7,国府関連施設の区画溝の可能性がある。全景データは掘り下げ前で、掘り下げ後はこのような溝になる
-2,土師器,土師器,model02_small.glb,2.2,0.8,1.8,20200_kokufuhakkutsu.png,-0.5 1.2 1.2 180,1.8 0.8 1.8 180,,この区画溝からは土師器のお椀が出土している
+2,土師器,土師器,model02.glb,2.2,0.8,1.8,20200_kokufuhakkutsu.png,-0.5 1.2 1.2 180,1.8 0.8 1.8 180,,この区画溝からは土師器のお椀が出土している
 3,溝,溝,,4.1,0.8,-0.5,20300_kokufuhakkutsu.png,0.3 1.2 -2.3 0,4.3 0.8 -0.5 0,poly 3.625 3.1 4.375 3.1 4.375 -2.7 3.625 -2.7,東西に走る溝。用途は不明
-4,緑釉陶器,緑釉陶器（三足盤）,model04_small.glb,4.3,0.8,2.2,20400_kokufuhakkutsu.png,-0.2 1.2 0.8 180,3.8 0.8 2.2 180,,盤に三つの足がついた器種。愛知県にある猿投窯で作られたもの
+4,緑釉陶器,緑釉陶器（三足盤）,model04.glb,4.3,0.8,2.2,20400_kokufuhakkutsu.png,-0.2 1.2 0.8 180,3.8 0.8 2.2 180,,盤に三つの足がついた器種。愛知県にある猿投窯で作られたもの
 5,井戸,井戸,,-0.5,0.8,-0.5,20500_kokufuhakkutsu.png,-0.5 1.2 -2.3 0,-0.5 0.8 -0.9 0,,近世以降の井戸。井戸内は水をくみ上げる際に使用されてた鉄製の筒がある
 6,井戸,井戸,,-3.3,0.8,0,20600_kokufuhakkutsu.png,0 1.2 -2.8 0,-2.8 0.8 0 0,,江戸期の井戸。木枠が残っており陶磁器や越前焼などの遺物が出土した
 7,土坑（平安時代）,土坑（平安時代）,,2,0.8,0.5,20700_kokufuhakkutsu.png,0.7 1.2 -3.3 0,2.8 0.8 0.5 0,,楕円形の土坑。須恵器や土師器が出土している
 8,土坑（中世）,土坑（中世）,,7.1,0.8,1.7,20800_kokufuhakkutsu.png,1.4 1.2 -1.5 -90,7.1 0.8 2.1 180,,ここからは土師器（赤い皿のこと）が重なって出土している
-9,土師器,灯明皿（土師器）,model09_small.glb,6.5,0.8,1.8,20900_kokufuhakkutsu.png,2 1.2 0 -90,6.1 0.8 2.0 180,,土師皿。皿の縁に炭化物が付着しており、灯明皿として使われていたものと思われる
+9,土師器,灯明皿（土師器）,model09.glb,6.5,0.8,1.8,20900_kokufuhakkutsu.png,2 1.2 0 -90,6.1 0.8 2.0 180,,土師皿。皿の縁に炭化物が付着しており、灯明皿として使われていたものと思われる
 10,土坑（平安時代）,土坑（平安時代）,,-7.1,0.8,3.1,21000_kokufuhakkutsu.png,-1 1.2 -0.7 90,-7.6 0.8 2.9 180,,調査区北西隅に位置している土坑。残存率の高い須恵器や土師器が出土している
-11,須恵器,須恵器（杯身・杯蓋）,model11_small.glb,-6.9,0.8,2.7,21100_kokufuhakkutsu.png,0 1.2 0.8 180,-7.25 0.8 2.7 180,,1200度の高温で焼成して作られた器。高台のつかない杯身と、つまみのある杯蓋がほぼ完形の状態で出土した
-12,土師器,土師器（暗文土器）,model12_small.glb,-6.65,0.8,2.45,21200_kokufuhakkutsu.png,1.5 1.2 1.05 180,-7.0 0.8 2.45 180,,内外面をヘラで磨いている土師器。金属器を模しているもの
+11,須恵器,須恵器（杯身・杯蓋）,model11.glb,-6.9,0.8,2.7,21100_kokufuhakkutsu.png,0 1.2 0.8 180,-7.25 0.8 2.7 180,,1200度の高温で焼成して作られた器。高台のつかない杯身と、つまみのある杯蓋がほぼ完形の状態で出土した
+12,土師器,土師器（暗文土器）,model12.glb,-6.65,0.8,2.45,21200_kokufuhakkutsu.png,1.5 1.2 1.05 180,-7.0 0.8 2.45 180,,内外面をヘラで磨いている土師器。金属器を模しているもの
 13,柱穴（平安時代）,柱穴（平安時代）,,5.2,0.65,1.45,21300_kokufuhakkutsu.png,2 1.35 1.55 180,4.5 0.65 1.35 180,,須恵器の蓋が完形で出土した柱穴。須恵器の年代から、平安時代の柱穴と思われる
-14,須恵器,須恵器（蓋）,model14_small.glb,5.2,0.8,1.45,21400_kokufuhakkutsu.png,0.5 1.2 1.55 180,4.8 0.8 1.55 180,,白色の須恵器。通常より焼きが甘かったため、灰色ではなく白色に仕上がっている。完形で出土
+14,須恵器,須恵器（蓋）,model14.glb,5.2,0.8,1.45,21400_kokufuhakkutsu.png,0.5 1.2 1.55 180,4.8 0.8 1.55 180,,白色の須恵器。通常より焼きが甘かったため、灰色ではなく白色に仕上がっている。完形で出土
 15,柱穴,小さな穴はすべて柱穴扱い,,-6.1,0.8,-2.1,21500_kokufuhakkutsu.png,0 1.2 -0.7 0,-6.9 0.8 0.2 0|-5.4 0.8 2.9 180|-6.4 0.8 -2.1 0,,柱穴とは、柱を立てるための穴
 16,柱穴,小さな穴はすべて柱穴扱い,,7.6,0.8,-0.8,21600_kokufuhakkutsu.png,-0.9 1.2 -2.0 0,7.3 0.8 -0.8 0,,柱穴とは、柱を立てるための穴
 </script>
@@ -361,7 +357,6 @@ function circMean(arr){ let s=0, c=0; for(const a of arr){ s+=Math.sin(a*RAD); c
 function cssColor(v, def){ const c=document.createElement("canvas").getContext("2d"); c.fillStyle="#010203"; c.fillStyle=String(v||""); const f=c.fillStyle; return new THREE.Color(f==="#010203" ? def : f); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 function screenAngle(){ return (screen.orientation && screen.orientation.angle) || window.orientation || 0; }
-function track(name, params){ if(typeof window.gtag==="function") window.gtag("event", name, params); }
 function download(name, text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text], { type:"text/csv" })); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* ===== CSV ===== */
@@ -438,7 +433,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.05, 400);
 const rig=new THREE.Group(); rig.add(camera); scene.add(rig);   // 見る人（移動・視点はここを動かす）
 const world=new THREE.Group(); scene.add(world);                // 方位あわせ（スタート地点まわりの回転）
-const container=new THREE.Group(); world.add(container);        // 遺構（スタート地点から containerPos・containerRot）
+const container=new THREE.Group(); world.add(container);        // 遺構（スタート地点 startPos・スタートで向く方向 startDir から置く）
 const siteHolder=new THREE.Group(); container.add(siteHolder);
 const spotsGroup=new THREE.Group(); container.add(spotsGroup);
 const labelsGroup=new THREE.Group(); container.add(labelsGroup);
@@ -458,9 +453,84 @@ async function fetchKeep(url, cat){
     return res;
 }
 async function loadGLB(url){
-    const buf=await (await fetchKeep(url, "data")).arrayBuffer();
+    const buf=await shrinkGLB(await (await fetchKeep(url, "data")).arrayBuffer(), texMax());
     const g=await new Promise((ok, ng)=>gltfLoader.parse(buf, url.replace(/[^/]*$/,""), ok, ng));
     return unlit(g.scene);
+}
+/* 大きい色の画像を 端末に合わせて 小さくする（GLB の中の画像）
+ *   8192 などの 大きな画像は、表示すると 1枚で 約256MB の メモリを使い、スマートフォンでは 落ちたり 出せなかったりする。
+ *   そこで 読み込んだ あと、ar_config.csv の textureMax（空なら スマートフォン 2048・メモリの少ない端末 1024・パソコン 4096。
+ *   端末の 上限も 超えない）より 大きい 画像だけを 小さくして、GLB を 作り直してから 使う（AR と 遺構表示）。
+ *   ファイルの 大きさ（通信量）は 変わらない */
+function texMax(){
+    let gpu=4096; try{ gpu=renderer.capabilities.maxTextureSize || gpu; }catch(_){ }
+    const n=parseInt(CFG.textureMax, 10);
+    if(n>0) return Math.min(n, gpu);
+    const ua=navigator.userAgent||"", mobile=/iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1);
+    return Math.min(!mobile ? 4096 : (navigator.deviceMemory && navigator.deviceMemory<4) ? 1024 : 2048, gpu);
+}
+function imgSize(u){   // JPEG・PNG の 大きさ（わからない時は null）
+    if(u[0]===0x89 && u[1]===0x50 && u.length>24) return { w:((u[16]<<24)|(u[17]<<16)|(u[18]<<8)|u[19])>>>0, h:((u[20]<<24)|(u[21]<<16)|(u[22]<<8)|u[23])>>>0 };
+    if(u[0]===0xFF && u[1]===0xD8){
+        let i=2;
+        while(i+8<u.length){
+            if(u[i]!==0xFF){ i++; continue; }
+            const m=u[i+1];
+            if(m===0xFF){ i++; continue; }
+            if(m===0x01 || (m>=0xD0 && m<=0xD8)){ i+=2; continue; }
+            if(m>=0xC0 && m<=0xCF && m!==0xC4 && m!==0xC8 && m!==0xCC) return { h:(u[i+5]<<8)|u[i+6], w:(u[i+7]<<8)|u[i+8] };
+            i+=2+((u[i+2]<<8)|u[i+3]);
+        }
+    }
+    return null;
+}
+async function shrinkImage(u, mime, sz, max){
+    const k=max/Math.max(sz.w, sz.h), w=Math.max(1, Math.round(sz.w*k)), h=Math.max(1, Math.round(sz.h*k));
+    const blob=new Blob([u], { type:mime });
+    let src=null, url="";
+    try{ src=await createImageBitmap(blob, { resizeWidth:w, resizeHeight:h, resizeQuality:"high" }); }catch(_){ src=null; }
+    if(!src){ try{ src=await createImageBitmap(blob); }catch(_){ src=null; } }
+    if(!src){ url=URL.createObjectURL(blob); const im=new Image(); im.src=url; try{ await im.decode(); src=im; }catch(_){ URL.revokeObjectURL(url); return null; } }
+    const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    const x=cv.getContext("2d"); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(src, 0, 0, w, h);
+    if(src.close) src.close(); if(url) URL.revokeObjectURL(url);
+    const png=mime==="image/png", out=await new Promise(r=>cv.toBlob(r, png ? "image/png" : "image/jpeg", 0.9));
+    cv.width=cv.height=0;
+    return out ? { u8:new Uint8Array(await out.arrayBuffer()), mime:png ? "image/png" : "image/jpeg" } : null;
+}
+async function shrinkGLB(buf, max){
+    const dv=new DataView(buf);
+    if(!max || buf.byteLength<20 || dv.getUint32(0, true)!==0x46546C67) return buf;
+    let off=12, json=null, bin=null;
+    const total=Math.min(dv.getUint32(8, true), buf.byteLength);
+    while(off+8<=total){
+        const len=dv.getUint32(off, true), type=dv.getUint32(off+4, true); off+=8;
+        if(type===0x4E4F534A) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off, len)));
+        else if(type===0x004E4942) bin=new Uint8Array(buf, off, len);
+        off+=len;
+    }
+    if(!json || !bin || !json.images || !json.bufferViews || (json.buffers||[]).length!==1) return buf;
+    const view=bv=>bin.subarray(bv.byteOffset||0, (bv.byteOffset||0)+bv.byteLength);
+    const rep=new Map();
+    for(const im of json.images){
+        if(im.bufferView==null || rep.has(im.bufferView)) continue;
+        const u=view(json.bufferViews[im.bufferView]), sz=imgSize(u);
+        if(!sz || Math.max(sz.w, sz.h)<=max) continue;
+        const r=await shrinkImage(u, im.mimeType||"image/jpeg", sz, max);
+        if(r) rep.set(im.bufferView, r);
+    }
+    if(!rep.size) return buf;
+    const parts=[]; let len=0;
+    json.bufferViews.forEach((bv, i)=>{ const u=rep.has(i) ? rep.get(i).u8 : view(bv); len+=(4-len%4)%4; parts.push([len, u]); bv.byteOffset=len; bv.byteLength=u.length; len+=u.length; });
+    const nb=new Uint8Array(len+(4-len%4)%4); parts.forEach(([o, u])=>nb.set(u, o));
+    json.buffers[0].byteLength=nb.length; delete json.buffers[0].uri;
+    json.images.forEach(im=>{ if(rep.has(im.bufferView)) im.mimeType=rep.get(im.bufferView).mime; });
+    const jb=new TextEncoder().encode(JSON.stringify(json)), jl=jb.length+(4-jb.length%4)%4;
+    const out=new Uint8Array(12+8+jl+8+nb.length), o=new DataView(out.buffer);
+    o.setUint32(0, 0x46546C67, true); o.setUint32(4, 2, true); o.setUint32(8, out.length, true);
+    o.setUint32(12, jl, true); o.setUint32(16, 0x4E4F534A, true); out.fill(0x20, 20, 20+jl); out.set(jb, 20);
+    o.setUint32(20+jl, nb.length, true); o.setUint32(24+jl, 0x004E4942, true); out.set(nb, 28+jl);
+    return out.buffer;
 }
 async function loadTex(url){
     const blob=await (await fetchKeep(url, "data")).blob();
@@ -489,7 +559,14 @@ function haloTex(){
     g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(0.35,"rgba(255,255,255,.35)"); g.addColorStop(1,"rgba(255,255,255,0)");
     x.fillStyle=g; x.fillRect(0,0,128,128); _haloTex=new THREE.CanvasTexture(c); return _haloTex;
 }
-function placeContainerDefault(){ const p=cv("containerPos",[-0.5,0,-15]); container.position.set(p[0],p[1],p[2]); container.rotation.set(0, cn("containerRot",-90)*RAD, 0); container.scale.setScalar(1); }
+/* スタート地点（遺構の中の x z）と スタートで向く方向（度。地図の上＝遺構の中の -x が 0、左回りが＋）から、
+ * スタート地点に立って その方向を向いた時の 遺構の置き方を 決める（向いている方向が この 3D の -z） */
+function startPose(){ const p=cv("startPos",[15,-0.5]); return { x:p[0], z:p[1], dir:cn("startDir",0) }; }
+function containerRotOf(dir){ return -(90+dir)*RAD; }
+function placeContainerDefault(){
+    const s=startPose(), t=containerRotOf(s.dir), c=Math.cos(t), n=Math.sin(t);
+    container.position.set(-(s.x*c+s.z*n), 0, -(s.z*c-s.x*n)); container.rotation.set(0, t, 0); container.scale.setScalar(1);
+}
 function placeSite(){ const s=ASSETS.site; if(!s) return; const p=cv("sitePos",[0,-0.5,0]); s.position.set(p[0],p[1],p[2]); s.rotation.set(0, cn("siteRot",20)*RAD, 0); s.scale.setScalar(cn("siteScale",1)); }
 function disposeTree(o){ o.traverse(m=>{ if(m.userData.shared) return; if(m.geometry && !m.isSprite && m.geometry!==SPH_GEO && m.geometry!==HIT_GEO && m.geometry!==PLANE_GEO) m.geometry.dispose(); if(m.material && m.material!==HIT_MAT){ (Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{ if(x.map && x.map.userData.own) x.map.dispose(); x.dispose(); }); } }); }
 
@@ -742,12 +819,12 @@ function parseVps(){
 }
 function renderVps(){
     const box=$("vps"); box.innerHTML="";
-    const side=VPS.filter(v=>v.kind==="side"), zs=side.map(v=>v.p.z), z0=Math.min(...zs), z1=Math.max(...zs);
+    const side=VPS.filter(v=>v.kind==="side"), xs=side.map(v=>v.p.x), x0=Math.min(...xs), x1=Math.max(...xs);   // 右の列：地図の上（-x）から順に
     VPS.forEach(v=>{
         const b=document.createElement("button"); b.className="vp "+(v.kind==="side" ? (v.label ? "" : "s") : v.kind); b.textContent=v.label;
         if(v.kind==="start"){ b.style.left="50%"; b.style.top="70%"; }
         else if(v.kind==="top"){ b.style.left="50%"; b.style.top="calc(10% + env(safe-area-inset-top))"; }
-        else { b.style.left="90%"; b.style.top=(20+(z1>z0 ? (v.p.z-z0)/(z1-z0) : 0.5)*60)+"%"; }
+        else { b.style.left="90%"; b.style.top=(20+(x1>x0 ? (v.p.x-x0)/(x1-x0) : 0.5)*60)+"%"; }
         b.setAttribute("aria-label", (v.label||"視点")+"へ移動");
         b.addEventListener("click", ()=>{ teleport(v); if(v.kind==="start") b.hidden=true; });
         box.appendChild(b);
@@ -759,7 +836,7 @@ const MOVE_MS=1667;
 let MOVE=null;
 function teleport(v, instant){
     world.updateMatrixWorld(true);
-    const t=world.localToWorld(v.p.clone());
+    const t=container.localToWorld(v.p.clone());
     let obj, to;
     if(AR.backend==="screen"){ obj=camera; to=new THREE.Vector3(t.x, t.y+cn("eyeHeight",1.27), t.z); ORBIT.target.copy(siteCenter()); }
     else { const c=camWorldPos(); obj=rig; to=new THREE.Vector3(rig.position.x+t.x-c.x, t.y+AR.rigY0, rig.position.z+t.z-c.z); }
@@ -833,7 +910,7 @@ function anywhereLayout(){   // どこでも：1/1 は現地と同じ置き方�
 function enter(backend, mode, scale){
     AR.on=true; AR.backend=backend; AR.mode=mode; AR.scale=scale||1;
     AR.rigY0=(backend==="xr" && !XR.lf) ? cn("eyeHeight",1.27) : 0;
-    MOVE=null; rig.position.set(0, AR.rigY0, 0); world.position.set(0,0,0); world.rotation.set(0,0,0);
+    MOVE=null; joyReset(); rig.position.set(0, AR.rigY0, 0); world.position.set(0,0,0); world.rotation.set(0,0,0);
     camera.position.set(0, backend==="cam" ? cn("eyeHeight",1.27) : 0, 0); camera.quaternion.identity();
     anywhereLayout();
     AR.needPlace=(backend==="xr" && mode==="anywhere");
@@ -843,7 +920,7 @@ function enter(backend, mode, scale){
     const showVp=backend==="screen" || mode==="onsite" || (mode==="anywhere" && AR.scale===1 && backend!=="xr");
     $("vps").hidden=!showVp; renderVps();
     $("shHeight").hidden=backend==="screen";
-    $("shHelp").textContent=backend==="cam" ? "1本指でなぞると移動、2本指で広げる・せばめると高さが変わります。" : backend==="xr" ? "歩くと そのまま近づけます。" : "ドラッグで回す、ホイール・2本指で寄る・離れる。";
+    $("shHelp").textContent=backend==="cam" ? "左下の スティックで 移動（上に たおすと 見ている方へ）、2本指で 広げる・せばめると 高さが 変わります。" : backend==="xr" ? "歩くと そのまま近づけます。左下の スティックでも 移動できます。" : "ドラッグで回す、ホイール・2本指で寄る・離れる。左下の スティックで 移動。";
     $("shReset").textContent=AR.needPlace ? "↺ 置き直す" : mode!=="onsite" ? "↺ 位置と向きを元に戻す" : bearing()!=null ? "🧭 方位で合わせ直す" : "🧭 "+facingText()+" を向いて合わせ直す";
     if(mode==="onsite") $("shHelp").textContent+=" ずれた時は、スタート地点で "+(bearing()!=null ? "スマートフォンを前に向けて" : facingText()+" を向いて")+"「合わせ直す」を押してください。";
     const chip=$("chip"); chip.hidden=!DEV; chip.textContent=(mode==="onsite" ? "現地" : mode==="anywhere" ? "どこでも 1/"+AR.scale : "画面だけ")+"・"+(backend==="xr" ? "WebXR" : backend==="cam" ? "カメラ＋傾き" : "3D");
@@ -857,14 +934,13 @@ function enter(backend, mode, scale){
         container.visible=false; hint(PLACE_HINT);
     } else alignBegin();
     if(backend==="cam") fitCamFov();
-    track("ar_start", { mode, backend });
 }
 function exitAR(){
     if(AR.backend==="xr" && XR.ses){ XR.ses.end().catch(()=>{}); return; }
     cleanupAR();
 }
 function cleanupAR(){
-    sensorsOff(); ALIGN.on=false; MOVE=null; hint("");
+    sensorsOff(); ALIGN.on=false; MOVE=null; joyReset(); hint("");
     if(video.srcObject){ try{ video.srcObject.getTracks().forEach(t=>t.stop()); }catch(_){ } video.srcObject=null; }
     if(ORBIT){ ORBIT.dispose(); ORBIT=null; }
     if(XR.hit){ try{ XR.hit.cancel(); }catch(_){ } XR.hit=null; }
@@ -949,7 +1025,7 @@ function xrPlace(){   // どこでも（WebXR）：タップした床に、遺�
     if(ret && ret.visible) p=ret.getWorldPosition(new THREE.Vector3());
     else { const c=camWorldPos(); p=new THREE.Vector3(c.x+Math.sin(h*RAD)*1.5, rig.position.y-AR.rigY0, c.z-Math.cos(h*RAD)*1.5); }
     world.position.copy(p); world.rotation.set(0, -h*RAD, 0);
-    container.position.set(0,0,0); container.rotation.set(0, cn("containerRot",-90)*RAD, 0); container.scale.setScalar(1/AR.scale);
+    container.position.set(0,0,0); container.rotation.set(0, containerRotOf(cn("startDir",0)), 0); container.scale.setScalar(1/AR.scale);
     container.visible=true; AR.needPlace=false; if(ret) ret.visible=false; hint("");
     $("shReset").textContent="↺ 置き直す";
 }
@@ -995,14 +1071,11 @@ canvas.addEventListener("pointerdown", e=>{
 });
 canvas.addEventListener("pointermove", e=>{
     const p=PTR.get(e.pointerId); if(!p || !AR.on) return;
-    const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+    p.x=e.clientX; p.y=e.clientY;
     if(Math.hypot(p.x-p.x0, p.y-p.y0)>8) gest.moved=true;
     if(AR.backend!=="cam") return;
-    if(gest.moved) MOVE=null;   // 視点への移動の途中でも、なぞったら止める
-    if(PTR.size===1 && gest.moved){   // 1本指：なぞった向きに 移動（下へなぞると前へ。もとの AR と同じ）
-        const h=headingOf(camera.quaternion)*RAD, fx=Math.sin(h), fz=-Math.cos(h), rx=Math.cos(h), rz=Math.sin(h), k=0.006;
-        rig.position.x+=(-dx*rx+dy*fx)*k; rig.position.z+=(-dx*rz+dy*fz)*k;
-    } else if(PTR.size===2){   // 2本指：広げると低く、せばめると高く（もとの AR と同じ）
+    if(PTR.size===2){   // 2本指：広げると低く、せばめると高く（もとの AR と同じ）
+        MOVE=null;
         const [a,b]=[...PTR.values()], d=Math.hypot(a.x-b.x, a.y-b.y);
         rig.position.y=Math.max(-3, Math.min(10, rig.position.y-(d-gest.pinch)*0.004)); gest.pinch=d;
     }
@@ -1013,6 +1086,29 @@ function ptrEnd(e){
 }
 canvas.addEventListener("pointerup", ptrEnd);
 canvas.addEventListener("pointercancel", ptrEnd);
+/* 移動のスティック（左下）：たおした向きへ 歩く（上＝見ている方向。たおす量で 速さが 変わる） */
+const JOY={ id:null, x:0, y:0, cx:0, cy:0 };
+const JOY_R=48, WALK=1.4;   // ノブの 動く はば（px）・いちばん たおした時の 速さ（m/秒）
+function joySet(x, y){ const l=Math.hypot(x, y), k=l>JOY_R ? JOY_R/l : 1; JOY.x=x*k/JOY_R; JOY.y=y*k/JOY_R; $("joyKnob").style.transform="translate("+(x*k)+"px,"+(y*k)+"px)"; }
+function joyReset(){ JOY.id=null; joySet(0, 0); }
+(function(){
+    const pad=$("joy");
+    pad.addEventListener("pointerdown", e=>{ e.preventDefault(); const r=pad.getBoundingClientRect(); JOY.id=e.pointerId; JOY.cx=r.left+r.width/2; JOY.cy=r.top+r.height/2;
+        try{ pad.setPointerCapture(e.pointerId); }catch(_){ } joySet(e.clientX-JOY.cx, e.clientY-JOY.cy); audioUnlock(); });
+    pad.addEventListener("pointermove", e=>{ if(e.pointerId===JOY.id) joySet(e.clientX-JOY.cx, e.clientY-JOY.cy); });
+    const end=e=>{ if(e.pointerId===JOY.id) joyReset(); };
+    pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end); pad.addEventListener("lostpointercapture", end);
+})();
+function joyTick(dt){
+    const m=Math.hypot(JOY.x, JOY.y);
+    if(JOY.id==null || m<0.12 || !AR.on) return;
+    MOVE=null;
+    const h=headingOf(AR.backend==="screen" ? camera.quaternion : (curCamQuat() || camera.quaternion))*RAD;
+    const sp=WALK*Math.max(0.25, 1/AR.scale)*dt, f=-JOY.y, r=JOY.x;
+    const dx=(r*Math.cos(h)+f*Math.sin(h))*sp, dz=(r*Math.sin(h)-f*Math.cos(h))*sp;
+    if(AR.backend==="screen"){ camera.position.x+=dx; camera.position.z+=dz; if(ORBIT){ ORBIT.target.x+=dx; ORBIT.target.z+=dz; } }
+    else { rig.position.x+=dx; rig.position.z+=dz; }
+}
 controllers.forEach(ctl=>ctl.addEventListener("select", ()=>{   // WebXR：画面のタップ・コントローラーのトリガー
     if(!AR.on || AR.backend!=="xr") return;
     if(AR.needPlace){ xrPlace(); return; }
@@ -1030,11 +1126,14 @@ function onResize(){
 }
 addEventListener("resize", ()=>{ onResize(); setTimeout(onResize, 300); });
 let _lastT=0;
+const JOY_EL=$("joy");
 renderer.setAnimationLoop((t, frame)=>{
     if(!AR.on) return;
     const now=performance.now(), dt=Math.min(0.1, Math.max(0, (now-(_lastT||now))/1000)); _lastT=now;
     moveTick(now);
     if(AR.backend==="cam" && SENS.has) orientQuat(camera.quaternion, SENS.a, SENS.b, SENS.g);
+    const jh=AR.needPlace || ALIGN.on; if(JOY_EL.hidden!==jh){ JOY_EL.hidden=jh; if(jh) joyReset(); }
+    joyTick(dt);
     if(AR.backend==="screen" && ORBIT) ORBIT.update();
     if(AR.backend==="xr" && frame) xrFrame(frame);
     alignTick(now);
@@ -1129,6 +1228,16 @@ function mvItems(){
     SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:d.title, url:d.model, desc:d.desc }));
     return items;
 }
+const MV_SRC=new Map();   // モデルの URL → model-viewer に渡す URL（画像を小さくした時は blob:）
+let MV_TOK=0;
+async function mvSrc(url){
+    if(MV_SRC.has(url)) return MV_SRC.get(url);
+    let out=url;
+    try{ const buf=await (await fetchKeep(url, "data")).arrayBuffer(), b2=await shrinkGLB(buf, texMax()); if(b2!==buf) out=URL.createObjectURL(new Blob([b2], { type:"model/gltf-binary" })); }
+    catch(e){ console.warn("[遺構表示]", e); }
+    MV_SRC.set(url, out);
+    return out;
+}
 async function openModel(no){
     const items=mvItems(), it=items.find(x=>x.no===no) || items[0];
     openModal("mvModal");
@@ -1137,13 +1246,14 @@ async function openModel(no){
     items.forEach(x=>{ const b=document.createElement("button"); b.textContent=x.no===0 ? "遺構" : x.title; b.classList.toggle("on", x===it); b.addEventListener("click", ()=>openModel(x.no)); list.appendChild(b); });
     const on=list.querySelector(".on"); if(on) list.scrollLeft=Math.max(0, on.offsetLeft-list.clientWidth/2+on.offsetWidth/2);
     const msg=$("mvMsg"); msg.textContent="読み込み中…";
+    const tok=++MV_TOK;
     try{ await loadModelViewer(); }catch(_){ msg.textContent="3D の表示部品（model-viewer）を読み込めませんでした。"; return; }
+    const src=await mvSrc(it.url); if(tok!==MV_TOK || $("mvModal").hidden) return;
     const mv=$("mv");
     if(renderer.xr.isPresenting) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
     mv.alt=it.title;
     mv.onload=()=>{ msg.textContent=""; }; mv.onerror=()=>{ msg.textContent="モデルを読み込めませんでした。"; };
-    if(mv.getAttribute("src")!==it.url) mv.setAttribute("src", it.url); else msg.textContent="";
-    track("model_view", { model_no:it.no });
+    if(mv.getAttribute("src")!==src) mv.setAttribute("src", src); else msg.textContent="";
 }
 
 $("stGo").addEventListener("click", ()=>startAR("onsite", 1));
@@ -1293,11 +1403,14 @@ function devInit(){
     $("dvPlace").onclick=()=>{
         if(!placeReady()){ $("dvPlaceMsg").textContent="AR の「現地として表示」の間に押してください。"; return; }
         const v=placeFromView();
-        CFG.containerPos=v.pos; CFG.containerRot=v.rot; devCfgSave(); devCfgTable();
-        placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
-        $("dvPlaceMsg").innerHTML="containerPos を <span class='val'>"+esc(v.pos)+"</span>、containerRot を <span class='val'>"+esc(v.rot)+"</span> にしました。「⬇ 書き出す」で ar_config.csv に書き出してください。";
+        devStartSet(v.x, v.z, v.dir); placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
+        $("dvPlaceMsg").innerHTML="startPos を <span class='val'>"+esc(CFG.startPos)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。「⬇ ar_config.csv を書き出す」で書き出してください。";
         DV.img=null; devMapImage(); devDraw();
     };
+    [["dvStX","x"],["dvStZ","z"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
+        const v=parseFloat($(id).value), s=startPose(); if(!Number.isFinite(v)){ devStartFill(); return; }
+        s[k]=v; devStartSet(s.x, s.z, s.dir); devCfgApply("startPos");
+    }));
     $("dvBearClr").onclick=()=>{ CFG.siteBearing=""; devCfgSave(); devCfgTable(); $("dvBearMsg").textContent="方位を使わない（始めた時に向いている方向に置く）にしました。"; };
     $("dvSel").onchange=()=>{ DV.sel=parseInt($("dvSel").value,10)||0; DV.draw=false; devAreaBtn(); devTable(); devDraw(); };
     $("dvAreaDraw").onclick=()=>{ const o=SPOT_ROWS[DV.sel]; if(!o) return; if(!DV.draw){ DV.draw=true; DV.drawPts=[]; } else devAreaFinish(); devAreaBtn(); devDraw(); };
@@ -1320,22 +1433,24 @@ function devInit(){
     $("dvCfgRv").onclick=()=>{ if(!confirm("この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻しますか？")) return; lsSet("config", null); cfgApply(); devCfgApply(); devCfgTable(); };
     devMapEvents();
 }
-function devOpen(){ openModal("devModal"); devSelOpts(); devGeo(); devTable(); devCfgTable(); devMapImage(); devDraw(); devCompLoop(); }
+function devOpen(){ openModal("devModal"); devSelOpts(); devGeo(); devTable(); devCfgTable(); devStartFill(); devMapImage(); devDraw(); devCompLoop(); }
+const rd2=v=>String(Math.round(v*100)/100);
+function devStartSet(x, z, dir){ dir=wrap180(dir); CFG.startPos=rd2(x)+" "+rd2(z); CFG.startDir=String(Math.round(dir*10)/10); devCfgSave(); devCfgTable(); devStartFill(); }
+function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
 function devGeo(){
     if(!DEV) return;
     const g=$("dvGeo"); if(!g) return;
     g.innerHTML= GEO.lat==null ? "現在地："+(GEO.state==="err" ? esc(GEO.msg) : "確認しています…")
         : "現在地：<span class='val'>"+GEO.lat.toFixed(6)+", "+GEO.lng.toFixed(6)+"</span>（誤差 約"+Math.round(GEO.acc)+"m）・中心まで "+esc(fmtDist(GEO.dist))+"・"+(GEO.state==="in" ? "表示エリアの中" : "表示エリアの外");
 }
-/* 今の見え方（⚙ で回した・動かした分を含む）を、スタートで向く方向を基準にした containerPos・containerRot に直す */
+/* 今の見え方（⚙ で回した・動かした分を含む）から、スタート地点（遺構の中の x z）と スタートで向く方向（度）を 求める */
 function placeReady(){ return AR.on && AR.mode==="onsite" && !ALIGN.on && ALIGN.base!=null && AR.backend!=="screen"; }
 function placeFromView(){
-    const c=cv("containerPos",[-0.5,0,-15]), r=cn("containerRot",-90)*RAD, w=world.rotation.y, b=ALIGN.base;
-    const wx=world.position.x+c[0]*Math.cos(w)+c[2]*Math.sin(w), wz=world.position.z-c[0]*Math.sin(w)+c[2]*Math.cos(w);   // 遺構の置き場所（今のワールド）
-    const nx=wx*Math.cos(-b)+wz*Math.sin(-b), nz=-wx*Math.sin(-b)+wz*Math.cos(-b);
-    let deg=(r+w-b)/RAD; deg=((deg+180)%360+360)%360-180;
-    const f=v=>String(Math.round(v*100)/100);
-    return { pos:f(nx)+" "+f(c[1]+world.position.y)+" "+f(nz), rot:String(Math.round(deg*10)/10) };
+    const c=container.position, t=container.rotation.y, w=world.rotation.y, b=ALIGN.base;
+    const wx=world.position.x+c.x*Math.cos(w)+c.z*Math.sin(w), wz=world.position.z-c.x*Math.sin(w)+c.z*Math.cos(w);   // 遺構の置き場所（今のワールド）
+    const px=wx*Math.cos(-b)+wz*Math.sin(-b), pz=-wx*Math.sin(-b)+wz*Math.cos(-b), th=t+w-b;   // スタートで向く方向を基準にした 遺構の置き場所・向き
+    const C=Math.cos(th), S=Math.sin(th);
+    return { x:-(px*C-pz*S), z:-(px*S+pz*C), dir:wrap180(-th/RAD-90) };
 }
 function devCompLoop(){
     if($("devModal").hidden) return;
@@ -1367,7 +1482,7 @@ function devCfgCsv(){
     const memo=k=>(CFG_FILE && CFG_FILE.map[k] && CFG_FILE.map[k].memo) || (CFG_DEF.map[k] && CFG_DEF.map[k].memo) || "";
     return "\ufeff"+["key,value,memo"].concat(keys.map(k=>[k, CFG[k]==null?"":CFG[k], memo(k)].map(csvCell).join(","))).join("\r\n")+"\r\n";
 }
-const CFG_RELOAD=["dataBase","siteUrl","overviewCsv","spotsCsv","dataVersion"];
+const CFG_RELOAD=["dataBase","siteUrl","overviewCsv","spotsCsv","dataVersion","textureMax"];
 function devCfgTable(){
     const t=$("dvCfg"); if(!t) return;
     const keys=CFG_DEF.order.concat(Object.keys(CFG).filter(k=>!CFG_DEF.order.includes(k)));
@@ -1382,10 +1497,14 @@ function devCfgApply(k){
     buildSpots(); if(AR.backend==="cam") fitCamFov();
     DV.img=null; devMapImage(); devDraw();
 }
-/* 地図：遺構を真上から見た絵（上＝スタートで向く方向＝遺構の中の -x、右＝-z）に、球・名札・説明パネル・範囲を重ねる */
-function devBounds(){   // 地図に出す範囲（遺構の中の座標。遺構モデルの大きさ＋1m）
+/* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明パネル・範囲を重ねる */
+const DV_ARROW=4;   // 地図の 矢印の 長さ（m）
+function devBounds(){   // 地図に出す範囲（遺構の中の座標。遺構モデル・スタート地点と矢印・視点が入る大きさ＋1m）
     let x0=-11, x1=11.5, z0=-9.3, z1=8.7;
     if(ASSETS.site){ const c=ASSETS.site.clone(true); c.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(c); if(!b.isEmpty()){ x0=b.min.x; x1=b.max.x; z0=b.min.z; z1=b.max.z; } }
+    const s=startPose(), add=(x, z)=>{ x0=Math.min(x0, x); x1=Math.max(x1, x); z0=Math.min(z0, z); z1=Math.max(z1, z); };
+    add(s.x-DV_ARROW-1, s.z-DV_ARROW-1); add(s.x+DV_ARROW+1, s.z+DV_ARROW+1);
+    VPS.forEach(v=>add(v.p.x, v.p.z));
     return { x0:x0-1, x1:x1+1, z0:z0-1, z1:z1+1 };
 }
 function devMapImage(){
@@ -1415,8 +1534,7 @@ function devDraw(){
     const dot=(p, r, fill, stroke)=>{ x.beginPath(); x.arc(p[0],p[1],r,0,Math.PI*2); x.fillStyle=fill; x.fill(); if(stroke){ x.lineWidth=2*k; x.strokeStyle=stroke; x.stroke(); } };
     const cM="#"+cssColor(CFG.sphereColorModel,"#00ffff").getHexString(), cA="#"+cssColor(CFG.sphereColorArea,"#ffffff").getHexString();
     // 視点
-    const cp=cv("containerPos",[-0.5,0,-15]), cr=cn("containerRot",-90)*RAD;
-    VPS.forEach(v=>{ const dx=v.p.x-cp[0], dz=v.p.z-cp[2], lx=dx*Math.cos(-cr)+dz*Math.sin(-cr), lz=-dx*Math.sin(-cr)+dz*Math.cos(-cr); const p=devXY(lx, lz); x.fillStyle="#2a6"; x.beginPath(); x.moveTo(p[0],p[1]-8*k); x.lineTo(p[0]+7*k,p[1]+6*k); x.lineTo(p[0]-7*k,p[1]+6*k); x.closePath(); x.fill(); if(v.label){ x.font=(11*k)+"px "+FONT; x.fillStyle="#174"; x.fillText(v.label, p[0]+9*k, p[1]+4*k); } });
+    VPS.forEach(v=>{ const p=devXY(v.p.x, v.p.z); x.fillStyle="#2a6"; x.beginPath(); x.moveTo(p[0],p[1]-8*k); x.lineTo(p[0]+7*k,p[1]+6*k); x.lineTo(p[0]-7*k,p[1]+6*k); x.closePath(); x.fill(); if(v.label){ x.font=(11*k)+"px "+FONT; x.fillStyle="#174"; x.fillText(v.label, p[0]+9*k, p[1]+4*k); } });
     SPOT_ROWS.forEach((o, i)=>{
         const d=spotDerive(o), sel=i===DV.sel, col=d.model ? cM : cA;
         const ol=areaOutline(d);
@@ -1433,7 +1551,15 @@ function devDraw(){
         DV.handles.push({ t:"sphere", i, p:sp });
     });
     if(DV.draw && DV.drawPts){ x.strokeStyle="#c98a00"; x.lineWidth=2*k; x.beginPath(); DV.drawPts.forEach((q,j)=>{ const p=devXY(q[0],q[1]); j ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.stroke(); DV.drawPts.forEach(q=>{ const p=devXY(q[0],q[1]); x.fillStyle="#c98a00"; x.fillRect(p[0]-4*k,p[1]-4*k,8*k,8*k); }); }
-    x.font="700 "+(14*k)+"px "+FONT; x.fillStyle="#1d2530"; x.fillText("↑ "+facingText(), 10*k, 20*k);
+    // スタート地点（📷）と スタートで向く方向（矢印。先の ● を ドラッグで 回す）
+    const st=startPose(), sp0=devXY(st.x, st.z), tp=devXY(st.x-Math.cos(st.dir*RAD)*DV_ARROW, st.z+Math.sin(st.dir*RAD)*DV_ARROW);
+    const ang=Math.atan2(tp[1]-sp0[1], tp[0]-sp0[0]);
+    x.strokeStyle="#e0408a"; x.fillStyle="#e0408a"; x.lineWidth=3*k; x.beginPath(); x.moveTo(sp0[0],sp0[1]); x.lineTo(tp[0],tp[1]); x.stroke();
+    x.beginPath(); x.moveTo(tp[0]+Math.cos(ang)*4*k, tp[1]+Math.sin(ang)*4*k); x.lineTo(tp[0]-Math.cos(ang-0.5)*14*k, tp[1]-Math.sin(ang-0.5)*14*k); x.lineTo(tp[0]-Math.cos(ang+0.5)*14*k, tp[1]-Math.sin(ang+0.5)*14*k); x.closePath(); x.fill();
+    dot(tp, 6*k, "#fff", "#e0408a");
+    x.font="700 "+(13*k)+"px "+FONT; x.fillStyle="#7a1a48"; x.textAlign="center"; x.fillText(facingText(), tp[0]+Math.cos(ang)*22*k, tp[1]+Math.sin(ang)*22*k+4*k);
+    x.font=(20*k)+"px "+FONT; x.textBaseline="middle"; x.fillText("📷", sp0[0], sp0[1]); x.textAlign="start"; x.textBaseline="alphabetic";
+    DV.handles.push({ t:"start", p:sp0 }, { t:"startDir", p:tp });
 }
 function devMapEvents(){
     const c=$("dvMap");
@@ -1442,21 +1568,27 @@ function devMapEvents(){
     c.addEventListener("pointerdown", e=>{
         if(!DV.map) return; const p=pos(e), k=c.width/600;
         if(DV.draw){ DV.drawPts.push(devXZ(p[0], p[1])); devDraw(); return; }
-        let best=null, bd=16*k; const order={ vert:0, sphere:1, label:2, panel:3 };
+        let best=null, bd=16*k; const order={ vert:0, startDir:1, start:2, sphere:3, label:4, panel:5 };
         for(const h of DV.handles){ const d=Math.hypot(h.p[0]-p[0], h.p[1]-p[1]); if(d<bd || (best && d<=bd+0.01 && order[h.t]<order[best.t])){ best=h; bd=d; } }
         if(!best) return;
-        if(DV.sel!==best.i){ DV.sel=best.i; $("dvSel").value=best.i; devTable(); }
+        if(best.i!=null && DV.sel!==best.i){ DV.sel=best.i; $("dvSel").value=best.i; devTable(); }
         DV.drag=best; c.setPointerCapture(e.pointerId); devDraw();
     });
     c.addEventListener("pointermove", e=>{
-        const h=DV.drag; if(!h) return; const q=devXZ(...pos(e)), o=SPOT_ROWS[h.i]; if(!o) return;
+        const h=DV.drag; if(!h) return; const q=devXZ(...pos(e));
+        if(h.t==="start" || h.t==="startDir"){ const s=startPose();
+            if(h.t==="start"){ s.x=q[0]; s.z=q[1]; } else if(Math.hypot(q[0]-s.x, q[1]-s.z)>0.2) s.dir=Math.round(Math.atan2(q[1]-s.z, -(q[0]-s.x))/RAD);
+            CFG.startPos=rd2(s.x)+" "+rd2(s.z); CFG.startDir=String(s.dir); devStartFill(); devDraw(); return; }
+        const o=SPOT_ROWS[h.i]; if(!o) return;
         if(h.t==="sphere"){ o.x=r2(q[0]); o.z=r2(q[1]); }
         else if(h.t==="label"){ const L=String(o.labels).split("|"); const v=vec4(L[h.j]); if(v){ v[0]=+r2(q[0]); v[2]=+r2(q[1]); L[h.j]=v.join(" "); o.labels=L.join("|"); } }
         else if(h.t==="panel"){ const v=vec4(o.panel), d=spotDerive(o); if(v){ v[0]=+r2(q[0]-d.pos[0]); v[2]=+r2(q[1]-d.pos[2]); o.panel=v.join(" "); } }
         else if(h.t==="vert"){ const a=areaParse(o.area); if(a && a.type==="poly"){ a.pts[h.j]=[+r2(q[0]), +r2(q[1])]; o.area=areaStr(a); } }
         devDraw();
     });
-    const end=()=>{ if(!DV.drag) return; DV.drag=null; devSaveSpots(); buildSpots(); devTable(); devDraw(); };
+    const end=()=>{ const h=DV.drag; if(!h) return; DV.drag=null;
+        if(h.t==="start" || h.t==="startDir"){ const s=startPose(); devStartSet(s.x, s.z, s.dir); devCfgApply("startPos"); return; }
+        devSaveSpots(); buildSpots(); devTable(); devDraw(); };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
     addEventListener("resize", ()=>devDraw());
 }
