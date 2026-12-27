@@ -228,6 +228,7 @@ button:disabled{ cursor:default; opacity:.45; }
       <ul>
         <li>three.js（REVISION 166dev。code4fukui 版）… MIT ライセンス … AR・画面だけ の 3D 表示</li>
         <li>model-viewer 4.4.0 … Apache License 2.0（中に lit（BSD-3-Clause）・three.js r183（MIT）などを含みます）… 遺構表示（AR クイックルック・シーンビューアー）</li>
+        <li>meshoptimizer 1.3.0（© 2016-2026 Arseny Kapoulkine）… MIT ライセンス … 遺構モデルの 三角形を 減らす</li>
       </ul>
       <h3>3Dモデル・画像・説明文（データ）</h3>
       <ul id="licData"></ul>
@@ -236,6 +237,7 @@ button:disabled{ cursor:default; opacity:.45; }
       <h3>ライセンスの全文</h3>
       <details data-src="lib/three/LICENSE"><summary>three.js（MIT）</summary><pre>読み込み中…</pre></details>
       <details data-src="lib/model-viewer/LICENSE"><summary>model-viewer（Apache-2.0）</summary><pre>読み込み中…</pre></details>
+      <details data-src="lib/meshoptimizer/LICENSE.md"><summary>meshoptimizer（MIT）</summary><pre>読み込み中…</pre></details>
     </div>
   </div>
 
@@ -294,10 +296,13 @@ button:disabled{ cursor:default; opacity:.45; }
 <script type="text/csv" id="defConfig">
 key,value,memo
 dataBase,https://nknhb966.github.io/quest/ar/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名は ここからの場所）
-siteUrl,00101_kokufuhakkutsu_small.glb,遺構モデル（GLB）
-siteTitle,越前国府発掘プロジェクト,遺構表示 での 遺構の名前
-subtitle,～越前国府跡発掘調査2023～,はじめの画面と 概要 の サブタイトル（空なら locations.csv の subtitle）
-overviewCsv,locations.csv,概要（1行目の title・subtitle・description・image・url を出す）
+siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB。https:// からの URL も書ける）。端末ごとに 1回だけ 読み込み、画像を 小さくし 三角形を 減らした 軽い物を 端末に 保存して 使う
+siteMaxTris,300000,遺構モデルの 三角形の 数の 上限。多い時は 読み込む時に この数まで 減らす（0・空 なら 減らさない）
+siteTitle,越前国府発掘プロジェクト,概要の タイトルと、遺構表示 での 遺構の名前
+subtitle,～越前国府跡発掘調査2023～,はじめの画面と 概要 の サブタイトル
+overviewDesc,令和5年度（2023年度）に本興寺境内（国府1丁目地係）で実施した越前国府跡発掘調査では、平安時代の遺構が検出されました。特に、幅2m50cmの溝は国府に関連する官衙施設の区画溝の可能性があり、越前国府の所在地解明の足掛かりとなる成果になりました。それ以外にも、建物の柱を立てる際に空けられた柱穴や、平安時代の遺物がいくつも埋まっていた土坑などが検出されています。その他にも、平安時代の高級食器であった緑釉陶器や、ほとんど当時の形を保ったまま出土した須恵器があります。特に、緑釉陶器は三足盤と呼ばれる、盤に足が三つついた珍しい形のものが出土しています。,概要の 説明文（遺構表示で 遺構の 説明にも 出す）
+overviewImage,image00.png,概要の 画像（空なら 出さない）
+overviewUrl,https://www.city.echizen.lg.jp/office/090/030/kokufu.html,概要の「詳細を見る」の リンク先（空なら 出さない）
 spotsCsv,ar_spots.csv,地点の CSV（index.html と同じ場所からの位置。読めない時は index.html の中の値）
 lat,35.905512,現地の中心（緯度。開発パネルの 現地の範囲の地図の オレンジの ●）
 lng,136.166730,現地の中心（経度）
@@ -315,14 +320,13 @@ cameraFov,65,カメラの画角：映像の長い辺の方向（度）
 viewpoints,start 8.49 0 0 スタート|side -7 0 0 北|side -3.5 0 0|side 0 0 0|side 3.5 0 0|side 7 0 0 南|top 10 5 0 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は 遺構の中の位置（地図と同じ。地図の ▲ を ドラッグしても 変わる）、y は 高さ（m））
 panelSize,1.5,地点の説明カードの高さ（m。はばは 高さの 約0.69倍）
 cardLabel,越前国府発掘カード,説明カードの左上の名称
-cardImageCrop,0.03 0.14 0.94 0.63,説明カードの絵にする 画像（image）の範囲：左 上 はば 高さ（画像に対する割合）。この中から 写真の部分を 自動で切り出す（白い余白・文字の行を除く）。空なら 画像全体から
 labelSize,0.145,名札の文字の大きさ（m）
 sphereColorModel,#00ffff,出土品モデルのある地点の球の色
 sphereColorArea,#ffffff,出土品モデルのない地点の球の色
 areaColor,#ffcc33,範囲が光る色
 anywhereScales,1 2 5 10 20,どこでも（?dev=1）で選べる大きさ（1/何）
 textureMax,,モデルの 色の画像の 大きさの 上限（px）。これより 大きい 画像は 読み込む時に 小さくする。空なら 自動（スマートフォン 2048・メモリの 少ない端末 1024・パソコン 4096）
-dataVersion,3,データの版（遺構・出土品・画像を 同じ名前のまま入れかえた時に 数を変えると、端末に保存した古いファイルを使わなくなる）
+dataVersion,4,データの版（遺構・出土品・画像を 同じ名前のまま入れかえた時に 数を変えると、端末に保存した古いファイルを使わなくなる）
 dataCredit,越前市（越前市オープンデータ）,ライセンス画面に出す 出典
 dataLicense,,データのライセンス（空なら「利用条件は提供元の定めにしたがいます」）
 dataUrl,https://github.com/echizencity/opendata,出典の URL
@@ -330,22 +334,22 @@ dataUrl,https://github.com/echizencity/opendata,出典の URL
 <!-- 地点の既定値（ar_spots.csv が 読めない 時に 使う。形は ar_spots.csv と 同じ） -->
 <script type="text/csv" id="defSpots">
 no,name,title,model,x,y,z,image,panel,labels,area,desc
-1,区画溝,区画溝,,1.5,0.8,-0.5,20100_kokufuhakkutsu.png,-0.5 1.2 -2.3 0,1.9 0.8 -0.5 0,poly 1.15 3.1 2.65 3.1 2.25 -2.7 0.75 -2.7,国府関連施設の区画溝の可能性がある。全景データは掘り下げ前で、掘り下げ後はこのような溝になる
-2,土師器,土師器,model02.glb,2.2,0.8,1.8,20200_kokufuhakkutsu.png,-0.5 1.2 1.2 180,1.8 0.8 1.8 180,,この区画溝からは土師器のお椀が出土している
-3,溝,溝,,4.1,0.8,-0.5,20300_kokufuhakkutsu.png,0.3 1.2 -2.3 0,4.3 0.8 -0.5 0,poly 3.625 3.1 4.375 3.1 4.375 -2.7 3.625 -2.7,東西に走る溝。用途は不明
-4,緑釉陶器,緑釉陶器（三足盤）,model04.glb,4.3,0.8,2.2,20400_kokufuhakkutsu.png,-0.2 1.2 0.8 180,3.8 0.8 2.2 180,,盤に三つの足がついた器種。愛知県にある猿投窯で作られたもの
-5,井戸,井戸,,-0.5,0.8,-0.5,20500_kokufuhakkutsu.png,-0.5 1.2 -2.3 0,-0.5 0.8 -0.9 0,,近世以降の井戸。井戸内は水をくみ上げる際に使用されてた鉄製の筒がある
-6,井戸,井戸,,-3.3,0.8,0,20600_kokufuhakkutsu.png,0 1.2 -2.8 0,-2.8 0.8 0 0,,江戸期の井戸。木枠が残っており陶磁器や越前焼などの遺物が出土した
-7,土坑（平安時代）,土坑（平安時代）,,2,0.8,0.5,20700_kokufuhakkutsu.png,0.7 1.2 -3.3 0,2.8 0.8 0.5 0,,楕円形の土坑。須恵器や土師器が出土している
-8,土坑（中世）,土坑（中世）,,7.1,0.8,1.7,20800_kokufuhakkutsu.png,1.4 1.2 -1.5 -90,7.1 0.8 2.1 180,,ここからは土師器（赤い皿のこと）が重なって出土している
-9,土師器,灯明皿（土師器）,model09.glb,6.5,0.8,1.8,20900_kokufuhakkutsu.png,2 1.2 0 -90,6.1 0.8 2.0 180,,土師皿。皿の縁に炭化物が付着しており、灯明皿として使われていたものと思われる
-10,土坑（平安時代）,土坑（平安時代）,,-7.1,0.8,3.1,21000_kokufuhakkutsu.png,-1 1.2 -0.7 90,-7.6 0.8 2.9 180,,調査区北西隅に位置している土坑。残存率の高い須恵器や土師器が出土している
-11,須恵器,須恵器（杯身・杯蓋）,model11.glb,-6.9,0.8,2.7,21100_kokufuhakkutsu.png,0 1.2 0.8 180,-7.25 0.8 2.7 180,,1200度の高温で焼成して作られた器。高台のつかない杯身と、つまみのある杯蓋がほぼ完形の状態で出土した
-12,土師器,土師器（暗文土器）,model12.glb,-6.65,0.8,2.45,21200_kokufuhakkutsu.png,1.5 1.2 1.05 180,-7.0 0.8 2.45 180,,内外面をヘラで磨いている土師器。金属器を模しているもの
-13,柱穴（平安時代）,柱穴（平安時代）,,5.2,0.65,1.45,21300_kokufuhakkutsu.png,2 1.35 1.55 180,4.5 0.65 1.35 180,,須恵器の蓋が完形で出土した柱穴。須恵器の年代から、平安時代の柱穴と思われる
-14,須恵器,須恵器（蓋）,model14.glb,5.2,0.8,1.45,21400_kokufuhakkutsu.png,0.5 1.2 1.55 180,4.8 0.8 1.55 180,,白色の須恵器。通常より焼きが甘かったため、灰色ではなく白色に仕上がっている。完形で出土
-15,柱穴,小さな穴はすべて柱穴扱い,,-6.1,0.8,-2.1,21500_kokufuhakkutsu.png,0 1.2 -0.7 0,-6.9 0.8 0.2 0|-5.4 0.8 2.9 180|-6.4 0.8 -2.1 0,,柱穴とは、柱を立てるための穴
-16,柱穴,小さな穴はすべて柱穴扱い,,7.6,0.8,-0.8,21600_kokufuhakkutsu.png,-0.9 1.2 -2.0 0,7.3 0.8 -0.8 0,,柱穴とは、柱を立てるための穴
+1,区画溝,区画溝,,1.5,0.8,-0.5,image01.jpeg,-0.5 1.2 -2.3 0,1.9 0.8 -0.5 0,poly 1.15 3.1 2.65 3.1 2.25 -2.7 0.75 -2.7,国府関連施設の区画溝の可能性がある。全景データは掘り下げ前で、掘り下げ後はこのような溝になる
+2,土師器,土師器,model02.glb,2.2,0.8,1.8,,-0.5 1.2 1.2 180,1.8 0.8 1.8 180,,この区画溝からは土師器のお椀が出土している
+3,溝,溝,,4.1,0.8,-0.5,,0.3 1.2 -2.3 0,4.3 0.8 -0.5 0,poly 3.625 3.1 4.375 3.1 4.375 -2.7 3.625 -2.7,東西に走る溝。用途は不明
+4,緑釉陶器,緑釉陶器（三足盤）,model04.glb,4.3,0.8,2.2,image04.jpeg,-0.2 1.2 0.8 180,3.8 0.8 2.2 180,,盤に三つの足がついた器種。愛知県にある猿投窯で作られたもの
+5,井戸,井戸,,-0.5,0.8,-0.5,,-0.5 1.2 -2.3 0,-0.5 0.8 -0.9 0,,近世以降の井戸。井戸内は水をくみ上げる際に使用されてた鉄製の筒がある
+6,井戸,井戸,,-3.3,0.8,0,,0 1.2 -2.8 0,-2.8 0.8 0 0,,江戸期の井戸。木枠が残っており陶磁器や越前焼などの遺物が出土した
+7,土坑（平安時代）,土坑（平安時代）,,2,0.8,0.5,,0.7 1.2 -3.3 0,2.8 0.8 0.5 0,,楕円形の土坑。須恵器や土師器が出土している
+8,土坑（中世）,土坑（中世）,,7.1,0.8,1.7,,1.4 1.2 -1.5 -90,7.1 0.8 2.1 180,,ここからは土師器（赤い皿のこと）が重なって出土している
+9,土師器,灯明皿（土師器）,model09.glb,6.5,0.8,1.8,,2 1.2 0 -90,6.1 0.8 2.0 180,,土師皿。皿の縁に炭化物が付着しており、灯明皿として使われていたものと思われる
+10,土坑（平安時代）,土坑（平安時代）,,-7.1,0.8,3.1,,-1 1.2 -0.7 90,-7.6 0.8 2.9 180,,調査区北西隅に位置している土坑。残存率の高い須恵器や土師器が出土している
+11,須恵器,須恵器（杯身・杯蓋）,model11.glb,-6.9,0.8,2.7,,0 1.2 0.8 180,-7.25 0.8 2.7 180,,1200度の高温で焼成して作られた器。高台のつかない杯身と、つまみのある杯蓋がほぼ完形の状態で出土した
+12,土師器,土師器（暗文土器）,model12.glb,-6.65,0.8,2.45,image12.jpeg,1.5 1.2 1.05 180,-7.0 0.8 2.45 180,,内外面をヘラで磨いている土師器。金属器を模しているもの
+13,柱穴（平安時代）,柱穴（平安時代）,,5.2,0.65,1.45,,2 1.35 1.55 180,4.5 0.65 1.35 180,,須恵器の蓋が完形で出土した柱穴。須恵器の年代から、平安時代の柱穴と思われる
+14,須恵器,須恵器（蓋）,model14.glb,5.2,0.8,1.45,,0.5 1.2 1.55 180,4.8 0.8 1.55 180,,白色の須恵器。通常より焼きが甘かったため、灰色ではなく白色に仕上がっている。完形で出土
+15,柱穴,小さな穴はすべて柱穴扱い,,-6.1,0.8,-2.1,image15.jpeg,0 1.2 -0.7 0,-6.9 0.8 0.2 0|-5.4 0.8 2.9 180|-6.4 0.8 -2.1 0,,柱穴とは、柱を立てるための穴
+16,柱穴,小さな穴はすべて柱穴扱い,,7.6,0.8,-0.8,image16.jpeg,-0.9 1.2 -2.0 0,7.3 0.8 -0.8 0,,柱穴とは、柱を立てるための穴
 </script>
 
 <script>/* three.js の読み込み先（import map）
@@ -489,12 +493,12 @@ const labelsGroup=new THREE.Group(); container.add(labelsGroup);
 const controllers=[0,1].map(i=>{ const c=renderer.xr.getController(i); rig.add(c); return c; });   // WebXR の入力（スマートフォンは画面のタップ、ゴーグルは左右のコントローラー）
 const gltfLoader=new GLTFLoader();
 const ASSETS={ site:null, models:new Map(), modelBox:new Map(), img:new Map() };
-let OVERVIEW=null;   // locations.csv の1行目
 
 /* ===== 読み込み（端末にも保存。sw.js と同じ保存場所） ===== */
 const cacheName=cat=>KEY+(cat==="data" ? "data-"+String(CFG.dataVersion||"1") : cat);
 const RELOADING=(()=>{ try{ const v=sessionStorage.getItem(KEY+"reload"); sessionStorage.removeItem(KEY+"reload"); return v==="1"; }catch(_){ return false; } })();   // 「読み込み直す」の あと：ブラウザの 一時保存も 使わずに 読む
 const DATA_USED=new Map();   // 今 使っている データ：URL → 端末に保存した物を使った（cache）／読み込んだ（net）
+const DATA_SRC=new Map();    // 軽くして 保存した 遺構：保存した 目印 → 元の URL（新しいデータの確認で 元の 大きさを 比べる）
 async function fetchKeep(url, cat){
     let c=null;
     try{ if(window.caches){ c=await caches.open(cacheName(cat)); const hit=await c.match(url); if(hit){ if(cat==="data") DATA_USED.set(url, "cache"); return hit; } } }catch(_){ c=null; }
@@ -507,10 +511,41 @@ async function fetchKeep(url, cat){
     c.put(url, new Response(blob, init)).catch(()=>{});
     return new Response(blob, init);
 }
-async function loadGLB(url){
-    const buf=await shrinkGLB(await (await fetchKeep(url, "data")).arrayBuffer(), texMax());
-    const g=await new Promise((ok, ng)=>gltfLoader.parse(buf, url.replace(/[^/]*$/,""), ok, ng));
-    return unlit(g.scene);
+async function parseGLB(buf, url){ const g=await new Promise((ok, ng)=>gltfLoader.parse(buf, url.replace(/[?#].*$/,"").replace(/[^/]*$/,""), ok, ng)); return unlit(g.scene); }
+async function loadGLB(url){ return parseGLB(await shrinkGLB(await (await fetchKeep(url, "data")).arrayBuffer(), texMax()), url); }
+async function readAll(res, prog){   // 読みながら 量を 知らせる（prog(読んだ量, 全体の量)）
+    const n=parseInt(res.headers.get("content-length"), 10);
+    if(!res.body || !res.body.getReader) return res.arrayBuffer();
+    const rd=res.body.getReader(); let buf=new Uint8Array(n>0 ? n : 1<<22), len=0;
+    for(;;){
+        const { done, value }=await rd.read(); if(done) break;
+        if(len+value.length>buf.length){ const nb=new Uint8Array(Math.max(buf.length*2, len+value.length)); nb.set(buf.subarray(0, len)); buf=nb; }
+        buf.set(value, len); len+=value.length; if(prog) prog(len, n);
+    }
+    return len===buf.length ? buf.buffer : buf.slice(0, len).buffer;
+}
+/* 遺構：元の GLB（市のサイトなど 別の場所でも よい）を 端末ごとに 1回だけ 読み込み、端末に 合わせて 軽くした GLB を 保存して 使う。
+ *   軽くする：色の画像を texMax() まで 小さく（shrinkGLB）、三角形が siteMaxTris より 多い時は その数まで 減らす（simplifyGLB）。
+ *   元の GLB は 大きいので 保存しない（sw.js にも URL を 渡して 保存させない）。
+ *   保存の 目印は 元の URL に 端末の 画像の 上限と 三角形の 上限を 付けた物（上限が 変わると 作り直す） */
+function siteTris(){ const n=parseInt(CFG.siteMaxTris, 10); return n>0 ? n : 0; }
+function siteKey(url){ return url+(url.includes("?") ? "&" : "?")+"ar-lite="+texMax()+"-"+siteTris(); }
+let SITE_P=null, SITE_PROG=null;   // 軽くした 遺構の GLB（遺構表示 でも 使う）・読み込みの 様子を 知らせる先
+function siteBuf(){ return SITE_P || (SITE_P=loadSiteBuf(dataUrl(CFG.siteUrl))); }
+async function loadSiteBuf(url){
+    if(!url) throw new Error("siteUrl");
+    const key=siteKey(url), prog=(a, b)=>{ if(SITE_PROG) SITE_PROG(a, b); }; DATA_SRC.set(key, url);
+    let c=null;
+    try{ if(window.caches){ c=await caches.open(cacheName("data")); const hit=await c.match(key); if(hit){ DATA_USED.set(key, "cache"); return await hit.arrayBuffer(); } } }catch(_){ c=null; }
+    const res=await fetch(url, { mode:"cors", cache:"no-store" });
+    DATA_USED.set(key, "net");
+    if(!res.ok) throw new Error(res.status+" "+url);
+    const src=await readAll(res, prog);
+    prog(-1); await new Promise(r=>setTimeout(r, 30));   // 「軽くしています」を 出してから
+    const buf=await simplifyGLB(await shrinkGLB(src, texMax()), siteTris());
+    if(c){ const h=new Headers({ "content-type":"model/gltf-binary", "x-keep-size":String(buf.byteLength) }), n=res.headers.get("content-length"); if(n) h.set("x-src-size", n);
+        try{ await c.put(key, new Response(buf, { headers:h })); }catch(_){ } }
+    return buf;
 }
 /* 大きい色の画像を 端末に合わせて 小さくする（GLB の中の画像）
  *   8192 などの 大きな画像は、表示すると 1枚で 約256MB の メモリを使い、スマートフォンでは 落ちたり 出せなかったりする。
@@ -539,9 +574,8 @@ function imgSize(u){   // JPEG・PNG の 大きさ（わからない時は null�
     }
     return null;
 }
-async function shrinkImage(u, mime, sz, max){
-    const k=max/Math.max(sz.w, sz.h), w=Math.max(1, Math.round(sz.w*k)), h=Math.max(1, Math.round(sz.h*k));
-    const blob=new Blob([u], { type:mime });
+async function drawFit(blob, sz, max){   // 画像を 長い辺 max まで 小さくして canvas に 描く
+    const k=Math.min(1, max/Math.max(sz.w, sz.h)), w=Math.max(1, Math.round(sz.w*k)), h=Math.max(1, Math.round(sz.h*k));
     let src=null, url="";
     try{ src=await createImageBitmap(blob, { resizeWidth:w, resizeHeight:h, resizeQuality:"high" }); }catch(_){ src=null; }
     if(!src){ try{ src=await createImageBitmap(blob); }catch(_){ src=null; } }
@@ -549,13 +583,23 @@ async function shrinkImage(u, mime, sz, max){
     const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
     const x=cv.getContext("2d"); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(src, 0, 0, w, h);
     if(src.close) src.close(); if(url) URL.revokeObjectURL(url);
+    return cv;
+}
+async function shrinkImage(u, mime, sz, max){
+    const cv=await drawFit(new Blob([u], { type:mime }), sz, max); if(!cv) return null;
     const png=mime==="image/png", out=await new Promise(r=>cv.toBlob(r, png ? "image/png" : "image/jpeg", 0.9));
     cv.width=cv.height=0;
     return out ? { u8:new Uint8Array(await out.arrayBuffer()), mime:png ? "image/png" : "image/jpeg" } : null;
 }
-async function shrinkGLB(buf, max){
+async function fitBlob(blob, max){   // 長い辺が max より 大きい 画像は 小さくした 画像に（小さい時は そのまま）
+    const u=new Uint8Array(await blob.arrayBuffer()), sz=imgSize(u);
+    if(!sz || Math.max(sz.w, sz.h)<=max) return blob;
+    const r=await shrinkImage(u, blob.type==="image/png" ? "image/png" : "image/jpeg", sz, max);
+    return r ? new Blob([r.u8], { type:r.mime }) : blob;
+}
+function glbSplit(buf){   // GLB → { json, bin, views（bufferView ごとの 中身） }。1つの バッファの GLB だけ
     const dv=new DataView(buf);
-    if(!max || buf.byteLength<20 || dv.getUint32(0, true)!==0x46546C67) return buf;
+    if(buf.byteLength<20 || dv.getUint32(0, true)!==0x46546C67) return null;
     let off=12, json=null, bin=null;
     const total=Math.min(dv.getUint32(8, true), buf.byteLength);
     while(off+8<=total){
@@ -564,22 +608,14 @@ async function shrinkGLB(buf, max){
         else if(type===0x004E4942) bin=new Uint8Array(buf, off, len);
         off+=len;
     }
-    if(!json || !bin || !json.images || !json.bufferViews || (json.buffers||[]).length!==1) return buf;
-    const view=bv=>bin.subarray(bv.byteOffset||0, (bv.byteOffset||0)+bv.byteLength);
-    const rep=new Map();
-    for(const im of json.images){
-        if(im.bufferView==null || rep.has(im.bufferView)) continue;
-        const u=view(json.bufferViews[im.bufferView]), sz=imgSize(u);
-        if(!sz || Math.max(sz.w, sz.h)<=max) continue;
-        const r=await shrinkImage(u, im.mimeType||"image/jpeg", sz, max);
-        if(r) rep.set(im.bufferView, r);
-    }
-    if(!rep.size) return buf;
+    if(!json || !bin || !json.bufferViews || (json.buffers||[]).length!==1) return null;
+    return { json, bin, views:json.bufferViews.map(bv=>bin.subarray(bv.byteOffset||0, (bv.byteOffset||0)+bv.byteLength)) };
+}
+function glbJoin(json, views){   // bufferView ごとの 中身を 1つの バッファに 並べ直して GLB に する
     const parts=[]; let len=0;
-    json.bufferViews.forEach((bv, i)=>{ const u=rep.has(i) ? rep.get(i).u8 : view(bv); len+=(4-len%4)%4; parts.push([len, u]); bv.byteOffset=len; bv.byteLength=u.length; len+=u.length; });
+    json.bufferViews.forEach((bv, i)=>{ const u=views[i]; len+=(4-len%4)%4; parts.push([len, u]); bv.buffer=0; bv.byteOffset=len; bv.byteLength=u.length; len+=u.length; });
     const nb=new Uint8Array(len+(4-len%4)%4); parts.forEach(([o, u])=>nb.set(u, o));
-    json.buffers[0].byteLength=nb.length; delete json.buffers[0].uri;
-    json.images.forEach(im=>{ if(rep.has(im.bufferView)) im.mimeType=rep.get(im.bufferView).mime; });
+    json.buffers=[{ byteLength:nb.length }];
     const jb=new TextEncoder().encode(JSON.stringify(json)), jl=jb.length+(4-jb.length%4)%4;
     const out=new Uint8Array(12+8+jl+8+nb.length), o=new DataView(out.buffer);
     o.setUint32(0, 0x46546C67, true); o.setUint32(4, 2, true); o.setUint32(8, out.length, true);
@@ -587,8 +623,95 @@ async function shrinkGLB(buf, max){
     o.setUint32(20+jl, nb.length, true); o.setUint32(24+jl, 0x004E4942, true); out.set(nb, 28+jl);
     return out.buffer;
 }
+async function shrinkGLB(buf, max){
+    const g=max ? glbSplit(buf) : null; if(!g || !g.json.images) return buf;
+    const { json, views }=g, rep=new Map();
+    for(const im of json.images){
+        if(im.bufferView==null || rep.has(im.bufferView)) continue;
+        const u=views[im.bufferView], sz=imgSize(u);
+        if(!sz || Math.max(sz.w, sz.h)<=max) continue;
+        const r=await shrinkImage(u, im.mimeType||"image/jpeg", sz, max);
+        if(r) rep.set(im.bufferView, r);
+    }
+    if(!rep.size) return buf;
+    json.images.forEach(im=>{ if(rep.has(im.bufferView)) im.mimeType=rep.get(im.bufferView).mime; });
+    return glbJoin(json, views.map((u, i)=>rep.has(i) ? rep.get(i).u8 : u));
+}
+/* 三角形を 減らす（meshoptimizer。lib/meshoptimizer/）：三角形の 合計が max より 多い時、どの 部分も 同じ 割合で 減らし、
+ * 使わなくなった 頂点を 除いて 詰め直す（形の 位置・画像の 位置などは 元の 値のまま） */
+let MOPT_P=null;
+function meshopt(){
+    return MOPT_P || (MOPT_P=import("./lib/meshoptimizer/meshopt_simplifier.js").then(m=>m.MeshoptSimplifier.ready.then(()=>m.MeshoptSimplifier))
+        .catch(e=>{ console.warn("[遺構] 三角形を 減らせません（meshoptimizer）", e); MOPT_P=null; return null; }));
+}
+const GL_T={ 5120:Int8Array, 5121:Uint8Array, 5122:Int16Array, 5123:Uint16Array, 5125:Uint32Array, 5126:Float32Array }, GL_N={ SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT2:4, MAT3:9, MAT4:16 };
+function accRead(json, views, ai){   // accessor の 値を すき間なく 並べた 配列（読めない時は null）
+    const a=json.accessors[ai]; if(!a || a.sparse || a.bufferView==null || !GL_T[a.componentType] || !GL_N[a.type]) return null;
+    const T=GL_T[a.componentType], nc=GL_N[a.type], es=T.BYTES_PER_ELEMENT*nc, bv=json.bufferViews[a.bufferView], st=bv.byteStride||es, v=views[a.bufferView], o=a.byteOffset||0;
+    const out=new T(a.count*nc), d=new Uint8Array(out.buffer);
+    if(st===es) d.set(v.subarray(o, o+a.count*es)); else for(let i=0;i<a.count;i++) d.set(v.subarray(o+i*st, o+i*st+es), i*es);
+    return out;
+}
+async function simplifyGLB(buf, max){
+    const g=max ? glbSplit(buf) : null; if(!g || !g.json.meshes || !g.json.accessors) return buf;
+    const { json }=g, views=g.views.slice(), prims=[]; let total=0;
+    json.meshes.forEach(m=>(m.primitives||[]).forEach(p=>{
+        if((p.mode==null ? 4 : p.mode)!==4 || p.targets || p.extensions || !p.attributes || p.attributes.POSITION==null) return;
+        const pa=json.accessors[p.attributes.POSITION]; if(!pa || pa.componentType!==5126 || pa.type!=="VEC3") return;
+        const n=p.indices!=null ? (json.accessors[p.indices]||{}).count : pa.count; if(!(n>=3)) return;
+        prims.push(p); total+=Math.floor(n/3);
+    }));
+    if(total<=max || !prims.length) return buf;
+    const MS=await meshopt(); if(!MS) return buf;
+    const k=max/total, addView=(u, target)=>{ json.bufferViews.push(target ? { buffer:0, byteLength:u.length, target } : { buffer:0, byteLength:u.length }); views.push(u); return json.bufferViews.length-1; };
+    const addAcc=a=>{ json.accessors.push(a); return json.accessors.length-1; };
+    for(const p of prims){
+        const P=accRead(json, views, p.attributes.POSITION); if(!P) continue;
+        const nv0=P.length/3, src=p.indices!=null ? accRead(json, views, p.indices) : null;
+        if(p.indices!=null && !src) continue;
+        let I=src ? new Uint32Array(src) : Uint32Array.from({ length:nv0 }, (_, i)=>i);
+        if(I.length%3) I=I.subarray(0, I.length-I.length%3);
+        const target=Math.max(3, Math.floor(I.length/3*k)*3);
+        let [o]=MS.simplify(I, P, 3, target, 0.01);
+        if(o.length>target*1.3) [o]=MS.simplify(I, P, 3, target, 0.05);
+        const remap=new Int32Array(nv0).fill(-1), ni=new Uint32Array(o.length); let nv=0;
+        for(let i=0;i<o.length;i++){ const v=o[i]; let r=remap[v]; if(r<0) r=remap[v]=nv++; ni[i]=r; }
+        for(const name of Object.keys(p.attributes)){
+            const a=json.accessors[p.attributes[name]], d=name==="POSITION" ? P : accRead(json, views, p.attributes[name]); if(!d) continue;
+            const nc=GL_N[a.type], out=new GL_T[a.componentType](nv*nc);
+            for(let v=0;v<nv0;v++){ const r=remap[v]; if(r>=0) for(let j=0;j<nc;j++) out[r*nc+j]=d[v*nc+j]; }
+            const na={ bufferView:addView(new Uint8Array(out.buffer), 34962), componentType:a.componentType, count:nv, type:a.type };
+            if(a.normalized) na.normalized=true;
+            if(name==="POSITION"){ const mn=[Infinity,Infinity,Infinity], mx=[-Infinity,-Infinity,-Infinity];
+                for(let v=0;v<nv;v++) for(let j=0;j<3;j++){ const x=out[v*3+j]; if(x<mn[j]) mn[j]=x; if(x>mx[j]) mx[j]=x; }
+                na.min=mn; na.max=mx; }
+            p.attributes[name]=addAcc(na);
+        }
+        const ix=nv<65536 ? Uint16Array.from(ni) : ni;
+        p.indices=addAcc({ bufferView:addView(new Uint8Array(ix.buffer, 0, ix.byteLength), 34963), componentType:nv<65536 ? 5123 : 5125, count:ix.length, type:"SCALAR" });
+    }
+    // 使わなくなった accessor・bufferView を 除く
+    const useA=new Set();
+    json.meshes.forEach(m=>(m.primitives||[]).forEach(p=>{ Object.values(p.attributes||{}).forEach(i=>useA.add(i)); if(p.indices!=null) useA.add(p.indices); (p.targets||[]).forEach(t=>Object.values(t).forEach(i=>useA.add(i))); }));
+    (json.skins||[]).forEach(s=>{ if(s.inverseBindMatrices!=null) useA.add(s.inverseBindMatrices); });
+    (json.animations||[]).forEach(a=>(a.samplers||[]).forEach(sm=>{ useA.add(sm.input); useA.add(sm.output); }));
+    const am=new Map(), acc=[]; [...useA].sort((a,b)=>a-b).forEach(i=>{ am.set(i, acc.length); acc.push(json.accessors[i]); }); json.accessors=acc;
+    json.meshes.forEach(m=>(m.primitives||[]).forEach(p=>{ for(const n in p.attributes) p.attributes[n]=am.get(p.attributes[n]); if(p.indices!=null) p.indices=am.get(p.indices); (p.targets||[]).forEach(t=>{ for(const n in t) t[n]=am.get(t[n]); }); }));
+    (json.skins||[]).forEach(s=>{ if(s.inverseBindMatrices!=null) s.inverseBindMatrices=am.get(s.inverseBindMatrices); });
+    (json.animations||[]).forEach(a=>(a.samplers||[]).forEach(sm=>{ sm.input=am.get(sm.input); sm.output=am.get(sm.output); }));
+    const useV=new Set();
+    acc.forEach(a=>{ if(a.bufferView!=null) useV.add(a.bufferView); if(a.sparse){ useV.add(a.sparse.indices.bufferView); useV.add(a.sparse.values.bufferView); } });
+    (json.images||[]).forEach(im=>{ if(im.bufferView!=null) useV.add(im.bufferView); });
+    const vm=new Map(), bvs=[], vs=[]; [...useV].sort((a,b)=>a-b).forEach(i=>{ vm.set(i, bvs.length); bvs.push(json.bufferViews[i]); vs.push(views[i]); });
+    json.bufferViews=bvs;
+    acc.forEach(a=>{ if(a.bufferView!=null) a.bufferView=vm.get(a.bufferView); if(a.sparse){ a.sparse.indices.bufferView=vm.get(a.sparse.indices.bufferView); a.sparse.values.bufferView=vm.get(a.sparse.values.bufferView); } });
+    (json.images||[]).forEach(im=>{ if(im.bufferView!=null) im.bufferView=vm.get(im.bufferView); });
+    return glbJoin(json, vs);
+}
+const IMG_MAX=1024;   // 説明カードの 絵の 上限（px）。大きい 写真は 読み込む時に 小さくする（メモリを 使いすぎないように）
 async function loadImg(url){
-    const blob=await (await fetchKeep(url, "data")).blob();
+    const blob=await (await fetchKeep(url, "data")).blob(), sz=imgSize(new Uint8Array(await blob.slice(0, 65536).arrayBuffer()));
+    if(sz && Math.max(sz.w, sz.h)>IMG_MAX){ const cv=await drawFit(blob, sz, IMG_MAX); if(cv) return cv; }
     const img=new Image(); img.src=URL.createObjectURL(blob); await img.decode();
     return img;
 }
@@ -789,7 +912,7 @@ function hidePanel(s){
 }
 /* ===== 説明カード：発掘カードと同じ形（左上＝名称・右上＝番号・まん中＝絵・名前のプレート・下＝説明）
  *   名前＝title、説明＝desc（{漢字|よみ} と書いた所に ふりがな）。
- *   絵＝image の画像から 写真の部分を切り出す（cardImageCrop の範囲の中で、白い余白と 文字の行を 自動で除く）。
+ *   絵＝image の画像（そのまま 全体を 正方形の わくに 入れる。正方形で ない時は 上下か 左右が 黒）。
  *       画像が ない地点は、出土品モデルを撮った絵／遺構を真上から見て 光る範囲を重ねた絵。
  *   右上のアイコン：出土品モデルのある地点＝つぼ、ない地点＝シャベル */
 const CARD={ W:798*61/88, H:798, edge:9, artTop:92, artSize:485 };   // 縦798を基準にした大きさ（横:縦＝61:88）
@@ -874,7 +997,7 @@ function cdBadge(c, kind, x, y, s){   // 右上の 六角形の アイコン（p
     }
     c.restore();
 }
-function cardCanvas(d, art, kind, k){   // d：{ no, title, desc }・art：正方形の わくに入れる絵（canvas／画像。null なら 暗いまま）
+function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art：正方形の わくに入れる絵（canvas／画像。null なら 黒いまま）・photo：art が image の画像
     const CW=CARD.W, H=CARD.H, cx=CW/2, E=CARD.edge, cv=document.createElement("canvas"); cv.width=Math.round(CW*k); cv.height=Math.round(H*k);
     const c=cv.getContext("2d"); c.scale(k,k);
     c.beginPath(); cdRR(c,0,0,CW,H,26); c.fillStyle="#2d2618"; c.fill();   // 地（角は丸く ぬかない）
@@ -890,10 +1013,14 @@ function cardCanvas(d, art, kind, k){   // d：{ no, title, desc }・art：正�
     // 絵のわく
     const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
     c.beginPath(); cdRR(c,X0,Y0,A,A,16); c.fillStyle="#ffd86a"; c.fill();
-    const ax=X0+5, ay=Y0+5, aw=A-10, acx=ax+aw/2;
+    const ax=X0+5, ay=Y0+5, aw=A-10, acx=ax+aw/2, pt=ay+aw-24-58;
     c.save(); c.beginPath(); cdRR(c,ax,ay,aw,aw,11); c.clip();
-    c.fillStyle="#0b0603"; c.fillRect(ax,ay,aw,aw);
-    if(art){ const s=Math.min(aw/art.width, aw/art.height), w=art.width*s, h=art.height*s; c.imageSmoothingQuality="high"; c.drawImage(art, ax+(aw-w)/2, ay+(aw-h)/2, w, h); }   // 横長の写真は 上下が 暗い帯
+    c.fillStyle="#000"; c.fillRect(ax,ay,aw,aw);
+    if(art){   // image の画像は わくの縁・右上の アイコン・名前プレートに かからない 所に 全体を入れる（余りは 黒）。作った絵は わく いっぱい
+        const fit=(x0, y0, x1, y1)=>{ const s=Math.min((x1-x0)/art.width, (y1-y0)/art.height); return { s, x:(x0+x1-art.width*s)/2, y:(y0+y1-art.height*s)/2 }; };
+        let f=fit(ax, ay, ax+aw, ay+aw);
+        if(photo){ const L=ax+14, R=ax+aw-14, T=ay+14, B=pt-6, f1=fit(L, ay+98, R, B), f2=fit(L, T, ax+aw-98, B); f=f1.s>=f2.s ? f1 : f2; }   // アイコンの 下に 横いっぱい／アイコンの 左に 縦いっぱい の 大きい方
+        c.imageSmoothingQuality="high"; c.drawImage(art, f.x, f.y, art.width*f.s, art.height*f.s); }
     c.save(); c.beginPath(); c.rect(ax-200,ay-200,aw+400,aw+400); cdRR(c,ax+12,ay+12,aw-24,aw-24,0); c.fillStyle="#000"; c.shadowColor="rgba(0,0,0,.55)"; c.shadowBlur=26; c.fill("evenodd"); c.restore();   // 内側の影
     [[0,2,"#2a1603"],[2,3,"#fff2b8"],[3,8,"#d9a53a"],[8,10,"#8a5a10"],[10,11,"#fff2b8"],[11,13,"#3a2206"]].forEach(([a,b,col])=>{   // わくの段（外→内）
         c.beginPath(); cdRR(c,ax+a,ay+a,aw-2*a,aw-2*a,Math.max(0,11-a)); cdRR(c,ax+b,ay+b,aw-2*b,aw-2*b,Math.max(0,11-b)); c.fillStyle=col; c.fill("evenodd"); });
@@ -906,7 +1033,6 @@ function cardCanvas(d, art, kind, k){   // d：{ no, title, desc }・art：正�
     dia(ax+7,ay+7,20); dia(ax+aw-7,ay+7,20); dia(ax+7,ay+aw-7,20); dia(ax+aw-7,ay+aw-7,20); dia(acx,ay+aw-5,22,true);
     cdBadge(c, kind, ax+aw-16-78, ay+16, 78);
     // 名前プレート
-    const pt=ay+aw-24-58;
     c.save(); c.shadowColor="rgba(0,0,0,.7)"; c.shadowOffsetY=3; c.shadowBlur=6;
     const wing=cdGrad(c,pt+7,pt+51,[[0,"#fff3b8"],[.45,"#e9b23e"],[1,"#8a5a10"]]);
     cdPoly(c,acx-203,pt+6.96,44,44.08,[[1,.18],[0,0],[.34,.5],[0,1],[1,.82]]); c.fillStyle=wing; c.fill();
@@ -918,35 +1044,6 @@ function cardCanvas(d, art, kind, k){   // d：{ no, title, desc }・art：正�
     c.restore();   // 絵のわくの clip を外す
     cdDesc(c, d.desc, cx);
     return cv;
-}
-/* 絵：パネルの画像から 写真の部分を切り出す。cardImageCrop（左 上 はば 高さ の割合）の中で、
- * 白くない点が 60% 以上の 行・列の いちばん長い つながりを 写真とする（題名・説明の文字の行と 白い余白を除く） */
-function inkRun(d, thr){
-    const n=d.length, gap=Math.max(2, Math.round(n*0.03)); let best=null, s=-1, e=-1;
-    const done=()=>{ if(s>=0 && (!best || e-s>best[1]-best[0])) best=[s, e]; };
-    for(let i=0;i<n;i++){ if(d[i]<thr) continue; if(s<0 || i-e>gap){ done(); s=i; } e=i; }
-    done();
-    return best && best[1]-best[0]+1>=n*0.2 ? best : null;
-}
-function cardPhoto(img){
-    const W=img.naturalWidth || img.width, H=img.naturalHeight || img.height; if(!W || !H) return null;
-    const cr=vecN(CFG.cardImageCrop, 4), cl=v=>Math.max(0, Math.min(1, v));
-    let x0=0, y0=0, x1=W, y1=H;
-    if(cr){ x0=cl(cr[0])*W; y0=cl(cr[1])*H; x1=Math.max(x0+1, cl(cr[0]+cr[2])*W); y1=Math.max(y0+1, cl(cr[1]+cr[3])*H); }
-    const S=Math.min(1, 800/Math.max(x1-x0, y1-y0)), aw=Math.max(1, Math.round((x1-x0)*S)), ah=Math.max(1, Math.round((y1-y0)*S));
-    const t=document.createElement("canvas"); t.width=aw; t.height=ah;
-    const tx=t.getContext("2d", { willReadFrequently:true }); tx.drawImage(img, x0, y0, x1-x0, y1-y0, 0, 0, aw, ah);
-    const px=tx.getImageData(0, 0, aw, ah).data, ink=i=>px[i+3]>16 && Math.min(px[i], px[i+1], px[i+2])<245;
-    const rows=new Float32Array(ah); for(let y=0;y<ah;y++){ let n=0; for(let x=0;x<aw;x++) if(ink((y*aw+x)*4)) n++; rows[y]=n/aw; }
-    const R=inkRun(rows, 0.6);
-    if(R){ const cols=new Float32Array(aw), hh=R[1]-R[0]+1;
-        for(let x=0;x<aw;x++){ let n=0; for(let y=R[0];y<=R[1];y++) if(ink((y*aw+x)*4)) n++; cols[x]=n/hh; }
-        const C=inkRun(cols, 0.6) || [0, aw-1];
-        const nx0=x0+C[0]/S, nx1=x0+(C[1]+1)/S; y1=y0+(R[1]+1)/S; y0=y0+R[0]/S; x0=nx0; x1=nx1; }
-    const w=Math.max(1, Math.round(x1-x0)), h=Math.max(1, Math.round(y1-y0)), out=document.createElement("canvas"); out.width=w; out.height=h;
-    out.getContext("2d").drawImage(img, x0, y0, x1-x0, y1-y0, 0, 0, w, h);
-    t.width=t.height=0;
-    return out;
 }
 /* 画像が ない地点の絵（WebGL で 撮る。AR の最中でも 撮れるように、撮る間だけ WebXR を止める） */
 function renderShot(sc, cam, W, H){
@@ -989,15 +1086,15 @@ function cardAreaArt(d){   // 遺構を 真上から見た絵（地図と同じ�
     else { const p=P(d.pos[0], d.pos[2]); x.lineWidth=6; x.strokeStyle=col; x.beginPath(); x.arc(p[0], p[1], W*0.08, 0, Math.PI*2); x.stroke(); }
     return cv;
 }
-function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, areaStr(d.area), d.pos, CFG.cardLabel, CFG.cardImageCrop, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
+function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, areaStr(d.area), d.pos, CFG.cardLabel, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
 function cardTex(s){   // その地点の カード（同じ中身なら 作った物を使う）
     const d=s.d, sig=cardSig(d); let t=CARDS.get(sig);
     if(t) return t;
     const img=d.image && ASSETS.img.get(d.image);
     let art=null;
-    try{ art=img ? cardPhoto(img) : d.model ? cardModelArt(d) : cardAreaArt(d); }catch(e){ console.warn("card art", d.no, e); }
-    const cv=cardCanvas(d, art, d.model ? "pot" : "shovel", texMax()>=4096 ? 1.5 : 1);
-    if(art) art.width=art.height=0;
+    try{ art=img || (d.model ? cardModelArt(d) : cardAreaArt(d)); }catch(e){ console.warn("card art", d.no, e); }
+    const cv=cardCanvas(d, art, d.model ? "pot" : "shovel", texMax()>=4096 ? 1.5 : 1, !!img && art===img);
+    if(art && art!==img) art.width=art.height=0;
     t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
     CARDS.set(sig, t); return t;
 }
@@ -1515,12 +1612,11 @@ document.querySelectorAll(".modal").forEach(m=>{
     m.addEventListener("click", e=>{ if(e.target===m || e.target.closest("[data-close]")) closeModal(m); });
 });
 function openOverview(){
-    const o=OVERVIEW||{};
-    $("ovTitle").textContent=o.title||CFG.siteTitle||""; $("ovSub").textContent=subText(); $("ovDesc").textContent=o.description||"";
-    const img=$("ovImg"); img.hidden=!o.image;
-    if(o.image && img.dataset.u!==o.image){ img.dataset.u=o.image;
-        fetchKeep(o.image, "data").then(r=>r.blob()).then(b=>{ if(img.src.startsWith("blob:")) URL.revokeObjectURL(img.src); img.src=URL.createObjectURL(b); }).catch(()=>{ img.src=o.image; }); }
-    const a=$("ovUrl"); if(o.url){ a.href=o.url; a.hidden=false; } else a.hidden=true;
+    $("ovTitle").textContent=CFG.siteTitle||""; $("ovSub").textContent=subText(); $("ovDesc").textContent=CFG.overviewDesc||"";
+    const u=dataUrl(CFG.overviewImage), img=$("ovImg"); img.hidden=!u;
+    if(u && img.dataset.u!==u){ img.dataset.u=u;
+        fetchKeep(u, "data").then(r=>r.blob()).then(b=>fitBlob(b, 2048)).then(b=>{ if(img.src.startsWith("blob:")) URL.revokeObjectURL(img.src); img.src=URL.createObjectURL(b); }).catch(()=>{ img.src=u; }); }
+    const link=String(CFG.overviewUrl||"").trim(), a=$("ovUrl"); if(link){ a.href=link; a.hidden=false; } else a.hidden=true;
     openModal("ovModal");
 }
 function openLicense(){
@@ -1550,7 +1646,7 @@ function loadModelViewer(){
     return MV_P;
 }
 function mvItems(){
-    const items=[{ no:0, title:String(CFG.siteTitle||"遺構"), url:dataUrl(CFG.siteUrl), desc:(OVERVIEW && OVERVIEW.description) || "" }];
+    const items=[{ no:0, title:String(CFG.siteTitle||"遺構"), url:dataUrl(CFG.siteUrl), desc:String(CFG.overviewDesc||"") }];
     SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:rubyPlain(d.title), url:d.model, desc:rubyPlain(d.desc) }));
     return items;
 }
@@ -1559,8 +1655,10 @@ let MV_TOK=0;
 async function mvSrc(url){
     if(MV_SRC.has(url)) return MV_SRC.get(url);
     let out=url;
-    try{ const buf=await (await fetchKeep(url, "data")).arrayBuffer(), b2=await shrinkGLB(buf, texMax()); if(b2!==buf) out=URL.createObjectURL(new Blob([b2], { type:"model/gltf-binary" })); }
-    catch(e){ console.warn("[遺構表示]", e); }
+    try{
+        if(url===dataUrl(CFG.siteUrl)) out=URL.createObjectURL(new Blob([await siteBuf()], { type:"model/gltf-binary" }));   // 遺構：軽くした物（元の 大きい GLB は 使わない）
+        else { const buf=await (await fetchKeep(url, "data")).arrayBuffer(), b2=await shrinkGLB(buf, texMax()); if(b2!==buf) out=URL.createObjectURL(new Blob([b2], { type:"model/gltf-binary" })); }
+    }catch(e){ console.warn("[遺構表示]", e); if(url===dataUrl(CFG.siteUrl)) return ""; }
     MV_SRC.set(url, out);
     return out;
 }
@@ -1575,6 +1673,7 @@ async function openModel(no){
     const tok=++MV_TOK;
     try{ await loadModelViewer(); }catch(_){ msg.textContent="3D の表示部品（model-viewer）を読み込めませんでした。"; return; }
     const src=await mvSrc(it.url); if(tok!==MV_TOK || $("mvModal").hidden) return;
+    if(!src){ msg.textContent="モデルを読み込めませんでした。"; return; }
     const mv=$("mv");
     if(renderer.xr.isPresenting) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
     mv.alt=it.title;
@@ -1623,7 +1722,7 @@ $("stUpdGo").addEventListener("click", ()=>dataReload(UPD.files));
 
 /* ===== 端末に保存した データ：量の表示・読み直し・新しいデータの確認 ===== */
 const UPD={ files:[], bytes:0 };
-let KEEP_BYTES=0;
+let KEEP_DL=0;   // 読み直す時の 通信量（遺構は 元の GLB の 大きさ）
 const mbText=b=>(b/1048576).toFixed(b<10485760 ? 1 : 0)+"MB";
 function askConfirm(msg, yes){   // AR の最中でも 出る 確認（ブラウザの confirm は WebXR の間 出ない）
     return new Promise(res=>{
@@ -1635,25 +1734,30 @@ function askConfirm(msg, yes){   // AR の最中でも 出る 確認（ブラウ
 async function keepInfo(){   // 今の dataVersion で 保存した データの 数と 量
     if(!window.caches) return null;
     try{
-        const c=await caches.open(cacheName("data")), ks=await c.keys(); let bytes=0;
-        for(const k of ks){ const r=await c.match(k); if(!r) continue; const n=parseInt(r.headers.get("x-keep-size"), 10); bytes+=Number.isFinite(n) ? n : (await r.blob()).size; }
-        return { count:ks.length, bytes };
+        const c=await caches.open(cacheName("data")), ks=await c.keys(); let bytes=0, dl=0;
+        for(const k of ks){ const r=await c.match(k); if(!r) continue; let n=parseInt(r.headers.get("x-keep-size"), 10); if(!Number.isFinite(n)) n=(await r.blob()).size;
+            const m=parseInt(r.headers.get("x-src-size"), 10); bytes+=n; dl+=Number.isFinite(m) ? m : n; }
+        return { count:ks.length, bytes, dl };
     }catch(_){ return null; }
 }
 async function keepRender(){
-    const inf=await keepInfo(); KEEP_BYTES=inf ? inf.bytes : 0;
+    const inf=await keepInfo(); KEEP_DL=inf ? inf.dl : 0;
     const t=!inf ? "この端末には保存できません（開くたびに読み込みます）" : inf.count ? "端末に保存済み："+inf.count+"こ・"+mbText(inf.bytes) : "端末に保存した データは ありません";
     $("stKeepT").textContent=$("shKeepT").textContent=t; $("stKeep").hidden=false;
     const u=UPD.files.length ? "新しいデータがあります（"+UPD.files.length+"ファイル・約"+mbText(UPD.bytes)+"）" : "";
     $("stUpdT").textContent=$("shUpdT").textContent=u; $("stUpd").hidden=$("shUpd").hidden=!u;
 }
-async function canReach(){ try{ const r=await fetch(dataUrl(CFG.siteUrl), { method:"HEAD", cache:"no-store", mode:"cors" }); return r.ok; }catch(_){ return false; } }
+async function canReach(list){   // つながるか（それぞれの 置き場所に HEAD で 聞く）
+    const one=async u=>{ try{ const r=await fetch(u, { method:"HEAD", cache:"no-store", mode:"cors" }); return r.ok; }catch(_){ return false; } };
+    return (await Promise.all([...new Set(list.filter(Boolean))].map(one))).every(Boolean);
+}
 async function dataReloadAsk(){
-    if(!(await askConfirm("端末に保存した データ（遺構・出土品・画像・CSV）を消して、インターネットから 読み直します"+(KEEP_BYTES ? "（約"+mbText(KEEP_BYTES)+"）" : "")+"。\nよろしいですか？", "読み直す"))) return;
+    if(!(await askConfirm("端末に保存した データ（遺構・出土品・画像・CSV）を消して、インターネットから 読み直します"+(KEEP_DL ? "（通信量 約"+mbText(KEEP_DL)+"）" : "")+"。\nよろしいですか？", "読み直す"))) return;
     dataReload(null);
 }
 async function dataReload(only){   // only：読み直す ファイル（null なら 全部）
-    if(!(await canReach())){ toast("インターネットに つながっていないため、読み直せません（保存した データは そのままです）", 4200); return; }
+    const chk=only ? only.map(k=>DATA_SRC.get(k)||k) : [dataUrl(CFG.siteUrl), [...DATA_USED.keys()].find(k=>!DATA_SRC.has(k)) || pageUrl("ar_config.csv")];
+    if(!(await canReach(chk))){ toast("インターネット（データの 置き場所）に つながらないため、読み直せません（保存した データは そのままです）", 4200); return; }
     toast("読み直しています…", 6000);
     try{
         if(window.caches){
@@ -1664,18 +1768,18 @@ async function dataReload(only){   // only：読み直す ファイル（null �
     try{ sessionStorage.setItem(KEY+"reload", "1"); }catch(_){ }
     location.reload();
 }
-/* 新しいデータの確認：端末に保存した物と GitHub Pages の物の 大きさを比べる。
+/* 新しいデータの確認：端末に保存した物と 置き場所の物の 大きさを比べる（遺構は 軽くする前の 元の GLB の 大きさ）。
  * GitHub Pages は 公開し直すたびに 全部の ファイルの 日時と ETag が変わるので、大きさで 見分ける（同じ大きさのまま 差しかえた時は 気づけない） */
 async function dataCheckUpdates(){
     if(RELOADING || !window.caches || navigator.onLine===false) return;
     let c; try{ c=await caches.open(cacheName("data")); }catch(_){ return; }
     const list=[...DATA_USED].filter(([, src])=>src==="cache").map(([u])=>u), changed=[]; let bytes=0, i=0;
-    const ov=OVERVIEW && OVERVIEW.image; if(ov && !DATA_USED.has(ov)) list.push(ov);   // 概要の画像（開いた時に 読む）
+    const ov=dataUrl(CFG.overviewImage); if(ov && !DATA_USED.has(ov)) list.push(ov);   // 概要の画像（開いた時に 読む）
     const one=async u=>{
-        const hit=await c.match(u), m=hit ? parseInt(hit.headers.get("content-length"), 10) : NaN; if(!Number.isFinite(m)) return;
+        const hit=await c.match(u), m=hit ? parseInt(hit.headers.get(DATA_SRC.has(u) ? "x-src-size" : "content-length"), 10) : NaN; if(!Number.isFinite(m)) return;
         const ac=new AbortController(), t=setTimeout(()=>ac.abort(), 8000);
         try{
-            const r=await fetch(u, { method:"HEAD", cache:"no-store", mode:"cors", signal:ac.signal }); if(!r.ok) return;
+            const r=await fetch(DATA_SRC.get(u)||u, { method:"HEAD", cache:"no-store", mode:"cors", signal:ac.signal }); if(!r.ok) return;
             const n=parseInt(r.headers.get("content-length"), 10);
             if(Number.isFinite(n) && n!==m){ changed.push(u); bytes+=n; }
         }catch(_){ } finally{ clearTimeout(t); }
@@ -1704,39 +1808,30 @@ function spotsUse(){
     else if(SPOTS_FILE){ SPOT_ROWS=SPOTS_FILE.map(o=>Object.assign({}, o)); SPOTS_SRC=String(CFG.spotsCsv); }
     else { SPOT_ROWS=spotsFromCsv($("defSpots").textContent); SPOTS_SRC="index.html の中の値"; }
 }
-async function fetchFresh(url){   // CSV：新しい方を先に読み、つながらない時は 端末に保存した物
-    try{ const r=await fetch(url, { cache:"no-cache" }); if(r.ok){ try{ if(window.caches) (await caches.open(cacheName("fresh"))).put(url, r.clone()); }catch(_){ } return r; } }catch(_){ }
-    try{ const hit=window.caches && await (await caches.open(cacheName("fresh"))).match(url); if(hit) return hit; }catch(_){ }
-    throw new Error("読めません "+url);
-}
-async function loadOverviewCsv(){
-    const u=dataUrl(CFG.overviewCsv); if(!u) return;
-    try{
-        const t=csvParse(await (await fetchFresh(u)).text()); if(t.length<2) return;
-        const h=t[0].map(v=>v.trim()), r=t[1], o={}; h.forEach((k,i)=>{ o[k]=String(r[i]==null?"":r[i]).trim(); });
-        if(o.image){ try{ o.image=new URL(o.image, u).href; }catch(_){ o.image=""; } }   // ファイル名だけなら locations.csv と同じ場所
-        OVERVIEW=o; applySub();
-    }catch(e){ console.warn("overview", e); }
-}
 function facingText(){ return String(CFG.startFacing||"").trim() || "スタートの正面"; }
 function applyFacing(){ $("stFace").textContent=bearing()==null ? "🧭 スタート地点で "+facingText()+" を向いて、「ARを始める」を押してください" : ""; }
-function subText(){ return String(CFG.subtitle||"").trim() || (OVERVIEW && OVERVIEW.subtitle) || ""; }
+function subText(){ return String(CFG.subtitle||"").trim(); }
 function applySub(){ $("stSub").textContent=subText(); }
 async function loadAssets(){
     const urls=new Set(), imgs=new Set();
     SPOT_ROWS.map(spotDerive).forEach(d=>{ if(d.model) urls.add(d.model); if(d.image) imgs.add(d.image); });
     const jobs=[];
     let done=0, total=0;
-    const step=()=>{ done++; $("stBar").style.width=Math.round(done/total*100)+"%"; $("stLoad").textContent="読み込み中… "+done+" / "+total; };
+    let siteTxt="", siteFrac=0;
+    const show=()=>{ $("stBar").style.width=Math.round((done+siteFrac)/total*100)+"%"; $("stLoad").textContent="読み込み中… "+done+" / "+total+(siteTxt ? "（"+siteTxt+"）" : ""); };
+    const step=()=>{ done++; show(); };
+    SITE_PROG=(a, b)=>{   // 遺構（はじめての時は 元の GLB を 読んで 軽くする）
+        if(a<0){ siteTxt="遺構モデルを 軽くしています…"; siteFrac=0.95; }
+        else { siteTxt="遺構モデル（はじめての時だけ）"+mbText(a)+(b>0 ? " / "+mbText(b) : ""); siteFrac=b>0 ? Math.min(0.9, a/b*0.9) : 0; }
+        show(); };
     const site=dataUrl(CFG.siteUrl);
-    jobs.push(()=>loadGLB(site).then(g=>{ ASSETS.site=g; siteHolder.add(g); placeSite(); }).catch(e=>{ console.error(e); LOAD_ERR="遺構モデルを読み込めませんでした。インターネットにつながっているか確かめて、再読込みしてください。"; }));
+    jobs.push(()=>siteBuf().then(b=>parseGLB(b, site)).then(g=>{ ASSETS.site=g; siteHolder.add(g); placeSite(); }).catch(e=>{ console.error(e); LOAD_ERR="遺構モデルを読み込めませんでした。インターネットにつながっているか確かめて、再読込みしてください。"; }).finally(()=>{ siteTxt=""; siteFrac=0; }));
     urls.forEach(u=>jobs.push(()=>loadGLB(u).then(g=>{
         ASSETS.models.set(u, g);
         const b=new THREE.Box3().setFromObject(g), z=b.getSize(new THREE.Vector3());   // 出土品の まん中の高さと 大きさ（光のオーラの位置と大きさ）
         if(!b.isEmpty()) ASSETS.modelBox.set(u, { cy:(b.min.y+b.max.y)/2, r:Math.max(z.x, z.y, z.z)/2 });
     }).catch(e=>console.warn("model", u, e))));
     imgs.forEach(u=>jobs.push(()=>loadImg(u).then(im=>{ ASSETS.img.set(u, im); }).catch(e=>console.warn("image", u, e))));
-    jobs.push(()=>loadOverviewCsv());
     total=jobs.length;
     let i=0; const worker=async()=>{ while(i<jobs.length){ const j=jobs[i++]; await j(); step(); } };
     await Promise.all([worker(), worker(), worker(), worker()]);
@@ -1752,9 +1847,12 @@ async function warmShell(){   // はじめて開いた時も、つぎからは �
         for(const f of libs){ const u=pageUrl(f); if(!(await cl.match(u))){ const r=await fetch(u); if(r.ok) await cl.put(u, r); } }
     }catch(_){ }
 }
+async function dropOldData(){   // 前の dataVersion で 保存した データを 消す
+    try{ if(window.caches) for(const k of await caches.keys()) if(k.startsWith(KEY+"data-") && k!==cacheName("data")) await caches.delete(k); }catch(_){ }
+}
 function swRegister(){
     if(!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    navigator.serviceWorker.register("sw.js?v="+encodeURIComponent(String(CFG.dataVersion||"1"))).catch(e=>console.warn("sw", e));
+    navigator.serviceWorker.register("sw.js?v="+encodeURIComponent(String(CFG.dataVersion||"1"))+"&site="+encodeURIComponent(dataUrl(CFG.siteUrl))).catch(e=>console.warn("sw", e));   // site：保存しない 遺構の 元の GLB
 }
 async function boot(){
     $("stDev").hidden=!DEV_UI; $("shDev").hidden=!DEV_UI; $("stPv").hidden=!PREVIEW; $("licGm").hidden=!DEV_UI;
@@ -1770,6 +1868,7 @@ async function boot(){
     geoStart();
     try{ XR_OK=!!(navigator.xr && await navigator.xr.isSessionSupported("immersive-ar")); }catch(_){ XR_OK=false; }
     await loadAssets();
+    await dropOldData();
     placeContainerDefault(); buildSpots();
     LOADED=!!ASSETS.site;
     $("stLoad").textContent=LOADED ? "読み込みが終わりました" : "読み込めませんでした";
@@ -1974,7 +2073,7 @@ function devCfgCsv(){
     const memo=k=>(CFG_FILE && CFG_FILE.map[k] && CFG_FILE.map[k].memo) || (CFG_DEF.map[k] && CFG_DEF.map[k].memo) || "";
     return "\ufeff"+["key,value,memo"].concat(keys.map(k=>[k, CFG[k]==null?"":CFG[k], memo(k)].map(csvCell).join(","))).join("\r\n")+"\r\n";
 }
-const CFG_RELOAD=["dataBase","siteUrl","overviewCsv","spotsCsv","dataVersion","textureMax"];
+const CFG_RELOAD=["dataBase","siteUrl","siteMaxTris","spotsCsv","dataVersion","textureMax"];
 function devCfgTable(){
     const t=$("dvCfg"); if(!t) return;
     const keys=CFG_DEF.order.concat(Object.keys(CFG).filter(k=>!CFG_DEF.order.includes(k)));
