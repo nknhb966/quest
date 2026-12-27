@@ -256,7 +256,7 @@ button:disabled{ cursor:default; opacity:.45; }
       <div class="stRow">📷 スタート地点 <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
       <div class="row"><select class="btn2" id="dvSel"></select><button class="btn2" id="dvAreaDraw">範囲をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button><button class="btn2" id="dvAdd">＋ 地点を足す</button></div>
       <div id="dvMapWrap"><canvas id="dvMap"></canvas></div>
-      <p class="small">📷 スタート地点（ドラッグで動かす）／矢印の先の ● スタートで向く方向（ドラッグで回す。むき は 地図の上＝0°、左回りが＋）／● 球（ドラッグ）／▭ 名札（ドラッグ）／■ 説明パネル（ドラッグ。線は向き）／◆ 範囲の角（ドラッグ）／▲ 視点（ドラッグ。高さ・名前は 設定の表の viewpoints で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
+      <p class="small">📷 スタート地点（ドラッグで動かす）／矢印の先の ● スタートで向く方向（ドラッグで回す。むき は 地図の上＝0°、左回りが＋）／● 球（ドラッグ）／▭ 名札（ドラッグ）／■ 説明カード（ドラッグ。線は向き）／◆ 範囲の角（ドラッグ）／▲ 視点（ドラッグ。高さ・名前は 設定の表の viewpoints で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
 
       <h3>📋 地点（ar_spots.csv）</h3>
       <p class="small" id="dvSpotsSrc"></p>
@@ -276,7 +276,7 @@ button:disabled{ cursor:default; opacity:.45; }
 <!-- 設定の既定値（ar_config.csv が 読めない 時・書いていない 項目は これを 使う。形は ar_config.csv と 同じ） -->
 <script type="text/csv" id="defConfig">
 key,value,memo
-dataBase,kokufu2023/,遺構・出土品・画像を置いた場所（index.html からの場所。https:// から書けば そのまま使う。下のファイル名は ここからの場所）
+dataBase,https://nknhb966.github.io/quest/ar/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名は ここからの場所）
 siteUrl,00101_kokufuhakkutsu_small.glb,遺構モデル（GLB）
 siteTitle,越前国府発掘プロジェクト,遺構表示 での 遺構の名前
 subtitle,～越前国府跡発掘調査2023～,はじめの画面と 概要 の サブタイトル（空なら locations.csv の subtitle）
@@ -296,14 +296,16 @@ siteScale,1,遺構モデルの倍率
 eyeHeight,1.27,カメラの高さ（m。カメラ映像＋傾き の方式）
 cameraFov,65,カメラの画角：映像の長い辺の方向（度）
 viewpoints,start 8.49 0 0 スタート|side -7 0 0 北|side -3.5 0 0|side 0 0 0|side 3.5 0 0|side 7 0 0 南|top 10 5 0 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は 遺構の中の位置（地図と同じ。地図の ▲ を ドラッグしても 変わる）、y は 高さ（m））
-panelSize,1.5,地点の説明パネルのはば（m）
+panelSize,1.5,地点の説明カードの高さ（m。はばは 高さの 約0.69倍）
+cardLabel,越前国府発掘カード,説明カードの左上の名称
+cardImageCrop,0.03 0.14 0.94 0.63,説明カードの絵にする 画像（image）の範囲：左 上 はば 高さ（画像に対する割合）。この中から 写真の部分を 自動で切り出す（白い余白・文字の行を除く）。空なら 画像全体から
 labelSize,0.145,名札の文字の大きさ（m）
 sphereColorModel,#00ffff,出土品モデルのある地点の球の色
 sphereColorArea,#ffffff,出土品モデルのない地点の球の色
 areaColor,#ffcc33,範囲が光る色
 anywhereScales,1 2 5 10 20,どこでも（?dev=1）で選べる大きさ（1/何）
 textureMax,,モデルの 色の画像の 大きさの 上限（px）。これより 大きい 画像は 読み込む時に 小さくする。空なら 自動（スマートフォン 2048・メモリの 少ない端末 1024・パソコン 4096）
-dataVersion,2,データの版（遺構・出土品・画像を 同じ名前のまま入れかえた時に 数を変えると、端末に保存した古いファイルを使わなくなる）
+dataVersion,3,データの版（遺構・出土品・画像を 同じ名前のまま入れかえた時に 数を変えると、端末に保存した古いファイルを使わなくなる）
 dataCredit,越前市（越前市オープンデータ）,ライセンス画面に出す 出典
 dataLicense,,データのライセンス（空なら「利用条件は提供元の定めにしたがいます」）
 dataUrl,https://github.com/echizencity/opendata,出典の URL
@@ -444,6 +446,7 @@ function areaParse(s){   // "circle 半径" → { type:"circle", r }／"poly x z
 }
 const r3=v=>String(+(+v).toFixed(3));
 function areaStr(a){ return !a ? "" : a.type==="circle" ? "circle "+r3(a.r) : "poly "+a.pts.map(p=>r3(p[0])+" "+r3(p[1])).join(" "); }
+function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1"); }   // {漢字|よみ} → 漢字（ふりがなを書かない所）
 function vec4(s){ const v=vecN(s,4); if(v) return v; const w=vecN(s,3); return w ? [w[0],w[1],w[2],0] : null; }
 function spotDerive(o){
     let area=null; try{ area=areaParse(o.area); }catch(_){ area=null; }
@@ -468,7 +471,7 @@ const spotsGroup=new THREE.Group(); container.add(spotsGroup);
 const labelsGroup=new THREE.Group(); container.add(labelsGroup);
 const controllers=[0,1].map(i=>{ const c=renderer.xr.getController(i); rig.add(c); return c; });   // WebXR の入力（スマートフォンは画面のタップ、ゴーグルは左右のコントローラー）
 const gltfLoader=new GLTFLoader();
-const ASSETS={ site:null, models:new Map(), modelBox:new Map(), tex:new Map() };
+const ASSETS={ site:null, models:new Map(), modelBox:new Map(), img:new Map() };
 let OVERVIEW=null;   // locations.csv の1行目
 
 /* ===== 読み込み（端末にも保存。sw.js と同じ保存場所） ===== */
@@ -561,11 +564,10 @@ async function shrinkGLB(buf, max){
     o.setUint32(20+jl, nb.length, true); o.setUint32(24+jl, 0x004E4942, true); out.set(nb, 28+jl);
     return out.buffer;
 }
-async function loadTex(url){
+async function loadImg(url){
     const blob=await (await fetchKeep(url, "data")).blob();
     const img=new Image(); img.src=URL.createObjectURL(blob); await img.decode();
-    const t=new THREE.Texture(img); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; t.needsUpdate=true;
-    return t;
+    return img;
 }
 function unlit(root){   // 写真から作ったモデルは 光の当たり方を付けずに そのままの色で出す（軽い）
     root.traverse(o=>{ if(!o.isMesh) return;
@@ -575,7 +577,7 @@ function unlit(root){   // 写真から作ったモデルは 光の当たり方�
     return root;
 }
 
-/* ===== 遺構・地点・名札・説明パネル ===== */
+/* ===== 遺構・地点・名札・説明カード ===== */
 const SPH_GEO=new THREE.SphereGeometry(0.111, 24, 16);   // 球（もとの AR と同じ大きさ）
 const HIT_GEO=new THREE.SphereGeometry(1, 12, 8);
 const HIT_MAT=new THREE.MeshBasicMaterial({ visible:false });
@@ -622,6 +624,7 @@ function buildSpots(){
     });
     buildLabels();
     SP.forEach(s=>{ if(keep.has(s.d.no)) setShown(s, true, true); });
+    cardsPrune();
 }
 function labelMesh(text){   // 名札：地面と平行に置く文字（文字の上が -z、+x の方へ読む。もとの text01.glb などと同じ向き）
     const em=cn("labelSize",0.145), fs=96, pad=14;
@@ -650,8 +653,8 @@ function buildLabels(){
     }
 }
 
-/* 地点を押した時：出土品（または光る範囲）と説明パネルを まとめて出す → もう一度押すと消す */
-function spotKinds(s){ return { first:s.d.model ? (ASSETS.models.has(s.d.model) ? "model" : null) : (s.d.area ? "area" : null), panel:!!(s.d.image && ASSETS.tex.has(s.d.image) && s.d.panel) }; }
+/* 地点を押した時：出土品（または光る範囲）と説明カードを まとめて出す → もう一度押すと消す */
+function spotKinds(s){ return { first:s.d.model ? (ASSETS.models.has(s.d.model) ? "model" : null) : (s.d.area ? "area" : null), panel:!!s.d.panel }; }
 function spotHas(s){ const k=spotKinds(s); return !!(k.first || k.panel); }
 function spotTap(s){ if(!spotHas(s)) return; const on=!s.on; setShown(s, on); if(on) revealFx([s]); }
 function setShown(s, on, instant){
@@ -749,8 +752,8 @@ function chime(){
         o.start(t); o.stop(t+0.55); });
 }
 function showPanel(s, instant){
-    if(s.panel) return; const tex=ASSETS.tex.get(s.d.image); if(!tex || !s.d.panel) return;
-    const w=cn("panelSize",1.5), h=w*tex.image.height/tex.image.width, P=s.d.panel;
+    if(s.panel || !s.d.panel) return; const tex=cardTex(s);
+    const h=cn("panelSize",1.5), w=h*CARD.W/CARD.H, P=s.d.panel;
     const m=new THREE.Mesh(PLANE_GEO, new THREE.MeshBasicMaterial({ map:tex, transparent:true }));
     m.rotation.y=P[3]*RAD; m.userData.size=[w,h]; s.g.add(m); s.panel=m;
     const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(P[0], P[1]-h/2, P[2])]);
@@ -761,6 +764,221 @@ function hidePanel(s){
     if(s.panel){ s.g.remove(s.panel); s.panel.material.dispose(); s.panel=null; }
     if(s.line){ s.g.remove(s.line); s.line.geometry.dispose(); s.line.material.dispose(); s.line=null; }
 }
+/* ===== 説明カード：発掘カードと同じ形（左上＝名称・右上＝番号・まん中＝絵・名前のプレート・下＝説明）
+ *   名前＝title、説明＝desc（{漢字|よみ} と書いた所に ふりがな）。
+ *   絵＝image の画像から 写真の部分を切り出す（cardImageCrop の範囲の中で、白い余白と 文字の行を 自動で除く）。
+ *       画像が ない地点は、出土品モデルを撮った絵／遺構を真上から見て 光る範囲を重ねた絵。
+ *   右上のアイコン：出土品モデルのある地点＝つぼ、ない地点＝シャベル */
+const CARD={ W:798*61/88, H:798, edge:9, artTop:92, artSize:485 };   // 縦798を基準にした大きさ（横:縦＝61:88）
+const CARD_FONT="'Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans JP','Yu Gothic',system-ui,sans-serif";
+const CARD_RUBY={ k:0.5, gap:1 };   // ふりがなの大きさ（文字に対して）・文字との間
+const CARDS=new Map();   // 作ったカード：目印 → テクスチャ
+function cdRR(c, x, y, w, h, r){ r=Math.max(0, Math.min(r, w/2, h/2)); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function cdPoly(c, x, y, w, h, P){ c.beginPath(); P.forEach((p,i)=>{ const px=x+w*p[0], py=y+h*p[1]; i ? c.lineTo(px,py) : c.moveTo(px,py); }); c.closePath(); }
+function cdGrad(c, y0, y1, stops){ const g=c.createLinearGradient(0,y0,0,y1); stops.forEach(([o,col])=>g.addColorStop(o,col)); return g; }
+function cdFont(c, w, px, ls){ c.font=w+" "+px+"px "+CARD_FONT; if("letterSpacing" in c) c.letterSpacing=(ls||0)+"px"; }
+function cdText(c, txt, cx, cy, maxW, o){   // 1行（maxW を超えたら 横に縮める）
+    const w=c.measureText(txt).width, k=(maxW && w>maxW) ? maxW/w : 1;
+    c.save(); c.translate(cx,cy); c.scale(k,1); c.textAlign=o.align||"center"; c.textBaseline="middle";
+    if(o.outline){ c.lineJoin="round"; c.lineWidth=o.outline[0]; c.strokeStyle=o.outline[1]; if(o.glow){ c.shadowColor=o.glow[1]; c.shadowBlur=o.glow[0]; } c.strokeText(txt,0,0); c.shadowBlur=0; }
+    c.fillStyle=o.color; c.fillText(txt,0,0); c.restore();
+}
+function cdSegs(s){ const a=[]; String(s).replace(/\{([^|{}]+)\|([^{}]+)\}|[^{]+|\{/g, (m,b,r)=>{ a.push(b ? { t:b, r } : { t:m }); return m; }); return a; }
+let _cdCtx=null;
+function cdMeasure(s, fw, px, ls, edge){   // ふりがな付きの文字の並べ方（ふりがなが長い時は、となりの ふりがなの無い字の上へ 少しはみ出す）
+    const c=_cdCtx || (_cdCtx=document.createElement("canvas").getContext("2d")), rpx=px*CARD_RUBY.k, segs=cdSegs(s);
+    segs.forEach(g=>{ cdFont(c,fw,px,ls); g.bw=c.measureText(g.t).width; g.rw=0; if(g.r){ cdFont(c,fw,rpx,0); g.rw=c.measureText(g.r).width; } });
+    const room=n=>!n ? (edge!=null ? edge : rpx) : n.r ? 0 : Math.max(0, Math.min(rpx, (n.bw-rpx/2)/2));
+    let w=0, l=0, r=0;
+    segs.forEach((g,i)=>{ const ex=g.r ? Math.max(0,(g.rw-g.bw)/2) : 0, oL=Math.min(ex, room(segs[i-1])), oR=Math.min(ex, room(segs[i+1]));
+        g.padL=ex-oL; g.padR=ex-oR; g.w=g.bw+g.padL+g.padR; w+=g.w; if(i===0) l=oL; if(i===segs.length-1) r=oR; });
+    return { segs, w, ext:w+l+r };
+}
+function cdRubyText(c, s, cx, cy, maxW, fw, px, ls, color){   // 1行・真ん中ぞろえ
+    const m=cdMeasure(s,fw,px,ls), k=(maxW && m.ext>maxW) ? maxW/m.ext : 1, rpx=px*CARD_RUBY.k, ry=-px/2-CARD_RUBY.gap-rpx/2;
+    c.save(); c.translate(cx,cy); c.scale(k,1); c.fillStyle=color; c.textAlign="left"; c.textBaseline="middle";
+    let x=-m.w/2; m.segs.forEach(g=>{ cdFont(c,fw,px,ls); c.fillText(g.t, x+g.padL, 0); if(g.r){ cdFont(c,fw,rpx,0); c.fillText(g.r, x+g.padL+(g.bw-g.rw)/2, ry); } x+=g.w; });
+    c.restore();
+}
+function cdPlate(c, s, cx, cy, maxW){   // 名前プレートの文字（ふりがなが ある時は 文字を少し小さく下げる）
+    const hasR=/\{[^|{}]+\|[^{}]+\}/.test(s), px=hasR ? 26 : 31, y=hasR ? cy+6 : cy, rpx=px*CARD_RUBY.k;
+    const m=cdMeasure(s,"800",px,1.5,0), k=(m.ext>maxW) ? maxW/m.ext : 1, ry=-px/2-CARD_RUBY.gap-rpx/2;
+    c.save(); c.translate(cx,y); c.scale(k,1); let x=-m.w/2;
+    m.segs.forEach(g=>{ const gx=x+g.padL+g.bw/2;
+        cdFont(c,"800",px,1.5); cdText(c, g.t, gx, 0, 0, { color:"#fff1b8", outline:[4.2,"#3b1d02"], glow:[10,"rgba(255,190,60,.75)"] });
+        if(g.r){ cdFont(c,"800",rpx,0); cdText(c, g.r, gx, ry, 0, { color:"#fff1b8", outline:[3,"#3b1d02"] }); }
+        x+=g.w; });
+    c.restore();
+}
+function cdWrap(s, fw, px, ls, maxW){   // 幅 maxW で 行に分ける（{漢字|よみ} は 分けない・行の頭に 、。などを 置かない）
+    const units=[]; cdSegs(s).forEach(g=>{ if(g.r) units.push("{"+g.t+"|"+g.r+"}"); else for(const ch of g.t) units.push(ch); });
+    const lines=[]; let cur="";
+    for(const u of units){
+        if(u==="\n"){ lines.push(cur); cur=""; continue; }
+        const next=cur+u;
+        if(cur && cdMeasure(next,fw,px,ls).ext>maxW && !/^[、。，．・」』）！？ーっゃゅょ]$/.test(u)){ lines.push(cur); cur=u.trim() ? u : ""; }
+        else cur=next;
+    }
+    if(cur) lines.push(cur);
+    return lines;
+}
+function cdDesc(c, s, cx){   // 説明（3行まで。入らない時は 文字を小さく）
+    s=String(s||"").replace(/\r\n?/g,"\n").trim(); if(!s) return;
+    const maxW=CARD.W-64, top=578, bottom=766;
+    for(let px=25; px>=15; px--){
+        const lines=cdWrap(s,"700",px,0.5,maxW);
+        if(lines.length>3 && px>15) continue;
+        const rpx=px*CARD_RUBY.k, pitch=px+rpx+CARD_RUBY.gap+7, L=lines.slice(0,3), y0=(top+bottom)/2-pitch*L.length/2+rpx+CARD_RUBY.gap+px/2+3;
+        L.forEach((ln,i)=>cdRubyText(c, ln, cx, y0+i*pitch, maxW, "700", px, 0.5, "#efe2bd"));
+        return;
+    }
+}
+function cdBadge(c, kind, x, y, s){   // 右上の 六角形の アイコン（pot＝つぼ／shovel＝シャベル）
+    c.save(); c.translate(x,y); c.scale(s/100,s/100);
+    c.shadowColor="rgba(255,200,90,.7)"; c.shadowBlur=6*s/78;
+    const hex=p=>{ c.beginPath(); p.forEach((q,i)=>i ? c.lineTo(q[0],q[1]) : c.moveTo(q[0],q[1])); c.closePath(); };
+    hex([[50,3],[91,26.5],[91,73.5],[50,97],[9,73.5],[9,26.5]]); c.fillStyle=cdGrad(c,0,100,[[0,"#fff3b8"],[.45,"#e9b23e"],[1,"#8a5a10"]]); c.fill();
+    c.shadowBlur=0;
+    hex([[50,10],[85,30],[85,70],[50,90],[15,70],[15,30]]); c.fillStyle="#1a0c03"; c.fill();
+    hex([[50,14.5],[81,32.5],[81,67.5],[50,85.5],[19,67.5],[19,32.5]]); c.strokeStyle="#c9952e"; c.lineWidth=1.6; c.stroke();
+    c.fillStyle=cdGrad(c,15,85,[[0,"#fff6c8"],[1,"#e2a83a"]]);
+    if(kind==="pot"){ c.beginPath(); c.ellipse(50,62,20,17,0,0,Math.PI*2); c.fill(); c.fillRect(41,34,18,14); c.beginPath(); c.ellipse(50,34,14,4.5,0,0,Math.PI*2); c.fill(); }
+    else {   // シャベル（ななめ）
+        c.translate(50,50); c.rotate(35*RAD); c.translate(-50,-50);
+        c.beginPath(); cdRR(c,39,18,22,7,3.5); c.fill();      // 取っ手
+        c.fillRect(46.5,23,7,33);                              // 柄
+        c.beginPath(); c.moveTo(36,55); c.lineTo(64,55); c.lineTo(64,69); c.quadraticCurveTo(64,79,50,87); c.quadraticCurveTo(36,79,36,69); c.closePath(); c.fill();   // 刃
+    }
+    c.restore();
+}
+function cardCanvas(d, art, kind, k){   // d：{ no, title, desc }・art：正方形の わくに入れる絵（canvas／画像。null なら 暗いまま）
+    const CW=CARD.W, H=CARD.H, cx=CW/2, E=CARD.edge, cv=document.createElement("canvas"); cv.width=Math.round(CW*k); cv.height=Math.round(H*k);
+    const c=cv.getContext("2d"); c.scale(k,k);
+    c.beginPath(); cdRR(c,0,0,CW,H,26); c.fillStyle="#2d2618"; c.fill();   // 地（角は丸く ぬかない）
+    c.beginPath(); cdRR(c,7+E,21,CW-14-2*E,756,19); c.lineWidth=6; c.strokeStyle="#ffd86a"; c.stroke();
+    // 右上＝番号／左上＝カードの名称
+    const no="No."+String(d.no).padStart(2,"0"); cdFont(c,"800",25,0.7);
+    const tw=c.measureText(no).width, pw=tw+30, px=CW-26-E-pw, py=40, ph=36;
+    c.beginPath(); cdRR(c,px-2.5,py-2.5,pw+5,ph+5,20.5); c.fillStyle="#f0c050"; c.fill();
+    c.beginPath(); cdRR(c,px,py,pw,ph,18); c.fillStyle=cdGrad(c,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); c.fill();
+    cdText(c, no, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
+    const lx=30+E; cdFont(c,"800",22,1);
+    cdText(c, String(CFG.cardLabel||""), lx, py+ph/2+1, px-lx-12, { align:"left", color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] });
+    // 絵のわく
+    const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
+    c.beginPath(); cdRR(c,X0,Y0,A,A,16); c.fillStyle="#ffd86a"; c.fill();
+    const ax=X0+5, ay=Y0+5, aw=A-10, acx=ax+aw/2;
+    c.save(); c.beginPath(); cdRR(c,ax,ay,aw,aw,11); c.clip();
+    c.fillStyle="#0b0603"; c.fillRect(ax,ay,aw,aw);
+    if(art){ const s=Math.min(aw/art.width, aw/art.height), w=art.width*s, h=art.height*s; c.imageSmoothingQuality="high"; c.drawImage(art, ax+(aw-w)/2, ay+(aw-h)/2, w, h); }   // 横長の写真は 上下が 暗い帯
+    c.save(); c.beginPath(); c.rect(ax-200,ay-200,aw+400,aw+400); cdRR(c,ax+12,ay+12,aw-24,aw-24,0); c.fillStyle="#000"; c.shadowColor="rgba(0,0,0,.55)"; c.shadowBlur=26; c.fill("evenodd"); c.restore();   // 内側の影
+    [[0,2,"#2a1603"],[2,3,"#fff2b8"],[3,8,"#d9a53a"],[8,10,"#8a5a10"],[10,11,"#fff2b8"],[11,13,"#3a2206"]].forEach(([a,b,col])=>{   // わくの段（外→内）
+        c.beginPath(); cdRR(c,ax+a,ay+a,aw-2*a,aw-2*a,Math.max(0,11-a)); cdRR(c,ax+b,ay+b,aw-2*b,aw-2*b,Math.max(0,11-b)); c.fillStyle=col; c.fill("evenodd"); });
+    const dia=(x,y,s,inner)=>{ c.save(); c.translate(x,y); c.rotate(Math.PI/4);   // 四すみの飾り・下の宝石
+        const g=c.createLinearGradient(-s/2,-s/2,s/2,s/2); (inner ? [[0,"#fff6c8"],[.5,"#e0a632"],[1,"#8a5a10"]] : [[0,"#fff6c8"],[.4,"#f2c454"],[1,"#9a6412"]]).forEach(([o,col])=>g.addColorStop(o,col));
+        c.shadowColor="rgba(255,210,110,.9)"; c.shadowBlur=inner ? 10 : 8; c.fillStyle=g; c.fillRect(-s/2,-s/2,s,s); c.shadowBlur=0;
+        if(inner){ const g2=c.createLinearGradient(-s/2+5,-s/2+5,s/2-5,s/2-5); g2.addColorStop(0,"#f3d6ff"); g2.addColorStop(.55,"#a24cff"); g2.addColorStop(1,"#4b1590"); c.fillStyle=g2; c.fillRect(-s/2+5,-s/2+5,s-10,s-10); }
+        else { c.strokeStyle="#5a3508"; c.lineWidth=2; c.strokeRect(-s/2+1,-s/2+1,s-2,s-2); }
+        c.restore(); };
+    dia(ax+7,ay+7,20); dia(ax+aw-7,ay+7,20); dia(ax+7,ay+aw-7,20); dia(ax+aw-7,ay+aw-7,20); dia(acx,ay+aw-5,22,true);
+    cdBadge(c, kind, ax+aw-16-78, ay+16, 78);
+    // 名前プレート
+    const pt=ay+aw-24-58;
+    c.save(); c.shadowColor="rgba(0,0,0,.7)"; c.shadowOffsetY=3; c.shadowBlur=6;
+    const wing=cdGrad(c,pt+7,pt+51,[[0,"#fff3b8"],[.45,"#e9b23e"],[1,"#8a5a10"]]);
+    cdPoly(c,acx-203,pt+6.96,44,44.08,[[1,.18],[0,0],[.34,.5],[0,1],[1,.82]]); c.fillStyle=wing; c.fill();
+    cdPoly(c,acx+159,pt+6.96,44,44.08,[[0,.18],[1,0],[.66,.5],[1,1],[0,.82]]); c.fillStyle=wing; c.fill();
+    cdPoly(c,acx-165,pt,330,58,[[.05,0],[.95,0],[1,.5],[.95,1],[.05,1],[0,.5]]); c.fillStyle=cdGrad(c,pt,pt+58,[[0,"#fff3b8"],[.3,"#f0c050"],[.62,"#9a6412"],[1,"#f5cf62"]]); c.fill();
+    c.restore();
+    cdPoly(c,acx-160,pt+4,320,50,[[.046,0],[.954,0],[1,.5],[.954,1],[.046,1],[0,.5]]); c.fillStyle=cdGrad(c,pt+4,pt+54,[[0,"#4a1206"],[.55,"#2a0703"],[1,"#170302"]]); c.fill();
+    cdPlate(c, d.title, acx, pt+30, 282);
+    c.restore();   // 絵のわくの clip を外す
+    cdDesc(c, d.desc, cx);
+    return cv;
+}
+/* 絵：パネルの画像から 写真の部分を切り出す。cardImageCrop（左 上 はば 高さ の割合）の中で、
+ * 白くない点が 60% 以上の 行・列の いちばん長い つながりを 写真とする（題名・説明の文字の行と 白い余白を除く） */
+function inkRun(d, thr){
+    const n=d.length, gap=Math.max(2, Math.round(n*0.03)); let best=null, s=-1, e=-1;
+    const done=()=>{ if(s>=0 && (!best || e-s>best[1]-best[0])) best=[s, e]; };
+    for(let i=0;i<n;i++){ if(d[i]<thr) continue; if(s<0 || i-e>gap){ done(); s=i; } e=i; }
+    done();
+    return best && best[1]-best[0]+1>=n*0.2 ? best : null;
+}
+function cardPhoto(img){
+    const W=img.naturalWidth || img.width, H=img.naturalHeight || img.height; if(!W || !H) return null;
+    const cr=vecN(CFG.cardImageCrop, 4), cl=v=>Math.max(0, Math.min(1, v));
+    let x0=0, y0=0, x1=W, y1=H;
+    if(cr){ x0=cl(cr[0])*W; y0=cl(cr[1])*H; x1=Math.max(x0+1, cl(cr[0]+cr[2])*W); y1=Math.max(y0+1, cl(cr[1]+cr[3])*H); }
+    const S=Math.min(1, 800/Math.max(x1-x0, y1-y0)), aw=Math.max(1, Math.round((x1-x0)*S)), ah=Math.max(1, Math.round((y1-y0)*S));
+    const t=document.createElement("canvas"); t.width=aw; t.height=ah;
+    const tx=t.getContext("2d", { willReadFrequently:true }); tx.drawImage(img, x0, y0, x1-x0, y1-y0, 0, 0, aw, ah);
+    const px=tx.getImageData(0, 0, aw, ah).data, ink=i=>px[i+3]>16 && Math.min(px[i], px[i+1], px[i+2])<245;
+    const rows=new Float32Array(ah); for(let y=0;y<ah;y++){ let n=0; for(let x=0;x<aw;x++) if(ink((y*aw+x)*4)) n++; rows[y]=n/aw; }
+    const R=inkRun(rows, 0.6);
+    if(R){ const cols=new Float32Array(aw), hh=R[1]-R[0]+1;
+        for(let x=0;x<aw;x++){ let n=0; for(let y=R[0];y<=R[1];y++) if(ink((y*aw+x)*4)) n++; cols[x]=n/hh; }
+        const C=inkRun(cols, 0.6) || [0, aw-1];
+        const nx0=x0+C[0]/S, nx1=x0+(C[1]+1)/S; y1=y0+(R[1]+1)/S; y0=y0+R[0]/S; x0=nx0; x1=nx1; }
+    const w=Math.max(1, Math.round(x1-x0)), h=Math.max(1, Math.round(y1-y0)), out=document.createElement("canvas"); out.width=w; out.height=h;
+    out.getContext("2d").drawImage(img, x0, y0, x1-x0, y1-y0, 0, 0, w, h);
+    t.width=t.height=0;
+    return out;
+}
+/* 画像が ない地点の絵（WebGL で 撮る。AR の最中でも 撮れるように、撮る間だけ WebXR を止める） */
+function renderShot(sc, cam, W, H){
+    const rt=new THREE.WebGLRenderTarget(W, H, { colorSpace:THREE.SRGBColorSpace });
+    const xr=renderer.xr.enabled, prev=renderer.getRenderTarget(), cc=renderer.getClearColor(new THREE.Color()), ca=renderer.getClearAlpha();
+    renderer.xr.enabled=false; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
+    renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); renderer.xr.enabled=xr;
+    const px=new Uint8Array(W*H*4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); rt.dispose();
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), id=x.createImageData(W, H);
+    for(let y=0;y<H;y++) id.data.set(px.subarray((H-1-y)*W*4, (H-y)*W*4), y*W*4);
+    x.putImageData(id, 0, 0); return cv;
+}
+function cardModelArt(d){   // 出土品モデルを 斜め上から撮る（土の色の上に）
+    const src=ASSETS.models.get(d.model); if(!src) return null;
+    const sc=new THREE.Scene(), o=src.clone(true); sc.add(o); o.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return null;
+    const ctr=b.getCenter(new THREE.Vector3()), r=Math.max(1e-3, b.getSize(new THREE.Vector3()).length()/2);
+    const cam=new THREE.PerspectiveCamera(30, 1, r/50, r*50);
+    cam.position.copy(ctr).addScaledVector(new THREE.Vector3(0, 0.6, 1).normalize(), r/Math.sin(15*RAD)*1.08); cam.lookAt(ctr);
+    const shot=renderShot(sc, cam, 768, 768), cv=document.createElement("canvas"); cv.width=cv.height=512;
+    const x=cv.getContext("2d"), g=x.createRadialGradient(256,300,40,256,256,380);
+    g.addColorStop(0,"#7a5a36"); g.addColorStop(0.6,"#4a3420"); g.addColorStop(1,"#1e140a"); x.fillStyle=g; x.fillRect(0,0,512,512);
+    x.imageSmoothingQuality="high"; x.drawImage(shot, 0, 0, 512, 512); shot.width=shot.height=0;
+    return cv;
+}
+function cardAreaArt(d){   // 遺構を 真上から見た絵（地図と同じ向き：上＝遺構の中の -x）に、光る範囲を重ねる
+    if(!ASSETS.site) return null;
+    const ol=areaOutline(d) || [], pts=ol.concat([[d.pos[0], d.pos[2]]]);
+    let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity; pts.forEach(q=>{ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[1]); z1=Math.max(z1,q[1]); });
+    const half=Math.max(x1-x0, z1-z0, 2.5)*0.75, cxm=(x0+x1)/2, czm=(z0+z1)/2, W=512;
+    const sc=new THREE.Scene(); sc.background=new THREE.Color(0x2a2218); sc.add(ASSETS.site.clone(true));
+    const cam=new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 200);
+    cam.position.set(cxm, 80, czm); cam.up.set(-1,0,0); cam.lookAt(cxm, 0, czm);
+    const cv=renderShot(sc, cam, W, W), x=cv.getContext("2d");
+    const P=(px, pz)=>[(czm-pz+half)/(2*half)*W, (px-cxm+half)/(2*half)*W];
+    const col="#"+cssColor(CFG.areaColor,"#ffcc33").getHexString();
+    x.lineJoin="round"; x.shadowColor=col; x.shadowBlur=14;
+    if(ol.length>=3){ x.beginPath(); ol.forEach((q,i)=>{ const p=P(q[0], q[1]); i ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.closePath();
+        x.globalAlpha=0.25; x.fillStyle=col; x.fill(); x.globalAlpha=1; x.lineWidth=6; x.strokeStyle=col; x.stroke(); }
+    else { const p=P(d.pos[0], d.pos[2]); x.lineWidth=6; x.strokeStyle=col; x.beginPath(); x.arc(p[0], p[1], W*0.08, 0, Math.PI*2); x.stroke(); }
+    return cv;
+}
+function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, areaStr(d.area), d.pos, CFG.cardLabel, CFG.cardImageCrop, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
+function cardTex(s){   // その地点の カード（同じ中身なら 作った物を使う）
+    const d=s.d, sig=cardSig(d); let t=CARDS.get(sig);
+    if(t) return t;
+    const img=d.image && ASSETS.img.get(d.image);
+    let art=null;
+    try{ art=img ? cardPhoto(img) : d.model ? cardModelArt(d) : cardAreaArt(d); }catch(e){ console.warn("card art", d.no, e); }
+    const cv=cardCanvas(d, art, d.model ? "pot" : "shovel", texMax()>=4096 ? 1.5 : 1);
+    if(art) art.width=art.height=0;
+    t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+    CARDS.set(sig, t); return t;
+}
+function cardsPrune(){ const keep=new Set(SP.map(s=>cardSig(s.d))); for(const [k, t] of CARDS) if(!keep.has(k)){ t.dispose(); if(t.image) t.image.width=t.image.height=0; CARDS.delete(k); } }
 const ease=k=>k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2, 2)/2;
 function animPanel(s, now){
     const e=ease(Math.min(1, Math.max(0, now-s.t0p)/ANIM_MS)), P=s.d.panel, z=s.panel.userData.size;
@@ -888,7 +1106,15 @@ function headingOf(q){   // カメラの向いている方位（この 3D の中
 }
 const SENS={ a:0, b:0, g:0, has:false, rel:0, abs:0, comp:null, compT:0 };   // 向きセンサー（has：カメラの向きに使える値がある）／comp：方位（北＝0）
 function onOrient(e){
-    if(e.beta!=null){ SENS.rel=performance.now(); SENS.a=e.alpha||0; SENS.b=e.beta; SENS.g=e.gamma||0; SENS.has=true; }
+    if(e.beta!=null){
+        const late=!SENS.rel && SENS.has && AR.backend==="cam";   // Android：北を基準にした向きで 表示していた所へ、ふつうの向きが 遅れて届いた
+        const h0=late ? headingOf(orientQuat(_qa, SENS.a, SENS.b, SENS.g)) : 0;
+        SENS.rel=performance.now(); SENS.a=e.alpha||0; SENS.b=e.beta; SENS.g=e.gamma||0; SENS.has=true;
+        if(late){   // 向きの基準が 変わった分だけ 遺構を回して、同じ所に 見えるようにする（合わせている最中なら やり直す）
+            if(ALIGN.on) alignBegin();
+            else if(ALIGN.base!=null) rotateAbout(camera.getWorldPosition(new THREE.Vector3()), -wrap180(headingOf(orientQuat(_qa, SENS.a, SENS.b, SENS.g))-h0));
+        }
+    }
     if(typeof e.webkitCompassHeading==="number" && e.webkitCompassHeading>=0 && !(e.webkitCompassAccuracy<0)){ SENS.comp=e.webkitCompassHeading; SENS.compT=performance.now(); }   // iPhone・iPad
 }
 function onOrientAbs(e){   // Android：北を基準にした向き（方位に使う。ジャイロの無い端末では カメラの向きにも使う）
@@ -897,7 +1123,7 @@ function onOrientAbs(e){   // Android：北を基準にした向き（方位に�
     SENS.comp=((headingOf(orientQuat(_qa, e.alpha||0, e.beta, e.gamma||0))%360)+360)%360; SENS.compT=SENS.abs;
     if(!SENS.rel || SENS.abs-SENS.rel>600){ SENS.a=e.alpha||0; SENS.b=e.beta; SENS.g=e.gamma||0; SENS.has=true; }
 }
-function sensorsOn(){ window.addEventListener("deviceorientation", onOrient); window.addEventListener("deviceorientationabsolute", onOrientAbs); }
+function sensorsOn(){ SENS.has=false; SENS.rel=0; SENS.abs=0; window.addEventListener("deviceorientation", onOrient); window.addEventListener("deviceorientationabsolute", onOrientAbs); }
 function sensorsOff(){ window.removeEventListener("deviceorientation", onOrient); window.removeEventListener("deviceorientationabsolute", onOrientAbs); }
 const SIMC=Object.assign({ on:false, deg:0 }, DEV ? lsGet("simCompass") : null);   // 仮の方位（開発モードだけ。方位センサーの かわりに 使う）
 function compassNow(){ if(DEV && SIMC.on) return SIMC.deg; return (SENS.comp!=null && performance.now()-SENS.compT<600) ? SENS.comp : null; }
@@ -914,6 +1140,7 @@ function alignBegin(){
 function alignTick(now){
     if(!ALIGN.on) return;
     const q=curCamQuat(); if(!q) return;
+    if(AR.backend==="cam" && !SENS.rel && now-ALIGN.t0<700) return;   // Android：ふつうの向きが届くまで待つ（北を基準にした向きで先に合わせると、あとで 向きの基準が変わって ずれる）
     if(++ALIGN.frames<3) return;
     const F=headingOf(q);
     if(ALIGN.start==null){ ALIGN.start=F; ALIGN.t0=now; if(!ALIGN.useB){ applyAlign(F); ALIGN.on=false; container.visible=true; hint(""); return; } }
@@ -1299,7 +1526,7 @@ function loadModelViewer(){
 }
 function mvItems(){
     const items=[{ no:0, title:String(CFG.siteTitle||"遺構"), url:dataUrl(CFG.siteUrl), desc:(OVERVIEW && OVERVIEW.description) || "" }];
-    SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:d.title, url:d.model, desc:d.desc }));
+    SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:rubyPlain(d.title), url:d.model, desc:rubyPlain(d.desc) }));
     return items;
 }
 const MV_SRC=new Map();   // モデルの URL → model-viewer に渡す URL（画像を小さくした時は blob:）
@@ -1403,8 +1630,8 @@ function applyFacing(){ $("stFace").textContent=bearing()==null ? "🧭 スタ�
 function subText(){ return String(CFG.subtitle||"").trim() || (OVERVIEW && OVERVIEW.subtitle) || ""; }
 function applySub(){ $("stSub").textContent=subText(); }
 async function loadAssets(){
-    const urls=new Set(), texs=new Set();
-    SPOT_ROWS.map(spotDerive).forEach(d=>{ if(d.model) urls.add(d.model); if(d.image) texs.add(d.image); });
+    const urls=new Set(), imgs=new Set();
+    SPOT_ROWS.map(spotDerive).forEach(d=>{ if(d.model) urls.add(d.model); if(d.image) imgs.add(d.image); });
     const jobs=[];
     let done=0, total=0;
     const step=()=>{ done++; $("stBar").style.width=Math.round(done/total*100)+"%"; $("stLoad").textContent="読み込み中… "+done+" / "+total; };
@@ -1415,7 +1642,7 @@ async function loadAssets(){
         const b=new THREE.Box3().setFromObject(g), z=b.getSize(new THREE.Vector3());   // 出土品の まん中の高さと 大きさ（光のオーラの位置と大きさ）
         if(!b.isEmpty()) ASSETS.modelBox.set(u, { cy:(b.min.y+b.max.y)/2, r:Math.max(z.x, z.y, z.z)/2 });
     }).catch(e=>console.warn("model", u, e))));
-    texs.forEach(u=>jobs.push(()=>loadTex(u).then(t=>{ ASSETS.tex.set(u, t); }).catch(e=>console.warn("image", u, e))));
+    imgs.forEach(u=>jobs.push(()=>loadImg(u).then(im=>{ ASSETS.img.set(u, im); }).catch(e=>console.warn("image", u, e))));
     jobs.push(()=>loadOverviewCsv());
     total=jobs.length;
     let i=0; const worker=async()=>{ while(i<jobs.length){ const j=jobs[i++]; await j(); step(); } };
@@ -1668,7 +1895,7 @@ function devCfgApply(k){
     buildSpots(); if(AR.backend==="cam") fitCamFov();
     DV.img=null; devMapImage(); devDraw();
 }
-/* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明パネル・範囲を重ねる */
+/* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明カード・範囲を重ねる */
 const DV_ARROW=4;   // 地図の 矢印の 長さ（m）
 function devBounds(){   // 地図に出す範囲（遺構の中の座標。遺構モデル・スタート地点と矢印・視点が入る大きさ＋1m）
     let x0=-11, x1=11.5, z0=-9.3, z1=8.7;
