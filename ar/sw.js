@@ -9,6 +9,7 @@ const V = new URL(self.location.href).searchParams.get("v") || "1";
 const DATA = PRE + "data-" + V, LIB = PRE + "lib", FRESH = PRE + "fresh";
 const BASE = new URL("./", self.location.href).href;
 const LIB_HOSTS = ["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@"];
+const SKIP_HOSTS = ["https://cyberjapandata.gsi.go.jp/"];   // 開発パネルの 地図（地理院タイル）は 保存しない
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
@@ -21,6 +22,7 @@ self.addEventListener("activate", e => {
 function kind(req) {
     const u = req.url;
     if (req.mode === "navigate") return "page";
+    if (SKIP_HOSTS.some(h => u.startsWith(h))) return "";
     if (u.startsWith(BASE + "lib/") || LIB_HOSTS.some(h => u.startsWith(h))) return "lib";
     const p = new URL(u).pathname.toLowerCase();
     if (/\.(glb|gltf|bin|png|jpe?g|webp|ktx2)$/.test(p)) return "data";
