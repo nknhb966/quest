@@ -40,6 +40,12 @@ button:disabled{ cursor:default; opacity:.45; }
 .row{ display:flex; gap:8px; margin:8px 0; align-items:center; }
 .row > *{ flex:1; }
 .btn2{ padding:10px 8px; border-radius:10px; border:1px solid #c9d5dc; background:#fff; color:#1d2530; font-size:15px; }
+.keep{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin:2px 0 6px; }
+.keep .small{ margin:0; }
+.keep .btn2{ padding:6px 10px; font-size:13px; }
+.upd{ margin:6px 0; padding:8px 10px; border-radius:10px; background:#e6f6f8; border:1px solid #9bd3da; color:#1f5f7a; font-size:13px; font-weight:700; line-height:1.5; }
+.upd button{ display:block; width:100%; margin-top:6px; }
+#askMsg{ white-space:pre-line; margin:0 0 12px; }
 .link{ border:0; background:none; color:#0b6d7a; text-decoration:underline; font-size:13px; margin-top:6px; padding:4px; }
 .dev{ margin-top:12px; padding:10px; border:1px dashed #b08a2e; border-radius:12px; background:#fffaf0; text-align:left; }
 .dev .t{ font-weight:700; color:#7a5a12; margin-bottom:6px; font-size:14px; }
@@ -136,6 +142,8 @@ button:disabled{ cursor:default; opacity:.45; }
       <p class="sub" id="stSub"></p>
       <div class="prog"><div id="stBar"></div></div>
       <p class="small" id="stLoad">読み込み中…</p>
+      <div class="upd" id="stUpd" hidden><span id="stUpdT"></span><button class="btn2" id="stUpdGo">🔄 新しいデータを読み込む</button></div>
+      <div class="keep" id="stKeep" hidden><span class="small" id="stKeepT"></span><button class="btn2" id="stReload">🔄 データを読み込み直す</button></div>
       <div class="geo" id="stGeo">現在地を確認しています…</div>
       <p class="face" id="stFace"></p>
       <button class="go" id="stGo" disabled>▶ ARを始める</button>
@@ -171,7 +179,9 @@ button:disabled{ cursor:default; opacity:.45; }
       <div class="srow" id="shHeight"><span>高さ</span><button data-h="0.1" aria-label="上へ">▲</button><button data-h="-0.1" aria-label="下へ">▼</button></div>
       <button class="wide" id="shReset">↺ 位置と向きを元に戻す</button>
       <button class="wide" id="shExit">✕ ARを終わる</button>
-      <button class="wide" id="shReload">🔄 再読込み</button>
+      <div class="upd" id="shUpd" hidden><span id="shUpdT"></span><button class="wide" id="shUpdGo">🔄 新しいデータを読み込む</button></div>
+      <button class="wide" id="shReload">🔄 データを読み込み直す</button>
+      <p class="small" id="shKeepT"></p>
       <button class="wide" id="shLic">📄 ライセンス・権利</button>
       <button class="wide" id="shDev" hidden>🛠 開発パネル</button>
     </div>
@@ -181,6 +191,13 @@ button:disabled{ cursor:default; opacity:.45; }
   </div>
 
   <div id="toast" role="status"></div>
+
+  <div class="modal" id="askModal" hidden>
+    <div class="mbox">
+      <p id="askMsg"></p>
+      <div class="row"><button class="btn2" id="askNo">やめる</button><button class="btn2" id="askYes"></button></div>
+    </div>
+  </div>
 
   <div class="modal" id="ovModal" hidden>
     <div class="mbox">
@@ -476,13 +493,19 @@ let OVERVIEW=null;   // locations.csv の1行目
 
 /* ===== 読み込み（端末にも保存。sw.js と同じ保存場所） ===== */
 const cacheName=cat=>KEY+(cat==="data" ? "data-"+String(CFG.dataVersion||"1") : cat);
+const RELOADING=(()=>{ try{ const v=sessionStorage.getItem(KEY+"reload"); sessionStorage.removeItem(KEY+"reload"); return v==="1"; }catch(_){ return false; } })();   // 「読み込み直す」の あと：ブラウザの 一時保存も 使わずに 読む
+const DATA_USED=new Map();   // 今 使っている データ：URL → 端末に保存した物を使った（cache）／読み込んだ（net）
 async function fetchKeep(url, cat){
     let c=null;
-    try{ if(window.caches){ c=await caches.open(cacheName(cat)); const hit=await c.match(url); if(hit) return hit; } }catch(_){ c=null; }
-    const res=await fetch(url, { mode:"cors" });
+    try{ if(window.caches){ c=await caches.open(cacheName(cat)); const hit=await c.match(url); if(hit){ if(cat==="data") DATA_USED.set(url, "cache"); return hit; } } }catch(_){ c=null; }
+    const res=await fetch(url, { mode:"cors", cache:RELOADING ? "reload" : "default" });
+    if(cat==="data") DATA_USED.set(url, "net");
     if(!res.ok) throw new Error(res.status+" "+url);
-    if(c) c.put(url, res.clone()).catch(()=>{});
-    return res;
+    if(!c) return res;
+    const blob=await res.blob(), h=new Headers(res.headers); h.set("x-keep-size", String(blob.size));   // 大きさも 書いておく（端末に保存した量を すぐ出せるように）
+    const init={ status:res.status, statusText:res.statusText, headers:h };
+    c.put(url, new Response(blob, init)).catch(()=>{});
+    return new Response(blob, init);
 }
 async function loadGLB(url){
     const buf=await shrinkGLB(await (await fetchKeep(url, "data")).arrayBuffer(), texMax());
@@ -1487,14 +1510,16 @@ function refreshStart(){
     if(LOAD_ERR) $("stErr").textContent=LOAD_ERR;
 }
 function openModal(id){ $(id).hidden=false; }
-function closeModal(el){ el.hidden=true; if(el.id==="mvModal"){ const mv=$("mv"); mv.removeAttribute("src"); } }
+function closeModal(el){ if(el.id==="askModal" && $("askNo").onclick){ $("askNo").onclick(); return; } el.hidden=true; if(el.id==="mvModal"){ const mv=$("mv"); mv.removeAttribute("src"); } }
 document.querySelectorAll(".modal").forEach(m=>{
     m.addEventListener("click", e=>{ if(e.target===m || e.target.closest("[data-close]")) closeModal(m); });
 });
 function openOverview(){
     const o=OVERVIEW||{};
     $("ovTitle").textContent=o.title||CFG.siteTitle||""; $("ovSub").textContent=subText(); $("ovDesc").textContent=o.description||"";
-    const img=$("ovImg"); if(o.image){ img.src=o.image; img.hidden=false; } else img.hidden=true;
+    const img=$("ovImg"); img.hidden=!o.image;
+    if(o.image && img.dataset.u!==o.image){ img.dataset.u=o.image;
+        fetchKeep(o.image, "data").then(r=>r.blob()).then(b=>{ if(img.src.startsWith("blob:")) URL.revokeObjectURL(img.src); img.src=URL.createObjectURL(b); }).catch(()=>{ img.src=o.image; }); }
     const a=$("ovUrl"); if(o.url){ a.href=o.url; a.hidden=false; } else a.hidden=true;
     openModal("ovModal");
 }
@@ -1564,7 +1589,7 @@ $("stLic").addEventListener("click", openLicense);
 $("bOverview").addEventListener("click", openOverview);
 $("bAll").addEventListener("click", ()=>setAll(!ALL_ON));
 $("bModel").addEventListener("click", ()=>openModel(0));
-$("bMenu").addEventListener("click", ()=>{ $("sheet").hidden=!$("sheet").hidden; });
+$("bMenu").addEventListener("click", ()=>{ $("sheet").hidden=!$("sheet").hidden; if(!$("sheet").hidden) keepRender(); });
 /* ⚙ の 向き・位置・高さ：押している間は くり返す */
 function holdRepeat(b, fn){
     let t=null;
@@ -1591,7 +1616,75 @@ $("shReset").addEventListener("click", ()=>{
     anywhereLayout(); alignBegin();
 });
 $("shExit").addEventListener("click", ()=>{ $("sheet").hidden=true; exitAR(); });
-$("shReload").addEventListener("click", ()=>location.reload());
+$("shReload").addEventListener("click", ()=>dataReloadAsk());
+$("stReload").addEventListener("click", ()=>dataReloadAsk());
+$("shUpdGo").addEventListener("click", ()=>dataReload(UPD.files));
+$("stUpdGo").addEventListener("click", ()=>dataReload(UPD.files));
+
+/* ===== 端末に保存した データ：量の表示・読み直し・新しいデータの確認 ===== */
+const UPD={ files:[], bytes:0 };
+let KEEP_BYTES=0;
+const mbText=b=>(b/1048576).toFixed(b<10485760 ? 1 : 0)+"MB";
+function askConfirm(msg, yes){   // AR の最中でも 出る 確認（ブラウザの confirm は WebXR の間 出ない）
+    return new Promise(res=>{
+        $("askMsg").textContent=msg; $("askYes").textContent=yes; $("askModal").hidden=false;
+        const done=v=>{ $("askModal").hidden=true; $("askYes").onclick=$("askNo").onclick=null; res(v); };
+        $("askYes").onclick=()=>done(true); $("askNo").onclick=()=>done(false);
+    });
+}
+async function keepInfo(){   // 今の dataVersion で 保存した データの 数と 量
+    if(!window.caches) return null;
+    try{
+        const c=await caches.open(cacheName("data")), ks=await c.keys(); let bytes=0;
+        for(const k of ks){ const r=await c.match(k); if(!r) continue; const n=parseInt(r.headers.get("x-keep-size"), 10); bytes+=Number.isFinite(n) ? n : (await r.blob()).size; }
+        return { count:ks.length, bytes };
+    }catch(_){ return null; }
+}
+async function keepRender(){
+    const inf=await keepInfo(); KEEP_BYTES=inf ? inf.bytes : 0;
+    const t=!inf ? "この端末には保存できません（開くたびに読み込みます）" : inf.count ? "端末に保存済み："+inf.count+"こ・"+mbText(inf.bytes) : "端末に保存した データは ありません";
+    $("stKeepT").textContent=$("shKeepT").textContent=t; $("stKeep").hidden=false;
+    const u=UPD.files.length ? "新しいデータがあります（"+UPD.files.length+"ファイル・約"+mbText(UPD.bytes)+"）" : "";
+    $("stUpdT").textContent=$("shUpdT").textContent=u; $("stUpd").hidden=$("shUpd").hidden=!u;
+}
+async function canReach(){ try{ const r=await fetch(dataUrl(CFG.siteUrl), { method:"HEAD", cache:"no-store", mode:"cors" }); return r.ok; }catch(_){ return false; } }
+async function dataReloadAsk(){
+    if(!(await askConfirm("端末に保存した データ（遺構・出土品・画像・CSV）を消して、インターネットから 読み直します"+(KEEP_BYTES ? "（約"+mbText(KEEP_BYTES)+"）" : "")+"。\nよろしいですか？", "読み直す"))) return;
+    dataReload(null);
+}
+async function dataReload(only){   // only：読み直す ファイル（null なら 全部）
+    if(!(await canReach())){ toast("インターネットに つながっていないため、読み直せません（保存した データは そのままです）", 4200); return; }
+    toast("読み直しています…", 6000);
+    try{
+        if(window.caches){
+            if(only){ const c=await caches.open(cacheName("data")); for(const u of only) await c.delete(u); }
+            else for(const k of await caches.keys()) if(k.startsWith(KEY+"data-") || k===cacheName("fresh")) await caches.delete(k);
+        }
+    }catch(_){ }
+    try{ sessionStorage.setItem(KEY+"reload", "1"); }catch(_){ }
+    location.reload();
+}
+/* 新しいデータの確認：端末に保存した物と GitHub Pages の物の 大きさを比べる。
+ * GitHub Pages は 公開し直すたびに 全部の ファイルの 日時と ETag が変わるので、大きさで 見分ける（同じ大きさのまま 差しかえた時は 気づけない） */
+async function dataCheckUpdates(){
+    if(RELOADING || !window.caches || navigator.onLine===false) return;
+    let c; try{ c=await caches.open(cacheName("data")); }catch(_){ return; }
+    const list=[...DATA_USED].filter(([, src])=>src==="cache").map(([u])=>u), changed=[]; let bytes=0, i=0;
+    const ov=OVERVIEW && OVERVIEW.image; if(ov && !DATA_USED.has(ov)) list.push(ov);   // 概要の画像（開いた時に 読む）
+    const one=async u=>{
+        const hit=await c.match(u), m=hit ? parseInt(hit.headers.get("content-length"), 10) : NaN; if(!Number.isFinite(m)) return;
+        const ac=new AbortController(), t=setTimeout(()=>ac.abort(), 8000);
+        try{
+            const r=await fetch(u, { method:"HEAD", cache:"no-store", mode:"cors", signal:ac.signal }); if(!r.ok) return;
+            const n=parseInt(r.headers.get("content-length"), 10);
+            if(Number.isFinite(n) && n!==m){ changed.push(u); bytes+=n; }
+        }catch(_){ } finally{ clearTimeout(t); }
+    };
+    const work=async()=>{ while(i<list.length) await one(list[i++]); };
+    await Promise.all([work(), work(), work(), work()]);
+    UPD.files=changed; UPD.bytes=bytes; keepRender();
+    if(changed.length && AR.on) toast("新しいデータがあります（⚙ から 読み込めます）", 4200);
+}
 $("shLic").addEventListener("click", ()=>{ $("sheet").hidden=true; openLicense(); });
 
 /* ===== 起動 ===== */
@@ -1680,9 +1773,10 @@ async function boot(){
     placeContainerDefault(); buildSpots();
     LOADED=!!ASSETS.site;
     $("stLoad").textContent=LOADED ? "読み込みが終わりました" : "読み込めませんでした";
-    refreshStart();
+    refreshStart(); keepRender();
     if(DEV && !$("devModal").hidden){ devMapImage(); devDraw(); }
     warmShell();
+    dataCheckUpdates();
 }
 
 /* ===== 開発パネル（?dev=1） ===== */
