@@ -103,38 +103,79 @@ button:disabled{ cursor:default; opacity:.45; }
 
 /* 開発パネル */
 #devModal h2{ font-size:18px; margin:0 0 4px; padding-right:40px; }
-#devModal .mbox{ width:100%; }
+#devModal h4{ font-size:14px; margin:14px 0 4px; }
+#devModal .mbox{ width:min(960px,100%); }
+#devModal .lead{ margin:2px 0 8px; }
+.q{ border:1px solid #b9c7cf; background:#fff; color:#3a6a80; border-radius:50%; width:1.7em; height:1.7em; padding:0; font-size:12px; line-height:1; vertical-align:1px; margin-left:4px; cursor:pointer; }
+.qa{ background:#f4f8fa; border-radius:8px; padding:8px 10px; margin:-4px 0 8px; }
+#dvDirty{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:6px 0 8px; padding:8px 10px; border-radius:10px; background:#fff4d6; border:1px solid #e8c56a; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+#dvDirty span{ flex:1 1 14em; font-weight:700; color:#7a5200; }
+#devModal #dvDirty .btn2{ padding:6px 10px; }
+.dvSteps{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
+.dvSteps button{ flex:1 1 150px; text-align:left; padding:7px 10px; border:1px solid #c9d5dc; border-radius:10px; background:#fff; font-size:13px; line-height:1.4; cursor:pointer; }
+.dvSteps button:hover{ background:#f3f8fa; }
+.dvSteps b{ display:inline-block; width:1.6em; height:1.6em; line-height:1.6em; border-radius:50%; background:#00a3b4; color:#fff; text-align:center; margin-right:5px; font-size:12px; }
+.dvSteps button.ok b{ background:#2e8b4e; }
+.dvSteps small{ display:block; color:#5d6a74; font-size:12px; padding-left:2.1em; }
 .dvSec{ border-top:1px solid #e2e8ec; }
 .dvSec>summary{ font-size:15px; font-weight:700; padding:10px 2px; cursor:pointer; list-style:none; }
 .dvSec>summary::-webkit-details-marker{ display:none; }
 .dvSec>summary::before{ content:"▶"; display:inline-block; width:1.4em; font-size:11px; color:#7a8b96; transition:transform .15s; }
 .dvSec[open]>summary::before{ transform:rotate(90deg); }
-.dvSec[open]{ padding-bottom:10px; }
+.dvSec[open]{ padding-bottom:12px; }
+.badge{ display:inline-block; font-weight:400; font-size:12px; color:#4f6270; background:#eef3f5; border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:1px; }
+.badge:empty{ display:none; }
+.badge.ok{ background:#e3f5e8; color:#1d6b35; }
+.badge.no{ background:#fff1d6; color:#8a5a00; }
 #devModal .btn2{ font-size:14px; padding:8px 6px; }
 #devModal .val{ font-family:ui-monospace,Menlo,Consolas,monospace; background:#f2f6f8; padding:1px 6px; border-radius:6px; }
-#dvMapWrap{ position:relative; }
+#dvMapWrap{ position:relative; margin:6px 0; }
 #gmWrap{ position:relative; margin:6px 0; }
 #gmMap{ display:block; max-width:100%; border-radius:10px; background:#e8ecef; touch-action:none; }
 .gmBtns{ position:absolute; right:6px; top:6px; display:flex; flex-direction:column; gap:4px; }
 #devModal .gmBtns .btn2{ min-width:40px; padding:6px; font-size:15px; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+#dvMapWrap .gmBtns{ top:auto; bottom:6px; }
 .stRow{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:14px; margin:6px 0; }
 .stRow input{ width:5.5em; padding:5px 6px; border:1px solid #cfd9df; border-radius:6px; font-size:14px; }
-#dvMap{ display:block; margin:0 auto; max-width:100%; border-radius:10px; background:#dfe7ea; touch-action:none; }
+.dvTools{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0 4px; }
+#devModal .dvTools .btn2{ flex:0 1 auto; padding:7px 10px; }
+.dvLayers{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; font-size:13px; margin:6px 0 2px; }
+.dvLayers label{ display:inline-flex; gap:4px; align-items:center; white-space:nowrap; }
+.dvLayers label:has(input:disabled){ color:#9aa7b0; }
+.dvBg{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:13px; margin:4px 0; }
+.dvBg label{ display:inline-flex; gap:6px; align-items:center; }
+#devModal .dvBg .btn2{ flex:0 0 auto; padding:5px 10px; }
+.dvLegend{ color:#4f5f6c; }
+#dvMap{ display:block; margin:0 auto; max-width:100%; border-radius:10px; background:#dfe7ea; touch-action:none; cursor:grab; }
 .tblWrap{ overflow:auto; max-height:52vh; border:1px solid #e2e8ec; border-radius:8px; }
 .tbl{ border-collapse:collapse; font-size:13px; }
 .tbl th{ position:sticky; top:0; background:#eef3f5; z-index:1; padding:4px 6px; text-align:left; white-space:nowrap; }
 .tbl td{ padding:2px 3px; border-top:1px solid #edf1f3; vertical-align:top; }
-.tbl tr.sel td{ background:#fff6d8; }
 .tbl input{ width:100%; min-width:4.5em; padding:4px 5px; border:1px solid #cfd9df; border-radius:6px; font-size:13px; }
 .tbl input.w{ min-width:13em; }
-.tbl input.m{ min-width:8em; }
-.tbl input.bad{ border-color:#d33; background:#fff0f0; }
 .tbl textarea{ width:100%; padding:4px 6px; border:1px solid #cfd9df; border-radius:6px; font:inherit; font-size:13px; line-height:1.5; resize:vertical; }
-.tbl tr.d td{ border-top:none; padding-bottom:6px; }
-.tbl td.dk{ font-size:12px; color:#5d6a74; text-align:right; padding-top:6px; }
 .tbl .memo{ font-size:12px; color:#5d6a74; min-width:16em; }
 #dvCfg textarea{ min-width:24em; }
-.tbl button{ padding:3px 8px; border-radius:6px; border:1px solid #d7b4b4; background:#fff; color:#a33; font-size:12px; }
+.tbl.list{ width:100%; }
+.tbl.list td{ padding:6px 8px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:16em; }
+.tbl.list td.n{ width:3em; text-align:right; color:#4f5f6c; }
+.tbl.list tr:hover td{ background:#f3f8fa; }
+.tbl.list tr.sel td{ background:#fff0bf; font-weight:700; }
+.tbl.list .mut{ color:#a3b0b8; }
+.spForm{ margin:10px 0; border:2px solid #f0d27a; border-radius:12px; padding:10px 14px 12px; background:#fffdf6; }
+.spHead{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px; margin-bottom:4px; }
+.spHead .sp{ flex:1; }
+.spHead button{ padding:5px 12px; border-radius:8px; border:1px solid #d7b4b4; background:#fff; color:#a33; font-size:13px; }
+.spRow{ display:grid; grid-template-columns:10.5em 1fr; gap:4px 12px; align-items:start; padding:7px 0; border-top:1px solid #f1ead2; font-size:13px; }
+.spRow>span{ padding-top:6px; color:#33414c; font-weight:700; }
+.spRow>span i{ display:block; font-style:normal; font-weight:400; color:#8a99a3; font-size:11px; }
+.spRow input, .spRow textarea{ width:100%; padding:6px 8px; border:1px solid #cfd9df; border-radius:6px; font:inherit; font-size:14px; background:#fff; }
+.spRow textarea{ line-height:1.6; resize:vertical; }
+.spRow input.bad{ border-color:#d33; background:#fff0f0; }
+.spRow .xyz{ display:flex; gap:8px; }
+.spRow .xyz label{ flex:1; display:flex; gap:4px; align-items:center; }
+.spRow .hint{ font-size:12px; color:#6a7883; margin-top:3px; }
+@media (max-width:560px){ .spRow{ grid-template-columns:1fr; } .spRow>span{ padding-top:0; } }
 </style>
 </head>
 <body>
@@ -249,49 +290,79 @@ button:disabled{ cursor:default; opacity:.45; }
     <div class="mbox">
       <button class="x" data-close aria-label="閉じる">&times;</button>
       <h2>🛠 開発パネル</h2>
-      <p class="small">ここで直した値は、この端末で <b>?dev=1</b> を付けて開いた時だけ使います（ふだんの表示には使いません）。みんなの端末に反映するには、書き出した CSV で、サーバーの ar_spots.csv・ar_config.csv を入れかえてください。</p>
+      <p class="small lead">ここで 直した値は この端末だけで 使います。みんなの 端末に 反映するには、CSV を 書き出して サーバーの ファイルを 入れかえます。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>直した値は、この端末で <b>?dev=1</b> を付けて 開いた時だけ 使います（ふだんの 表示には 使いません）。「⬇ 書き出す」で 保存した ar_spots.csv・ar_config.csv で、サーバーの ファイルを 入れかえてください。「↺ 元に戻す」で、この端末で 直した値を 消せます。</div>
+      <div id="dvDirty" hidden><span id="dvDirtyMsg"></span><button class="btn2" id="dvDirtySpots">⬇ ar_spots.csv</button><button class="btn2" id="dvDirtyCfg">⬇ ar_config.csv</button></div>
+      <div class="dvSteps" id="dvSteps">
+        <button data-go="geo"><b>1</b>現地の範囲<small id="stpRange"></small></button>
+        <button data-go="geo2" id="stp2"><b>2</b>遺構を 地図に 重ねる<small id="stpGeo"></small></button>
+        <button data-go="map"><b>3</b>地点と カードを 並べる<small id="stpSpots"></small></button>
+        <button data-go="sign"><b>4</b>看板の 場所と 向き<small>🗺 地図の 📷・🪧</small></button>
+        <button data-go="place"><b>5</b>現地で 合わせる<small>AR を 始めて 📌</small></button>
+      </div>
 
-      <details class="dvSec" data-sec="geo"><summary>📍 現在地と 現地の範囲</summary>
+      <details class="dvSec" data-sec="geo"><summary>📍 現在地と 現地の範囲<span class="badge" id="bdGeo"></span></summary>
+      <p class="small lead">地理院地図で、現地の範囲（オレンジの 四角）と 仮の現在地（📍）を 決め、遺構を 写真に 重ねます。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>ホイール・2本指・＋－で 拡大・縮小（カーソル・指の 所が 中心）、ドラッグで 動かします。地図を タップした所を 仮の現在地（📍。GPS の かわり）に します。📍 は ドラッグでも 動かせます。オレンジの 四角＝現地の範囲（まん中の ● で 動かす、角の ■ で 大きさを 変える）。青い ●＝本物の 現在地。仮の現在地は この端末の ?dev=1 の 時だけ 使い、CSV には 書き出しません。</div>
       <div class="small" id="dvGeo"></div>
-      <div class="stRow">仮の現在地 <label>緯度 <input id="dvSimLat" inputmode="decimal" style="width:7.5em"></label><label>経度 <input id="dvSimLng" inputmode="decimal" style="width:7.5em"></label></div>
-      <div class="row"><button class="btn2" id="dvSimCenter">現地の まん中に 置く</button><button class="btn2" id="dvSimOff">本物の 現在地に 戻す</button></div>
+      <div class="stRow">仮の現在地 <label>緯度 <input id="dvSimLat" inputmode="decimal" style="width:7.5em"></label><label>経度 <input id="dvSimLng" inputmode="decimal" style="width:7.5em"></label><button class="btn2" id="dvSimCenter">現地の まん中に 置く</button><button class="btn2" id="dvSimOff">本物の 現在地に 戻す</button></div>
       <div id="gmWrap"><canvas id="gmMap"></canvas>
         <div class="gmBtns"><button class="btn2" id="gmIn" aria-label="大きく">＋</button><button class="btn2" id="gmOut" aria-label="小さく">－</button><button class="btn2" id="gmKind">写真</button><button class="btn2" id="gmHome" aria-label="現地へ">⌖</button></div></div>
-      <p class="small">ホイール・2本指で 拡大・縮小（カーソル・指の 所が 中心）。地図を タップすると、そこを 仮の現在地（📍）に します。オレンジの 四角＝現地の範囲（まん中の ● で 動かす、角の ■ で 大きさを 変える）。📍 は ドラッグでも 動かせます。青い ●＝本物の 現在地。</p>
       <p class="small" id="gmInfo"></p>
+      <h4 id="dvGeoSite">🏛 遺構を 地図に 重ねる（siteGeo）</h4>
       <div class="row"><button class="btn2" id="gmSite">🏛 遺構を 地図の まん中に 置く</button><button class="btn2" id="gmSiteClr">遺構を 消す</button></div>
       <p class="small" id="gmSiteInfo"></p>
+      <p class="small">✥ を ドラッグで 動かし、白い ● を ドラッグで 回して、写真の 発掘場所に 合わせます。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>値は ar_config.csv の siteGeo（遺構の 基準点 ✛＝遺構の中の x 0・z 0 の 緯度 経度 と、🗺 地図の 上の 方位）に 入ります。重ねると、🗺 地図に 北の矢印と 背景の 地図が 出て、看板（📷・🪧）の 場所を 机の 上で 考えられます。AR の 向きの 合わせ方には 使いません。写真は 1ピクセル 約50cm なので 目安です（＋で 大きく できます。18 より 大きい 時は 写真を 引きのばします）。</div>
       <p class="small gmAttr">地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）</p>
+      <h4>👁 ふだんの 画面で 試す</h4>
       <button class="btn2" id="dvPreview" style="width:100%">👁 ふだんの画面で 試す</button>
-      <p class="small">開発パネルで 直した値と 仮の現在地を 使って、ふだんの人が 見る はじめの画面を 開きます（開発用の ボタンは 出ません。「🛠 開発モードに 戻る」で 戻れます）。</p>
+      <p class="small">直した値と 仮の現在地で、ふだんの人が 見る はじめの画面を 開きます。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>開発用の ボタンは 出ません。「🛠 開発モードに 戻る」で 戻れます。</div>
       </details>
-      <details class="dvSec" data-sec="bear"><summary>🧭 方位（siteBearing）</summary>
+
+      <details class="dvSec" data-sec="bear"><summary>🧭 方位（siteBearing）<span class="badge" id="bdBear"></span></summary>
+      <p class="small lead">方位センサーで、看板を 向く 方向の 方位を 測ります。ふつうは 使いません。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>siteBearing を 書くと、どちらを 向いて 始めても、方位センサーで 遺構の 向きを 合わせます（立つ 位置は 📷 の まま）。方位センサーは 近くの 鉄や 電気で 数十度 ずれる ことが あるので、ふつうは 空の まま（看板を 向いて 始める 合わせ方）を おすすめします。測る 時は「🧭 方位センサーを 使う」を 押してから（AR を 始めなくても 測れます）、看板の 正面で スマートフォンを 看板に 向けて「今の向きを 看板を向く方向にする」を 押します。</div>
       <div class="small" id="dvComp"></div>
-      <div class="row"><button class="btn2" id="dvCompOn">🧭 方位センサーを 使う</button></div>
-      <div class="row"><button class="btn2" id="dvBear">今の向きを 看板を向く方向にする</button><button class="btn2" id="dvBearClr">方位を使わない</button></div>
+      <div class="row"><button class="btn2" id="dvCompOn">🧭 方位センサーを 使う</button><button class="btn2" id="dvBear">今の向きを 看板を向く方向にする</button><button class="btn2" id="dvBearClr">方位を使わない</button></div>
       <p class="small" id="dvBearMsg"></p>
       </details>
-      <details class="dvSec" data-sec="place"><summary>📌 遺構の置き方</summary>
-      <p class="small">新しいモデルの時は、現地で 看板の正面 約1m に立って 看板を向き、「現地として表示」を始めます。左下の スティック（移動）と、画面の 右半分を なぞる 操作（左右＝向き・上下＝高さ）で 遺構を 実際の場所に 重ねてから 押してください。その時の 見え方から、スタート地点（startPos の x z と 高さ）と 看板を向く方向（startDir）を 決め直します。下の地図の 📷・🪧 と 矢印 でも直せます。</p>
+
+      <details class="dvSec" data-sec="place"><summary>📌 遺構の置き方（現地で 合わせる）<span class="badge" id="bdPlace"></span></summary>
+      <p class="small lead">現地で「現地として表示」を 始め、遺構を 実際の 場所に 重ねてから 押すと、スタート地点と 向きを 決め直します。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>看板の 正面 約1m に 立って 看板を 向き、「📍 現地として表示」を 始めます。左下の スティック（移動）と、画面の 右半分を なぞる 操作（左右＝向き・上下＝高さ）で 遺構を 実際の 場所に 重ねてから「📌 今の置き方を設定にする」を 押してください。その時の 見え方から、スタート地点（startPos の x z と 高さ）と 看板を 向く 方向（startDir）を 決め直します。🗺 地図の 📷・🪧 と 矢印 でも 直せます。</div>
       <button class="btn2" id="dvPlace" style="width:100%" disabled>📌 今の置き方を設定にする</button>
       <p class="small" id="dvPlaceMsg"></p>
       </details>
-      <details class="dvSec" data-sec="map"><summary>🗺 地図（遺構を 真上から見た図。遺構の中の位置）</summary>
-      <div class="stRow">📷 スタート地点（看板の 約1m 手前） <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>高さ <input id="dvStH" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
-      <div class="row"><select class="btn2" id="dvSel"></select><button class="btn2" id="dvAreaDraw">範囲をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button><button class="btn2" id="dvAdd">＋ 地点を足す</button></div>
-      <div class="row"><button class="btn2" id="dvCardAuto">🃏 カードを 自動で 並べる</button></div>
-      <p class="small" id="dvCardMsg">遺構の 長い辺の 外側（地点と 範囲の いちばん 外から 30cm）に、カードを 遺構の方に 向けて、地点の 近くに 重ならないように 並べます。</p>
-      <div id="dvMapWrap"><canvas id="dvMap"></canvas></div>
+
+      <details class="dvSec" data-sec="map"><summary>🗺 地図（遺構を 真上から見た図）<span class="badge" id="bdMap"></span></summary>
+      <p class="small lead">印を ドラッグして 動かします。ホイール・2本指・＋－で 拡大・縮小、何も ない 所を ドラッグで 図を 動かします。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>📷 スタート地点＝看板の 約1m 手前の 立つ位置（ドラッグで 動かす）。🪧 QRコードの看板（📷 の 1m 先。ドラッグで 📷 ごと 動かす）。矢印の 先の ●＝看板を 向く 方向（ドラッグで 回す。むき は 地図の 上＝0°、左回りが＋）。● 球（ドラッグ。水色＝出土品モデル あり・白＝光る 範囲）。▭ 名札（ドラッグ）。▬ 説明カード（線の 長さは カードの 実際の はば。細い 線は 向き。ドラッグ）。◆ 範囲の 角（選んだ 地点だけ。ドラッグ）。▲ 視点＝AR 画面の 右の 列と 上の ボタン（北・南・上空 など）を 押した 時に 移る 場所（ドラッグ。名前は ボタンの 名前で、本当の 北とは かぎりません。高さ・名前は ⚙ 設定の viewpoints で 直す）。✛ 基準点（遺構の中の x 0・z 0）。北の 矢印＝本当の 北（📍 で 遺構を 地図に 重ねると 出る）。「範囲をかく」の 間は、地図を タップした 所が 角に なります。</div>
+      <div class="stRow" id="dvStRow">📷 スタート地点 <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>高さ <input id="dvStH" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
+      <div class="dvTools"><select class="btn2" id="dvSel" aria-label="地点を選ぶ"></select><button class="btn2" id="dvAreaDraw">範囲をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button><button class="btn2" id="dvAdd">＋ 地点を足す</button><button class="btn2" id="dvCardAuto">🃏 カードを 自動で 並べる</button></div>
+      <p class="small" id="dvCardMsg"></p>
+      <div class="dvLayers" id="dvLayers"><span>表示：</span><label><input type="checkbox" data-ly="sphere"> ● 球</label><label><input type="checkbox" data-ly="label"> ▭ 名札</label><label><input type="checkbox" data-ly="panel"> ▬ カード</label><label><input type="checkbox" data-ly="area"> ◆ 範囲</label><label><input type="checkbox" data-ly="vp"> ▲ 視点</label><label><input type="checkbox" data-ly="start"> 📷 スタート・看板</label><label><input type="checkbox" data-ly="bg" id="dvLyBg"> 🗾 背景の 地図</label><span class="small" id="dvLyBgNote">（📍 で 遺構を 地図に 重ねると 使えます）</span></div>
+      <div class="dvBg" id="dvBg" hidden><button class="btn2" id="dvBgKind"></button><label>遺構の 濃さ <input type="range" id="dvAlpha" min="0" max="100" step="5"></label><span class="val" id="dvAlphaVal"></span></div>
+      <div id="dvMapWrap"><canvas id="dvMap"></canvas>
+        <div class="gmBtns"><button class="btn2" id="dvIn" aria-label="大きく">＋</button><button class="btn2" id="dvOut" aria-label="小さく">－</button><button class="btn2" id="dvFit" aria-label="全体を出す">⤢</button></div></div>
+      <p class="small dvLegend">📷 スタート　🪧 看板　● 球　▭ 名札　▬ カード　◆ 範囲の角　✛ 基準点　▲ 視点（AR 画面の 北・南・上空 などの ボタンで 移る 場所）</p>
       <p class="small" id="dvNorth"></p>
-      <p class="small">📷 スタート地点＝看板の 約1m 手前の 立つ位置（ドラッグで動かす）／🪧 QRコードの看板（📷 の 1m 先。ドラッグで 📷 ごと 動かす）／矢印の先の ● 看板を向く方向（ドラッグで回す。むき は 地図の上＝0°、左回りが＋）／北 の 矢印＝実際の 北（上の 地理院地図で 遺構を 合わせると 出る）／● 球（ドラッグ）／▭ 名札（ドラッグ）／▬ 説明カード（長さは カードの 実際の はば。ドラッグ。細い線は 向き）／◆ 範囲の角（ドラッグ）／▲ 視点（ドラッグ。高さ・名前は 設定の表の viewpoints で直す）。「範囲をかく」の間は、地図をタップした所が角になります。</p>
+      <p class="small gmAttr" id="dvBgAttr" hidden>背景の 地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）</p>
       </details>
-      <details class="dvSec" data-sec="spots"><summary>📋 地点（ar_spots.csv）</summary>
+
+      <details class="dvSec" data-sec="spots"><summary>📋 地点（ar_spots.csv）<span class="badge" id="bdSpots"></span></summary>
+      <p class="small lead">一覧で 地点を 選ぶと、下に くわしい 入力欄が 出ます（🗺 地図で 球を 選んでも 同じ）。</p>
       <p class="small" id="dvSpotsSrc"></p>
-      <div class="tblWrap"><table class="tbl" id="dvTbl"></table></div>
+      <div class="tblWrap"><table class="tbl list" id="dvTbl"></table></div>
+      <div class="row"><button class="btn2" id="dvAdd2">＋ 地点を足す</button></div>
+      <div class="spForm" id="dvForm"></div>
       <div class="row"><button class="btn2" id="dvSpotsDl">⬇ ar_spots.csv を書き出す</button><button class="btn2" id="dvSpotsUp">⬆ CSV を読み込む</button><button class="btn2" id="dvSpotsRv">↺ 元に戻す</button></div>
       <input type="file" id="dvSpotsFile" accept=".csv,text/csv" hidden>
       </details>
-      <details class="dvSec" data-sec="cfg"><summary>⚙ 設定（ar_config.csv）</summary>
+
+      <details class="dvSec" data-sec="cfg"><summary>⚙ 設定（ar_config.csv）<span class="badge" id="bdCfg"></span></summary>
+      <p class="small lead">ar_config.csv の 値を 直します（memo に 説明が あります）。</p>
       <div class="tblWrap"><table class="tbl" id="dvCfg"></table></div>
       <div class="row"><button class="btn2" id="dvCfgDl">⬇ ar_config.csv を書き出す</button><button class="btn2" id="dvCfgUp">⬆ CSV を読み込む</button><button class="btn2" id="dvCfgRv">↺ 元に戻す</button></div>
       <input type="file" id="dvCfgFile" accept=".csv,text/csv" hidden>
@@ -1866,9 +1937,40 @@ async function boot(){
 }
 
 /* ===== 開発パネル（?dev=1） ===== */
-let DV={ sel:0, draw:false, drag:null, img:null, map:null, handles:[], comp:false };   // comp：AR の前から 方位センサーを 使う
-function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; }
-function devCfgSave(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; lsSet("config", Object.keys(diff).length ? diff : null); }
+/* DV：comp＝AR の前から 方位センサーを 使う・img＝遺構を 真上から 見た 絵（imgB＝その 範囲）・view＝地図の まん中と 拡大率・ly＝地図に 出す 物 */
+let DV={ sel:0, draw:false, drag:null, img:null, imgB:null, fitB:null, view:null, handles:[], comp:false, ly:null, alpha:0.7, bgKind:"photo" };
+const DV_LY={ sphere:true, label:true, panel:true, area:true, vp:true, start:true, bg:true };
+function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; devDirty(); }
+function devCfgDiff(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; return diff; }
+function devCfgSave(){ const diff=devCfgDiff(); lsSet("config", Object.keys(diff).length ? diff : null); devDirty(); }
+function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind }); }
+/* 書き出していない 変更：この端末で 直した 値が あって、最後に 書き出した 中身と ちがう 時 */
+function hashStr(t){ let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); }
+function devExport(kind){
+    const t=kind==="spots" ? spotsToCsv(SPOT_ROWS) : devCfgCsv(), ex=lsGet("exported")||{};
+    download(kind==="spots" ? "ar_spots.csv" : "ar_config.csv", t); ex[kind]=hashStr(t); lsSet("exported", ex); devDirty();
+}
+function devDirty(){
+    const e=$("dvDirty"); if(!e || !DEV) return;
+    const ex=lsGet("exported")||{}, sp=lsGet("spots")!=null && hashStr(spotsToCsv(SPOT_ROWS))!==ex.spots, cf=lsGet("config")!=null && hashStr(devCfgCsv())!==ex.cfg;
+    e.hidden=!(sp || cf); $("dvDirtySpots").hidden=!sp; $("dvDirtyCfg").hidden=!cf;
+    $("dvDirtyMsg").textContent="⬇ 書き出していない 変更が あります（"+[sp && "ar_spots.csv", cf && "ar_config.csv"].filter(Boolean).join("・")+"）";
+    devStatus();
+}
+/* 見出しの 状態と「進め方」の 下の 文字 */
+function devStatus(){
+    if(!$("bdGeo")) return;
+    const la=cn("lat",35.905512), ns=Math.round(2*cn("latRange",0.001)*111320), ew=Math.round(2*cn("lngRange",0.001)*111320*Math.cos(la*RAD)), g=siteGeo();
+    const n=SPOT_ROWS.length, nc=SPOT_ROWS.filter(o=>vec4(o.panel)).length, nd=Object.keys(devCfgDiff()).length, b=bearing(), set=(id, t, cls)=>{ const e=$(id); e.textContent=t; e.className="badge"+(cls ? " "+cls : ""); };
+    set("bdGeo", "範囲 約"+ns+"×"+ew+"m・遺構 "+(g ? "重ねた" : "まだ"), g ? "ok" : "no");
+    set("bdBear", b==null ? "使わない" : b+"°");
+    set("bdPlace", "startPos "+String(CFG.startPos||"")+"・むき "+String(CFG.startDir||0)+"°");
+    set("bdMap", n+"地点・カード "+nc+"枚");
+    set("bdSpots", n+"地点"+(lsGet("spots")!=null ? "・この端末で 直した 値" : ""));
+    set("bdCfg", nd ? "直した 項目 "+nd : "直して いない");
+    $("stpRange").textContent="約"+ns+"×"+ew+"m"; $("stpGeo").textContent=g ? "✓ 重ねた" : "まだ"; $("stp2").classList.toggle("ok", !!g);
+    $("stpSpots").textContent=n+"地点・カード "+nc+"枚";
+}
 function devRebuild(){ buildSpots(); devTable(); devDraw(); }
 function devInit(){
     const sel=$("dvScale"); sel.innerHTML="";
@@ -1877,12 +1979,24 @@ function devInit(){
     $("dvAny").onclick=()=>startAR("anywhere", parseFloat(sel.value)||1);
     $("dvScreen").onclick=()=>startAR("screen", 1);
     $("dvPanelBtn").onclick=devOpen;
+    document.querySelectorAll("#devModal .q").forEach(b=>b.addEventListener("click", e=>{ e.preventDefault(); const q=b.closest("p").nextElementSibling; if(q && q.classList.contains("qa")) q.hidden=!q.hidden; }));
+    $("dvSteps").addEventListener("click", e=>{   // 進め方：その 項目を 開いて 見せる
+        const b=e.target.closest("[data-go]"); if(!b) return;
+        const go=b.dataset.go, d=document.querySelector('.dvSec[data-sec="'+({ geo:"geo", geo2:"geo", map:"map", sign:"map", place:"place" })[go]+'"]');
+        d.open=true; const t=$(({ geo2:"dvGeoSite", sign:"dvStRow" })[go]) || d;
+        setTimeout(()=>t.scrollIntoView({ behavior:"smooth", block:"start" }), 80);
+    });
+    $("dvDirtySpots").onclick=()=>devExport("spots"); $("dvDirtyCfg").onclick=()=>devExport("cfg");
+    const ui=lsGet("devMapUi")||{}; DV.ly=Object.assign({}, DV_LY, ui.ly||{}); if(Number.isFinite(ui.alpha)) DV.alpha=ui.alpha; if(ui.bgKind==="std") DV.bgKind="std";
+    document.querySelectorAll("#dvLayers [data-ly]").forEach(cb=>{ cb.checked=!!DV.ly[cb.dataset.ly]; cb.onchange=()=>{ DV.ly[cb.dataset.ly]=cb.checked; devUiSave(); devDraw(); }; });
+    $("dvBgKind").onclick=()=>{ DV.bgKind=DV.bgKind==="photo" ? "std" : "photo"; devUiSave(); devDraw(); };
+    $("dvAlpha").oninput=()=>{ DV.alpha=$("dvAlpha").value/100; devUiSave(); devDraw(); };
     $("dvCardAuto").onclick=async ()=>{
         if(!(await askConfirm("説明カードの 位置（ar_spots.csv の panel）を すべて 並べ直します。\nよろしいですか？", "並べ直す"))) return;
         const r=cardAuto(SPOT_ROWS); if(!r){ $("dvCardMsg").textContent="説明カードの ある 地点が ありません。"; return; }
         devSaveSpots(); buildSpots(); devTable(); devDraw(); gmDraw();
-        $("dvCardMsg").innerHTML=r.n+"枚を 並べ直しました（2列に "+r.sides[0]+"枚・"+r.sides[1]+"枚。地点からの ずれは 最大 <span class='val'>"+r.maxShift.toFixed(1)+"m</span>）。地図で ドラッグして 直せます。「⬇ ar_spots.csv を書き出す」で 書き出してください。";
-    }; $("shDev").onclick=()=>{ $("sheet").hidden=true; devOpen(); };
+        $("dvCardMsg").innerHTML="🃏 "+r.n+"枚を 並べ直しました（2列に "+r.sides[0]+"枚・"+r.sides[1]+"枚。地点からの ずれは 最大 <span class='val'>"+r.maxShift.toFixed(1)+"m</span>）。地図で ドラッグして 直せます。「⬇ ar_spots.csv を書き出す」で 書き出してください。";
+    }; $("dvCardAuto").title="遺構の 長い辺の 外側（地点と 範囲の いちばん 外から 30cm）に、カードを 遺構の方に 向けて 2列に 並べます"; $("shDev").onclick=()=>{ $("sheet").hidden=true; devOpen(); };
     $("dvCompOn").onclick=async ()=>{   // AR を 始める前から 方位を 測る（iPhone・iPad は 許可を 求める）
         try{ const O=window.DeviceOrientationEvent; if(O && typeof O.requestPermission==="function" && (await O.requestPermission())!=="granted"){ $("dvBearMsg").textContent="方位センサーが 許可されませんでした（設定の Safari →「モーションと画面の向きのアクセス」を オンにしてください）。"; return; } }catch(_){ }
         DV.comp=true; sensorsOn(); $("dvCompOn").textContent="🧭 方位センサーを 使っています";
@@ -1899,32 +2013,32 @@ function devInit(){
         devStartSet(v.x, v.z, v.dir, v.h); MOVE=null; LOOK.back=null; rig.position.set(0, AR.rigY0, 0); rig.rotation.set(0,0,0);
         placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
         $("dvPlaceMsg").innerHTML="startPos（x z 高さ）を <span class='val'>"+esc(CFG.startPos)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。「⬇ ar_config.csv を書き出す」で書き出してください。";
-        DV.img=null; devMapImage(); devDraw();
+        devDraw();
     };
     [["dvStX","x"],["dvStZ","z"],["dvStH","h"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
         const v=parseFloat($(id).value), s=startPose(); if(!Number.isFinite(v)){ devStartFill(); return; }
         s[k]=v; devStartSet(s.x, s.z, s.dir, s.h); devCfgApply("startPos");
     }));
     $("dvBearClr").onclick=()=>{ CFG.siteBearing=""; devCfgSave(); devCfgTable(); devCfgApply("siteBearing"); $("dvBearMsg").textContent="方位を使わない（始めた時に向いている方向に置く）にしました。"; };
-    $("dvSel").onchange=()=>{ DV.sel=parseInt($("dvSel").value,10)||0; DV.draw=false; devAreaBtn(); devTable(); devDraw(); };
+    $("dvSel").onchange=()=>devSelect(parseInt($("dvSel").value,10)||0);
     $("dvAreaDraw").onclick=()=>{ const o=SPOT_ROWS[DV.sel]; if(!o) return; if(!DV.draw){ DV.draw=true; DV.drawPts=[]; } else devAreaFinish(); devAreaBtn(); devDraw(); };
     $("dvAreaClr").onclick=()=>{ const o=SPOT_ROWS[DV.sel]; if(!o) return; o.area=""; DV.draw=false; devAreaBtn(); devSaveSpots(); devRebuild(); };
-    $("dvAdd").onclick=()=>{
+    $("dvAdd").onclick=$("dvAdd2").onclick=()=>{
         const no=SPOT_ROWS.reduce((m,o)=>Math.max(m, parseInt(o.no,10)||0), 0)+1;
         const r=Object.fromEntries(SPOT_COLS.map(k=>[k,""])); Object.assign(r, { no:String(no), name:"地点"+no, x:"0", y:"0.8", z:"0", panel:"0 1.2 -1 0", labels:"0.4 0.8 0 0" });
         SPOT_ROWS.push(r); DV.sel=SPOT_ROWS.length-1; devSaveSpots(); devRebuild(); devSelOpts();
     };
-    $("dvSpotsDl").onclick=()=>download("ar_spots.csv", spotsToCsv(SPOT_ROWS));
+    $("dvSpotsDl").onclick=()=>devExport("spots");
     $("dvSpotsUp").onclick=()=>$("dvSpotsFile").click();
     $("dvSpotsFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
         try{ SPOT_ROWS=spotsFromCsv(await f.text()); devSaveSpots(); DV.sel=0; devRebuild(); devSelOpts(); toast("読み込みました"); }catch(err){ toast("読み込めませんでした："+err.message, 4000); } };
-    $("dvSpotsRv").onclick=()=>{ if(!confirm("この端末で直した地点の値を消して、"+(SPOTS_FILE ? CFG.spotsCsv : "index.html の中の値")+" に戻しますか？")) return; lsSet("spots", null); spotsUse(); DV.sel=0; devRebuild(); devSelOpts(); };
-    $("dvCfgDl").onclick=()=>download("ar_config.csv", devCfgCsv());
+    $("dvSpotsRv").onclick=()=>{ if(!confirm("この端末で直した地点の値を消して、"+(SPOTS_FILE ? CFG.spotsCsv : "index.html の中の値")+" に戻しますか？")) return; lsSet("spots", null); spotsUse(); DV.sel=0; devRebuild(); devSelOpts(); devDirty(); };
+    $("dvCfgDl").onclick=()=>devExport("cfg");
     $("dvCfgUp").onclick=()=>$("dvCfgFile").click();
     $("dvCfgFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
         const kv=csvKV(await f.text()); if(!kv.order.length){ toast("読み込めませんでした（key,value の行がありません）", 4000); return; }
         kv.order.forEach(k=>{ CFG[k]=kv.map[k].value; }); devCfgSave(); devCfgApply(); devCfgTable(); toast("読み込みました"); };
-    $("dvCfgRv").onclick=()=>{ if(!confirm("この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻しますか？")) return; lsSet("config", null); cfgApply(); devCfgApply(); devCfgTable(); };
+    $("dvCfgRv").onclick=()=>{ if(!confirm("この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻しますか？")) return; lsSet("config", null); cfgApply(); devCfgApply(); devCfgTable(); devDirty(); };
     devMapEvents(); gmEvents(); devSecInit();
 }
 function devSecInit(){   // 開いた・閉じた 状態を この端末に 覚える（はじめは すべて 閉じる）
@@ -1934,12 +2048,17 @@ function devSecInit(){   // 開いた・閉じた 状態を この端末に 覚�
         d.addEventListener("toggle", ()=>{
             const o=lsGet("devOpen")||{}; o[d.dataset.sec]=d.open; lsSet("devOpen", o);
             if(!d.open) return;
-            if(d.dataset.sec==="geo") gmDraw();
-            if(d.dataset.sec==="map"){ if(!DV.img) devMapImage(); devDraw(); }
+            if(d.dataset.sec==="geo"){ if(siteGeo()) devMapImage(); gmDraw(); }
+            if(d.dataset.sec==="map"){ devMapImage(); devDraw(); }
         });
     });
 }
-function devOpen(){ if(DV.comp) sensorsOn(); openModal("devModal"); devSelOpts(); devGeo(); gmDraw(); devTable(); devCfgTable(); devStartFill(); devMapImage(); devDraw(); devCompLoop(); }
+function devOpen(){
+    if(DV.comp) sensorsOn(); openModal("devModal"); devSelOpts(); devGeo(); devTable(); devCfgTable(); devStartFill();
+    const op=k=>document.querySelector('.dvSec[data-sec="'+k+'"]').open;
+    if(op("map") || (op("geo") && siteGeo())) devMapImage();
+    gmDraw(); devDraw(); devDirty(); devCompLoop();
+}
 const rd2=v=>String(Math.round(v*100)/100);
 function devStartSet(x, z, dir, h){ dir=wrap180(dir); CFG.startPos=startStr({ x, z, h:h==null ? startPose().h : h }); CFG.startDir=String(Math.round(dir*10)/10); devCfgSave(); devCfgTable(); devStartFill(); }
 function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStH").value=rd2(s.h); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
@@ -1960,14 +2079,16 @@ const GM_SRC={ std:"https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", p
 const GM_ZMIN=5, GM_ZMAX=21, GM_ZTILE=18;   // 18 より 大きい時は 18 の タイルを 引きのばす
 function gmPx(lat, lng, z){ const n=256*2**z, sn=Math.sin(lat*RAD); return [(lng+180)/360*n, (0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n]; }
 function gmLL(px, py, z){ const n=256*2**z, t=Math.PI*(1-2*py/n); return [Math.atan(Math.sinh(t))/RAD, px/n*360-180]; }
-function gmTile(z, x, y){
-    const k=GM.kind+"/"+z+"/"+x+"/"+y; let im=GM.img.get(k);
-    if(!im){ im=new Image(); im.onload=()=>gmDraw(); im.src=GM_SRC[GM.kind].replace("{z}", z).replace("{x}", x).replace("{y}", y); GM.img.set(k, im); }
+function gmTile(z, x, y, kind){
+    kind=kind||GM.kind; const k=kind+"/"+z+"/"+x+"/"+y; let im=GM.img.get(k);
+    if(!im){ im=new Image(); im.onload=redrawSoon; im.src=GM_SRC[kind].replace("{z}", z).replace("{x}", x).replace("{y}", y); GM.img.set(k, im); }
     return im;
 }
+let RD_RAF=0;
+function redrawSoon(){ if(!RD_RAF) RD_RAF=requestAnimationFrame(()=>{ RD_RAF=0; gmDraw(); devDraw(); }); }
 function gmFmt(v){ return String(+(+v).toFixed(6)); }
 function gmDraw(){
-    const c=$("gmMap"); if(!c || $("devModal").hidden) return;
+    const c=$("gmMap"); if(!c || $("devModal").hidden || !c.closest("details").open) return;
     const w=Math.min(1200, $("gmWrap").clientWidth||360), h=Math.round(Math.min(w*0.72, innerHeight*0.7)), dpr=Math.min(2, devicePixelRatio||1);
     if(!GM.c) gmFit(w, h);
     if(GM.w!==w){ c.style.width=w+"px"; c.style.height=h+"px"; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); GM.w=w; GM.h=h; }
@@ -2015,7 +2136,7 @@ function gmSiteSet(cLat, cLng, b){   // 地点の まん中を cLat cLng に、�
 }
 function gmSiteDraw(x){
     const g=siteGeo(); if(!g) return;
-    const k=gmPpm(g.lat), o=GM.P(g.lat, g.lng), B=DV.map;
+    const k=gmPpm(g.lat), o=GM.P(g.lat, g.lng), B=DV.imgB;
     if(DV.img && B){ x.save(); x.translate(o[0], o[1]); x.rotate(g.b*RAD); x.scale(k, k); x.globalAlpha=0.75; x.drawImage(DV.img, -B.z1, B.x0, B.z1-B.z0, B.x1-B.x0); x.restore(); }
     SPOT_ROWS.forEach(r=>{ const d=spotDerive(r), q=gmSitePx(g, d.pos[0], d.pos[2]); x.beginPath(); x.arc(q[0], q[1], 3.5, 0, Math.PI*2); x.fillStyle=d.model ? "#0bd" : "#fff"; x.fill(); x.lineWidth=1; x.strokeStyle="#333"; x.stroke(); });
     const st=startPose(), fx=-Math.cos(st.dir*RAD), fz=Math.sin(st.dir*RAD), sc=[st.x+fx*SIGN_DIST, st.z+fz*SIGN_DIST];
@@ -2033,8 +2154,8 @@ function gmSiteDraw(x){
 function gmSiteInfo(){
     const g=siteGeo(), e=$("gmSiteInfo"); if(!e) return;
     $("gmSiteClr").disabled=!g;
-    e.innerHTML=g ? "遺構の 基準点（✛。遺構の中の x＝0・z＝0 の 点）の 位置 <span class='val'>"+gmFmt(g.lat)+", "+gmFmt(g.lng)+"</span>・地図の上の 方位 <span class='val'>"+g.b+"°</span>（siteGeo。開発パネルの 地図の 北の矢印に 使います）。✥ を ドラッグで 動かす、白い ● を ドラッグで 回す。写真は 1ピクセル 約50cm なので 目安です（＋で 大きくできます）。"
-        : "遺構の 位置と 向き（siteGeo）は まだ ありません。「🏛 遺構を 地図の まん中に 置く」を押して、写真に 合わせて 動かしてください。";
+    e.innerHTML=g ? "✓ 基準点（✛）<span class='val'>"+gmFmt(g.lat)+", "+gmFmt(g.lng)+"</span>・🗺 地図の 上の 方位 <span class='val'>"+g.b+"°</span>"
+        : "まだ 重ねて いません。「🏛 遺構を 地図の まん中に 置く」を 押してください。";
 }
 function gmEvents(){
     const c=$("gmMap");
@@ -2077,6 +2198,7 @@ function gmEvents(){
         if(!d.moved){ if(e.type==="pointerup"){ const p=ll(pos(e)); simSet(p[0], p[1]); } return; }
         if(d.t==="center" || d.t==="corner"){ devCfgSave(); devCfgTable(); geoUpdate(); }
         else if(d.t==="siteMove" || d.t==="siteRot"){ devCfgSave(); devCfgTable(); devDraw(); }
+        if(d.t==="center" || d.t==="corner") devStatus();
         else if(d.t==="sim") simSet(SIM.lat, SIM.lng);
     };
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
@@ -2092,7 +2214,7 @@ function gmEvents(){
     $("gmHome").onclick=()=>{ GM.c=null; gmDraw(); };
     $("gmSite").onclick=()=>{
         const n=northUp(); GM.z=Math.max(GM.z, 19); GM.kind="photo"; $("gmKind").textContent="地図";
-        gmDraw(); gmSiteSet(GM.c[0], GM.c[1], n ? n.b : 0); devCfgSave(); devCfgTable(); gmDraw(); devDraw();
+        devMapImage(); gmDraw(); gmSiteSet(GM.c[0], GM.c[1], n ? n.b : 0); devCfgSave(); devCfgTable(); gmDraw(); devDraw();
     };
     $("gmSiteClr").onclick=()=>{ CFG.siteGeo=""; devCfgSave(); devCfgTable(); gmDraw(); devDraw(); };
     [["dvSimLat",0],["dvSimLng",1]].forEach(([id])=>$(id).addEventListener("change", ()=>{
@@ -2137,20 +2259,43 @@ function devCompLoop(){
 function devSelOpts(){ const s=$("dvSel"); s.innerHTML=""; SPOT_ROWS.forEach((o,i)=>{ const op=document.createElement("option"); op.value=i; op.textContent=o.no+"．"+(o.name||"（名前なし）"); s.appendChild(op); }); DV.sel=Math.min(DV.sel, Math.max(0, SPOT_ROWS.length-1)); s.value=DV.sel; }
 function devAreaBtn(){ $("dvAreaDraw").textContent=DV.draw ? "✓ 範囲をかき終わる" : "範囲をかく"; }
 function devAreaFinish(){ const o=SPOT_ROWS[DV.sel]; if(o && DV.drawPts && DV.drawPts.length>=3){ o.area=areaStr({ type:"poly", pts:DV.drawPts }); devSaveSpots(); devRebuild(); } else if(DV.drawPts && DV.drawPts.length) toast("角は3つ以上 置いてください"); DV.draw=false; DV.drawPts=[]; }
-const DV_COLS=[["no",""],["name","m"],["title","m"],["model","m"],["x",""],["y",""],["z",""],["image","m"],["panel","m"],["labels","w"],["area","w"]];   // desc は 各地点の 2行目
-function devTable(){
+/* 地点：一覧（短い 表）と、選んだ 地点の くわしい 入力欄 */
+const DV_LIST=[["no","no"],["name","名前"],["title","カードの 名前"],["model","出土品 3Dモデル"],["image","カードの 画像"]];
+const DV_FORM=[   // 項目・見出し・説明
+    ["no","番号","遺構表示の ?model=番号 にも 使う"], ["name","名前","名札の 文字（空なら 名札を 出さない）"], ["title","カードの 名前","説明カードと 遺構表示に 出す 名前（空なら 名前）"],
+    ["xyz","球の 位置","m（地図の 上＝-x・右＝-z・高さ＝y）。🗺 地図で 球を ドラッグしても 直せます"],
+    ["model","出土品 3Dモデル","GLB の ファイル名。空なら、押すと 範囲が 光る 地点"],
+    ["image","カードの 画像","空なら 自動で 作った 絵"],
+    ["panel","カードの 位置と 向き","球からの ずらし x y z と 向き（度。0＝地図の 左を 向く・180＝右を 向く）。空なら カードを 出さない"],
+    ["labels","名札の 位置と 向き","x y z 向き（度）。| で 区切ると いくつも 置けます"],
+    ["area","光る 範囲","circle 半径 ／ poly x z x z …（🗺 地図の「範囲をかく」でも かけます）"],
+    ["desc","説明","説明カードと 遺構表示に 出す 説明。{漢字|よみ} で ふりがな"]
+];
+function devSelect(i){ DV.sel=i; DV.draw=false; devAreaBtn(); $("dvSel").value=i; devTable(); devDraw(); }
+function devTable(){ devList(); devForm(); }
+function devList(){
     const t=$("dvTbl"); if(!t || $("devModal").hidden) return;
     $("dvSpotsSrc").textContent="今使っている値："+SPOTS_SRC;
-    const sel=i=>i===DV.sel ? " class='sel'" : "";
-    t.innerHTML="<tr>"+DV_COLS.map(c=>"<th>"+c[0]+"</th>").join("")+"<th></th></tr>"+SPOT_ROWS.map((o,i)=>"<tr data-i='"+i+"'"+sel(i)+">"+DV_COLS.map(c=>"<td><input data-k='"+c[0]+"' class='"+c[1]+"' value='"+esc(o[c[0]])+"'></td>").join("")+"<td><button data-del>削除</button></td></tr><tr class='d"+(i===DV.sel ? " sel" : "")+"' data-i='"+i+"'><td class='dk'>desc</td><td colspan='"+DV_COLS.length+"'><textarea data-k='desc' rows='2'>"+esc(o.desc)+"</textarea></td></tr>").join("");
-    t.querySelectorAll("input,textarea").forEach(inp=>{
-        const i=parseInt(inp.closest("tr").dataset.i,10), k=inp.dataset.k;
-        const check=()=>{ let bad=false; if(k==="area"){ try{ areaParse(inp.value); }catch(_){ bad=true; } } else if(["x","y","z"].includes(k)) bad=!Number.isFinite(parseFloat(inp.value)); else if(k==="panel") bad=!!inp.value.trim() && !vec4(inp.value); inp.classList.toggle("bad", bad); };
+    t.innerHTML="<tr>"+DV_LIST.map(c=>"<th>"+c[1]+"</th>").join("")+"</tr>"+SPOT_ROWS.map((o,i)=>"<tr data-i='"+i+"'"+(i===DV.sel ? " class='sel'" : "")+">"
+        +DV_LIST.map(c=>"<td"+(c[0]==="no" ? " class='n'" : "")+">"+(String(o[c[0]]||"").trim() ? esc(o[c[0]]) : "<span class='mut'>－</span>")+"</td>").join("")+"</tr>").join("");
+    t.querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click", ()=>devSelect(parseInt(tr.dataset.i,10))));
+}
+function devForm(){
+    const f=$("dvForm"); if(!f || $("devModal").hidden) return;
+    const o=SPOT_ROWS[DV.sel];
+    if(!o){ f.innerHTML="<p class='small'>地点が ありません。「＋ 地点を足す」で 足してください。</p>"; return; }
+    const inp=k=>"<input data-k='"+k+"' value='"+esc(o[k])+"'>";
+    f.innerHTML="<div class='spHead'><span class='sp'>No."+esc(o.no)+"　"+esc(o.name||o.title||"（名前なし）")+" の くわしい値</span><button data-del>削除</button></div>"
+        +DV_FORM.map(([k, t, h])=>"<div class='spRow'><span>"+t+"<i>"+(k==="xyz" ? "x y z" : k)+"</i></span><div>"
+            +(k==="xyz" ? "<div class='xyz'>"+["x","y","z"].map(a=>"<label>"+a+" "+inp(a)+"</label>").join("")+"</div>" : k==="desc" ? "<textarea data-k='desc' rows='4'>"+esc(o.desc)+"</textarea>" : inp(k))
+            +"<div class='hint'>"+h+"</div></div></div>").join("");
+    f.querySelectorAll("[data-k]").forEach(el=>{
+        const k=el.dataset.k;
+        const check=()=>{ const v=el.value; let bad=false; if(k==="area"){ try{ areaParse(v); }catch(_){ bad=true; } } else if(["x","y","z"].includes(k)) bad=!Number.isFinite(parseFloat(v)); else if(k==="panel") bad=!!v.trim() && !vec4(v); el.classList.toggle("bad", bad); };
         check();
-        inp.addEventListener("focus", ()=>{ if(DV.sel!==i){ DV.sel=i; $("dvSel").value=i; t.querySelectorAll("tr[data-i]").forEach(tr=>tr.classList.toggle("sel", tr.dataset.i==String(i))); devDraw(); } });
-        inp.addEventListener("change", ()=>{ SPOT_ROWS[i][k]=inp.value.trim(); check(); devSaveSpots(); buildSpots(); devDraw(); if(k==="no" || k==="name") devSelOpts(); });
+        el.addEventListener("change", ()=>{ o[k]=el.value.trim(); check(); devSaveSpots(); buildSpots(); devDraw(); if(DV_LIST.some(c=>c[0]===k)){ devList(); devSelOpts(); } });
     });
-    t.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{ const i=parseInt(b.closest("tr").dataset.i,10); const o=SPOT_ROWS[i]; if(!confirm(o.no+"．"+o.name+" を削除しますか？")) return; SPOT_ROWS.splice(i,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); }));
+    f.querySelector("[data-del]").onclick=()=>{ if(!confirm(o.no+"．"+(o.name||o.title)+" を削除しますか？")) return; SPOT_ROWS.splice(DV.sel,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); };
 }
 function devCfgCsv(){
     const keys=CFG_DEF.order.concat(Object.keys(CFG).filter(k=>!CFG_DEF.order.includes(k)));
@@ -2170,23 +2315,28 @@ function devCfgApply(k){
     applySub(); applyFacing(); placeSite(); parseVps(); geoUpdate(); if(AR.on && $("vps").hidden===false) renderVps();
     if(!AR.on || AR.backend==="screen") placeContainerDefault(); else if(!AR.needPlace && !(AR.backend==="xr" && AR.mode==="anywhere")) anywhereLayout();
     buildSpots(); if(AR.backend==="cam") fitCamFov();
-    DV.img=null; devMapImage(); devDraw(); gmDraw();
+    if(!k || ["sitePos","siteRot","siteScale"].includes(k)){ DV.img=null; DV.imgB=null; devMapImage(); }
+    devDraw(); gmDraw(); devStatus();
 }
-/* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明カード・範囲を重ねる */
+/* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明カード・範囲を重ねる
+ *   DV.view：まん中（遺構の中の x z）と 拡大率 k（1＝全体が 入る 大きさ）。DV.ppm：1m が キャンバスの 何ピクセルか */
 const DV_ARROW=4, SIGN_DIST=1;   // 地図の 矢印の 長さ・📷 から 看板までの 距離（m）
-function devBounds(){   // 地図に出す範囲（遺構の中の座標。遺構モデル・スタート地点と矢印・視点が入る大きさ＋1m）
-    let x0=-11, x1=11.5, z0=-9.3, z1=8.7;
-    if(ASSETS.site){ const c=ASSETS.site.clone(true); c.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(c); if(!b.isEmpty()){ x0=b.min.x; x1=b.max.x; z0=b.min.z; z1=b.max.z; } }
-    const s=startPose(), add=(x, z)=>{ x0=Math.min(x0, x); x1=Math.max(x1, x); z0=Math.min(z0, z); z1=Math.max(z1, z); };
-    add(s.x-DV_ARROW-1, s.z-DV_ARROW-1); add(s.x+DV_ARROW+1, s.z+DV_ARROW+1);
+const DV_KMIN=0.5, DV_KMAX=20;
+function siteBox(){ if(!ASSETS.site) return null; const c=ASSETS.site.clone(true); c.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(c); return b.isEmpty() ? null : b; }
+function devBounds(){   // 全体の 範囲（遺構モデル・地点・カード・スタート地点と矢印・視点が入る大きさ＋1m）
+    let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9; const add=(x, z)=>{ x0=Math.min(x0, x); x1=Math.max(x1, x); z0=Math.min(z0, z); z1=Math.max(z1, z); };
+    const b=siteBox(); if(b){ add(b.min.x, b.min.z); add(b.max.x, b.max.z); }
+    const s=startPose(); add(s.x-DV_ARROW-1, s.z-DV_ARROW-1); add(s.x+DV_ARROW+1, s.z+DV_ARROW+1);
     VPS.forEach(v=>add(v.p.x, v.p.z));
+    SPOT_ROWS.forEach(o=>{ const d=spotDerive(o); add(d.pos[0], d.pos[2]); if(d.panel) add(d.pos[0]+d.panel[0], d.pos[2]+d.panel[2]); });
     return { x0:x0-1, x1:x1+1, z0:z0-1, z1:z1+1 };
 }
-function devMapImage(){
-    if(DV.img || !ASSETS.site || renderer.xr.isPresenting) return;
-    const B=devBounds(); DV.map=B;
-    const W=768, H=Math.round(W*(B.x1-B.x0)/(B.z1-B.z0));
-    const sc=new THREE.Scene(); sc.add(ASSETS.site.clone(true));   // 背景は 透明（地理院地図にも 重ねる）
+function devMapImage(){   // 遺構を 真上から 見た 絵（背景は 透明。地理院地図にも 重ねる）
+    if(DV.img || renderer.xr.isPresenting) return;
+    const b=siteBox(); if(!b) return;
+    const B={ x0:b.min.x-1, x1:b.max.x+1, z0:b.min.z-1, z1:b.max.z+1 }, L=Math.min(3072, renderer.capabilities.maxTextureSize||2048), a=(B.x1-B.x0)/(B.z1-B.z0);   // 長い辺 L ピクセル（拡大しても 見られる 大きさ）
+    const W=Math.round(a>1 ? L/a : L), H=Math.round(a>1 ? L : L*a);
+    const sc=new THREE.Scene(); sc.add(ASSETS.site.clone(true));
     const cam=new THREE.OrthographicCamera(-(B.z1-B.z0)/2, (B.z1-B.z0)/2, (B.x1-B.x0)/2, -(B.x1-B.x0)/2, 0.1, 200);
     cam.position.set((B.x0+B.x1)/2, 80, (B.z0+B.z1)/2); cam.up.set(-1,0,0); cam.lookAt((B.x0+B.x1)/2, 0, (B.z0+B.z1)/2);
     const rt=new THREE.WebGLRenderTarget(W, H, { colorSpace:THREE.SRGBColorSpace });
@@ -2195,55 +2345,85 @@ function devMapImage(){
     const px=new Uint8Array(W*H*4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); rt.dispose();
     const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), id=x.createImageData(W, H);
     for(let y=0;y<H;y++) id.data.set(px.subarray((H-1-y)*W*4, (H-y)*W*4), y*W*4);
-    x.putImageData(id, 0, 0); DV.img=cv;
+    x.putImageData(id, 0, 0); DV.img=cv; DV.imgB=B;
     gmDraw();
 }
-function devXY(x, z){ const c=$("dvMap"), B=DV.map; return [(-z-(-B.z1))/(B.z1-B.z0)*c.width, (x-B.x0)/(B.x1-B.x0)*c.height]; }
-function devXZ(px, py){ const c=$("dvMap"), B=DV.map; return [B.x0+py/c.height*(B.x1-B.x0), -(-B.z1+px/c.width*(B.z1-B.z0))]; }
+function devView(c){
+    if(!DV.fitB) DV.fitB=devBounds();
+    const F=DV.fitB; DV.ppm0=Math.min(c.width/(F.z1-F.z0), c.height/(F.x1-F.x0));
+    if(!DV.view) DV.view={ k:1, x:(F.x0+F.x1)/2, z:(F.z0+F.z1)/2 };
+    DV.ppm=DV.ppm0*DV.view.k;
+}
+function devXY(x, z){ const c=$("dvMap"), v=DV.view; return [c.width/2+(v.z-z)*DV.ppm, c.height/2+(x-v.x)*DV.ppm]; }
+function devXZ(px, py){ const c=$("dvMap"), v=DV.view; return [v.x+(py-c.height/2)/DV.ppm, v.z-(px-c.width/2)/DV.ppm]; }
+function devBgUi(){
+    const g=!!siteGeo(), on=g && DV.ly.bg, a=Math.round(DV.alpha*100);
+    $("dvLyBg").disabled=!g; $("dvLyBgNote").hidden=g; $("dvBg").hidden=!on; $("dvBgAttr").hidden=!on;
+    $("dvBgKind").textContent=DV.bgKind==="photo" ? "🗾 地図に する" : "🛰 写真に する"; if(+$("dvAlpha").value!==a) $("dvAlpha").value=a; $("dvAlphaVal").textContent=a+"%";
+}
+/* 背景の 地図（siteGeo で 遺構に 合わせて 回す）。描いたら true */
+function devBgDraw(x, k){
+    const g=siteGeo(); if(!g) return false;
+    const c=$("dvMap"), C=40075016.686*Math.cos(g.lat*RAD);
+    const TZ=Math.max(GM_ZMIN, Math.min(GM_ZTILE, Math.round(Math.log2(DV.ppm/k*C/256)))), N=2**TZ, kz=256*N/C;   // タイルの 1ピクセル ≒ 画面の 1px
+    const o=gmPx(g.lat, g.lng, TZ), B=g.b*RAD, O=devXY(0, 0), cs=Math.cos(B), sn=Math.sin(B);
+    const toM=(px, py)=>{ const r=(px-O[0])/DV.ppm, d=(py-O[1])/DV.ppm; return [o[0]+(r*cs-d*sn)*kz, o[1]+(r*sn+d*cs)*kz]; };
+    const q=[toM(0,0), toM(c.width,0), toM(0,c.height), toM(c.width,c.height)];
+    const tx0=Math.floor(Math.min(...q.map(v=>v[0]))/256), tx1=Math.floor(Math.max(...q.map(v=>v[0]))/256), ty0=Math.max(0, Math.floor(Math.min(...q.map(v=>v[1]))/256)), ty1=Math.min(N-1, Math.floor(Math.max(...q.map(v=>v[1]))/256));
+    if((tx1-tx0+1)*(ty1-ty0+1)>120) return false;
+    x.save(); x.translate(O[0], O[1]); x.rotate(-B); x.scale(DV.ppm/kz, DV.ppm/kz); x.translate(-o[0], -o[1]);
+    for(let ty=ty0; ty<=ty1; ty++) for(let tx=tx0; tx<=tx1; tx++){ const im=gmTile(TZ, ((tx%N)+N)%N, ty, DV.bgKind); if(im.complete && im.naturalWidth) x.drawImage(im, tx*256-0.3, ty*256-0.3, 256.6, 256.6); }
+    x.restore(); return true;
+}
 function devDraw(){
-    const c=$("dvMap"); if(!c || $("devModal").hidden) return;
-    if(!DV.map) DV.map=devBounds();
-    const B=DV.map, asp=(B.x1-B.x0)/(B.z1-B.z0), w=Math.min($("dvMapWrap").clientWidth||600, innerHeight*0.8/asp);
-    c.style.width=w+"px"; c.width=Math.round(w*Math.min(2, devicePixelRatio||1)); c.height=Math.round(c.width*asp);
-    const x=c.getContext("2d"), k=c.width/600; x.clearRect(0,0,c.width,c.height);
-    x.fillStyle="#dfe7ea"; x.fillRect(0,0,c.width,c.height); if(DV.img) x.drawImage(DV.img, 0, 0, c.width, c.height);
+    const c=$("dvMap"); if(!c || $("devModal").hidden || !c.closest("details").open || !DV.ly) return;
+    if(!DV.fitB) DV.fitB=devBounds();
+    const F=DV.fitB, dpr=Math.min(2, devicePixelRatio||1), w=$("dvMapWrap").clientWidth||600, h=Math.round(Math.max(280, Math.min(w*(F.x1-F.x0)/(F.z1-F.z0), innerHeight*0.75)));
+    if(DV.cw!==w || DV.ch!==h){ c.style.width=w+"px"; c.style.height=h+"px"; c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); DV.cw=w; DV.ch=h; }
+    devView(c); devBgUi();
+    const x=c.getContext("2d"), k=c.width/w, L=DV.ly;   // k：画面の 1px が キャンバスの 何ピクセルか
+    x.fillStyle="#dfe7ea"; x.fillRect(0,0,c.width,c.height);
+    const bg=L.bg && devBgDraw(x, k);
+    if(DV.img && DV.imgB){ const B=DV.imgB, p=devXY(B.x0, B.z1); x.globalAlpha=bg ? DV.alpha : 1; x.drawImage(DV.img, p[0], p[1], (B.z1-B.z0)*DV.ppm, (B.x1-B.x0)*DV.ppm); x.globalAlpha=1; }
     DV.handles=[];
     { const o=devXY(0, 0), r=8*k; x.strokeStyle="rgba(122,26,72,.85)"; x.lineWidth=2*k; x.beginPath(); x.moveTo(o[0]-r, o[1]); x.lineTo(o[0]+r, o[1]); x.moveTo(o[0], o[1]-r); x.lineTo(o[0], o[1]+r); x.stroke(); }   // 基準点 ✛（x 0・z 0）
     const dot=(p, r, fill, stroke)=>{ x.beginPath(); x.arc(p[0],p[1],r,0,Math.PI*2); x.fillStyle=fill; x.fill(); if(stroke){ x.lineWidth=2*k; x.strokeStyle=stroke; x.stroke(); } };
     const cM="#"+cssColor(CFG.sphereColorModel,"#00ffff").getHexString(), cA="#"+cssColor(CFG.sphereColorArea,"#ffffff").getHexString();
-    // 視点
-    VPS.forEach((v, vi)=>{ const p=devXY(v.p.x, v.p.z); DV.handles.push({ t:"vp", vi, p }); x.fillStyle="#2a6"; x.beginPath(); x.moveTo(p[0],p[1]-8*k); x.lineTo(p[0]+7*k,p[1]+6*k); x.lineTo(p[0]-7*k,p[1]+6*k); x.closePath(); x.fill(); if(v.label){ x.font=(11*k)+"px "+FONT; x.fillStyle="#174"; x.fillText(v.label, p[0]+9*k, p[1]+4*k); } });
+    if(L.vp) VPS.forEach((v, vi)=>{ const p=devXY(v.p.x, v.p.z); DV.handles.push({ t:"vp", vi, p }); x.fillStyle="#2a6"; x.beginPath(); x.moveTo(p[0],p[1]-8*k); x.lineTo(p[0]+7*k,p[1]+6*k); x.lineTo(p[0]-7*k,p[1]+6*k); x.closePath(); x.fill(); if(v.label){ x.font=(11*k)+"px "+FONT; x.fillStyle="#174"; x.fillText(v.label, p[0]+9*k, p[1]+4*k); } });
     SPOT_ROWS.forEach((o, i)=>{
         const d=spotDerive(o), sel=i===DV.sel, col=d.model ? cM : cA;
-        const ol=areaOutline(d);
+        const ol=L.area && areaOutline(d);
         if(ol && ol.length>=3){ x.beginPath(); ol.forEach((q,j)=>{ const p=devXY(q[0],q[1]); j ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.closePath(); x.fillStyle=sel ? "rgba(255,204,51,.35)" : "rgba(255,204,51,.18)"; x.fill(); x.lineWidth=(sel?2.5:1.5)*k; x.strokeStyle="#c98a00"; x.stroke();
             if(sel && d.area && d.area.type==="poly") d.area.pts.forEach((q,j)=>{ const p=devXY(q[0],q[1]); x.fillStyle="#c98a00"; x.fillRect(p[0]-5*k,p[1]-5*k,10*k,10*k); DV.handles.push({ t:"vert", i, j, p }); }); }
         const sp=devXY(d.pos[0], d.pos[2]);
-        if(d.panel){   // 説明カード：真上から見ると 線（長さ＝カードの はば）。細い線は 向き
+        if(L.panel && d.panel){   // 説明カード：真上から見ると 線（長さ＝カードの はば）。細い線は 向き
             const cx=d.pos[0]+d.panel[0], cz=d.pos[2]+d.panel[2], r=d.panel[3]*RAD, nx=Math.sin(r), nz=Math.cos(r), hw=cardW()/2;
             const pp=devXY(cx, cz), q=devXY(cx+nx*0.6, cz+nz*0.6), ea=devXY(cx+nz*hw, cz-nx*hw), eb=devXY(cx-nz*hw, cz+nx*hw);
             x.strokeStyle=sel ? "#333" : "rgba(40,40,40,.55)"; x.lineWidth=1.5*k; x.setLineDash([4*k,3*k]); x.beginPath(); x.moveTo(sp[0],sp[1]); x.lineTo(pp[0],pp[1]); x.stroke(); x.setLineDash([]);
             x.beginPath(); x.moveTo(pp[0],pp[1]); x.lineTo(q[0],q[1]); x.stroke();
             x.strokeStyle=sel ? "#1d2530" : "rgba(29,37,48,.7)"; x.lineWidth=(sel?6:5)*k; x.beginPath(); x.moveTo(ea[0],ea[1]); x.lineTo(eb[0],eb[1]); x.stroke();
             DV.handles.push({ t:"panel", i, p:pp }); }
-        d.labels.forEach((L,j)=>{ const p=devXY(L[0],L[2]); x.strokeStyle=sel ? "#b3261e" : "rgba(179,38,30,.6)"; x.lineWidth=2*k; x.strokeRect(p[0]-9*k,p[1]-5*k,18*k,10*k); DV.handles.push({ t:"label", i, j, p }); });
-        dot(sp, (sel?9:7)*k, col, sel ? "#d33" : "#333");
-        x.font="700 "+(11*k)+"px "+FONT; x.fillStyle="#111"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(String(d.no), sp[0], sp[1]+0.5*k); x.textAlign="start"; x.textBaseline="alphabetic";
-        DV.handles.push({ t:"sphere", i, p:sp });
+        if(L.label) d.labels.forEach((Lb,j)=>{ const p=devXY(Lb[0],Lb[2]); x.strokeStyle=sel ? "#b3261e" : "rgba(179,38,30,.6)"; x.lineWidth=2*k; x.strokeRect(p[0]-9*k,p[1]-5*k,18*k,10*k); DV.handles.push({ t:"label", i, j, p }); });
+        if(L.sphere){
+            dot(sp, (sel?9:7)*k, col, sel ? "#d33" : "#333");
+            x.font="700 "+(11*k)+"px "+FONT; x.fillStyle="#111"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(String(d.no), sp[0], sp[1]+0.5*k); x.textAlign="start"; x.textBaseline="alphabetic";
+            DV.handles.push({ t:"sphere", i, p:sp });
+        }
     });
     if(DV.draw && DV.drawPts){ x.strokeStyle="#c98a00"; x.lineWidth=2*k; x.beginPath(); DV.drawPts.forEach((q,j)=>{ const p=devXY(q[0],q[1]); j ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.stroke(); DV.drawPts.forEach(q=>{ const p=devXY(q[0],q[1]); x.fillStyle="#c98a00"; x.fillRect(p[0]-4*k,p[1]-4*k,8*k,8*k); }); }
-    // スタート地点（📷）と 看板を向く方向（矢印。先の ● を ドラッグで 回す）・看板（🪧。📷 の SIGN_DIST 先）
-    const st=startPose(), fx=-Math.cos(st.dir*RAD), fz=Math.sin(st.dir*RAD), sp0=devXY(st.x, st.z), tp=devXY(st.x+fx*DV_ARROW, st.z+fz*DV_ARROW);
-    const ang=Math.atan2(tp[1]-sp0[1], tp[0]-sp0[0]);
-    x.strokeStyle="#e0408a"; x.fillStyle="#e0408a"; x.lineWidth=3*k; x.beginPath(); x.moveTo(sp0[0],sp0[1]); x.lineTo(tp[0],tp[1]); x.stroke();
-    x.beginPath(); x.moveTo(tp[0]+Math.cos(ang)*4*k, tp[1]+Math.sin(ang)*4*k); x.lineTo(tp[0]-Math.cos(ang-0.5)*14*k, tp[1]-Math.sin(ang-0.5)*14*k); x.lineTo(tp[0]-Math.cos(ang+0.5)*14*k, tp[1]-Math.sin(ang+0.5)*14*k); x.closePath(); x.fill();
-    dot(tp, 6*k, "#fff", "#e0408a");
-    const sc=[st.x+fx*SIGN_DIST, st.z+fz*SIGN_DIST], sg=devXY(sc[0], sc[1]), sa=devXY(sc[0]+fz*0.45, sc[1]-fx*0.45), sb=devXY(sc[0]-fz*0.45, sc[1]+fx*0.45);
-    x.strokeStyle="#5b3a1a"; x.lineWidth=6*k; x.lineCap="round"; x.beginPath(); x.moveTo(sa[0],sa[1]); x.lineTo(sb[0],sb[1]); x.stroke(); x.lineCap="butt";
-    const sl=devXY(sc[0]+fz*1.1, sc[1]-fx*1.1);
-    x.font="700 "+(12*k)+"px "+FONT; x.fillStyle="#5b3a1a"; x.textAlign=sl[0]>=sg[0] ? "left" : "right"; x.textBaseline="middle"; x.fillText("🪧 "+SIGN_NAME, sl[0], sl[1]);
-    x.textAlign="center"; x.font=(20*k)+"px "+FONT; x.fillText("📷", sp0[0], sp0[1]); x.textAlign="start"; x.textBaseline="alphabetic";
-    DV.handles.push({ t:"start", p:sp0 }, { t:"sign", p:sg }, { t:"startDir", p:tp });
+    if(L.start){   // スタート地点（📷）と 看板を向く方向（矢印。先の ● を ドラッグで 回す）・看板（🪧。📷 の SIGN_DIST 先）
+        const st=startPose(), fx=-Math.cos(st.dir*RAD), fz=Math.sin(st.dir*RAD), sp0=devXY(st.x, st.z), tp=devXY(st.x+fx*DV_ARROW, st.z+fz*DV_ARROW);
+        const ang=Math.atan2(tp[1]-sp0[1], tp[0]-sp0[0]);
+        x.strokeStyle="#e0408a"; x.fillStyle="#e0408a"; x.lineWidth=3*k; x.beginPath(); x.moveTo(sp0[0],sp0[1]); x.lineTo(tp[0],tp[1]); x.stroke();
+        x.beginPath(); x.moveTo(tp[0]+Math.cos(ang)*4*k, tp[1]+Math.sin(ang)*4*k); x.lineTo(tp[0]-Math.cos(ang-0.5)*14*k, tp[1]-Math.sin(ang-0.5)*14*k); x.lineTo(tp[0]-Math.cos(ang+0.5)*14*k, tp[1]-Math.sin(ang+0.5)*14*k); x.closePath(); x.fill();
+        dot(tp, 6*k, "#fff", "#e0408a");
+        const sc=[st.x+fx*SIGN_DIST, st.z+fz*SIGN_DIST], sg=devXY(sc[0], sc[1]), sa=devXY(sc[0]+fz*0.45, sc[1]-fx*0.45), sb=devXY(sc[0]-fz*0.45, sc[1]+fx*0.45);
+        x.strokeStyle="#5b3a1a"; x.lineWidth=6*k; x.lineCap="round"; x.beginPath(); x.moveTo(sa[0],sa[1]); x.lineTo(sb[0],sb[1]); x.stroke(); x.lineCap="butt";
+        const sl=devXY(sc[0]+fz*1.1, sc[1]-fx*1.1);
+        x.font="700 "+(12*k)+"px "+FONT; x.fillStyle="#5b3a1a"; x.textAlign=sl[0]>=sg[0] ? "left" : "right"; x.textBaseline="middle"; x.fillText("🪧 "+SIGN_NAME, sl[0], sl[1]);
+        x.textAlign="center"; x.font=(20*k)+"px "+FONT; x.fillText("📷", sp0[0], sp0[1]); x.textAlign="start"; x.textBaseline="alphabetic";
+        DV.handles.push({ t:"start", p:sp0 }, { t:"sign", p:sg }, { t:"startDir", p:tp });
+    }
     devNorth(x, k);
 }
 function devNorth(x, k){   // 北の矢印（右上）。北は 地図の上から 左へ（地図の上の 方位）度
@@ -2295,17 +2475,27 @@ function devMapEvents(){
     const c=$("dvMap");
     const pos=e=>{ const r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.width/r.width, (e.clientY-r.top)*c.height/r.height]; };
     const r2=v=>String(Math.round(v*100)/100);
+    const PT=new Map(), pinch=()=>{ const [a, b]=[...PT.values()]; return { d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2] }; };
+    const keepAt=(g, q)=>{ DV.ppm=DV.ppm0*DV.view.k; DV.view.z=g[1]+(q[0]-c.width/2)/DV.ppm; DV.view.x=g[0]-(q[1]-c.height/2)/DV.ppm; };   // 遺構の中の 点 g が キャンバスの q に 来るように
+    const zoomAt=(q, f)=>{ if(!DV.view) return; const g=devXZ(q[0], q[1]); DV.view.k=Math.max(DV_KMIN, Math.min(DV_KMAX, DV.view.k*f)); keepAt(g, q); devDraw(); };
     c.addEventListener("pointerdown", e=>{
-        if(!DV.map) return; const p=pos(e), k=c.width/600;
-        if(DV.draw){ DV.drawPts.push(devXZ(p[0], p[1])); devDraw(); return; }
-        let best=null, bd=16*k; const order={ vert:0, startDir:1, start:2, sign:2, sphere:3, label:4, panel:5, vp:6 };
-        for(const h of DV.handles){ const d=Math.hypot(h.p[0]-p[0], h.p[1]-p[1]); if(d<bd || (best && d<=bd+0.01 && order[h.t]<order[best.t])){ best=h; bd=d; } }
-        if(!best) return;
-        if(best.i!=null && DV.sel!==best.i){ DV.sel=best.i; $("dvSel").value=best.i; devTable(); }
-        DV.drag=best; c.setPointerCapture(e.pointerId); devDraw();
+        if(!DV.view) return; const p=pos(e), k=c.width/DV.cw; PT.set(e.pointerId, p);
+        try{ c.setPointerCapture(e.pointerId); }catch(_){ }
+        if(PT.size===2){ if(DV.drag && DV.drag.t!=="pan") finish(DV.drag); const q=pinch(); DV.drag={ t:"pinch", d0:q.d, k0:DV.view.k, g:devXZ(q.m[0], q.m[1]) }; return; }
+        if(PT.size>2) return;
+        let best=null;
+        if(!DV.draw){ let bd=16*k; const order={ vert:0, startDir:1, start:2, sign:2, sphere:3, label:4, panel:5, vp:6 };
+            for(const h of DV.handles){ const d=Math.hypot(h.p[0]-p[0], h.p[1]-p[1]); if(d<bd || (best && d<=bd+0.01 && order[h.t]<order[best.t])){ best=h; bd=d; } } }
+        if(best && best.i!=null && DV.sel!==best.i){ DV.sel=best.i; $("dvSel").value=best.i; devTable(); }
+        DV.drag=best || { t:"pan", q0:p, v0:{ x:DV.view.x, z:DV.view.z }, moved:false };
+        c.style.cursor=best ? "move" : "grabbing"; devDraw();
     });
     c.addEventListener("pointermove", e=>{
-        const h=DV.drag; if(!h) return; const q=devXZ(...pos(e));
+        if(PT.has(e.pointerId)) PT.set(e.pointerId, pos(e));
+        const h=DV.drag; if(!h) return; const p=pos(e);
+        if(h.t==="pinch"){ if(PT.size<2) return; const q=pinch(); DV.view.k=Math.max(DV_KMIN, Math.min(DV_KMAX, h.k0*q.d/Math.max(1, h.d0))); keepAt(h.g, q.m); devDraw(); return; }
+        if(h.t==="pan"){ if(Math.hypot(p[0]-h.q0[0], p[1]-h.q0[1])>5*c.width/DV.cw) h.moved=true; if(!h.moved) return; DV.view.z=h.v0.z+(p[0]-h.q0[0])/DV.ppm; DV.view.x=h.v0.x-(p[1]-h.q0[1])/DV.ppm; devDraw(); return; }
+        const q=devXZ(...p);
         if(h.t==="start" || h.t==="sign" || h.t==="startDir"){ const s=startPose();
             if(h.t==="start"){ s.x=q[0]; s.z=q[1]; } else if(h.t==="sign"){ s.x=q[0]+Math.cos(s.dir*RAD)*SIGN_DIST; s.z=q[1]-Math.sin(s.dir*RAD)*SIGN_DIST; } else if(Math.hypot(q[0]-s.x, q[1]-s.z)>0.2) s.dir=Math.round(Math.atan2(q[1]-s.z, -(q[0]-s.x))/RAD);
             CFG.startPos=startStr(s); CFG.startDir=String(s.dir); devStartFill(); devDraw(); return; }
@@ -2317,12 +2507,28 @@ function devMapEvents(){
         else if(h.t==="vert"){ const a=areaParse(o.area); if(a && a.type==="poly"){ a.pts[h.j]=[+r2(q[0]), +r2(q[1])]; o.area=areaStr(a); } }
         devDraw();
     });
-    const end=()=>{ const h=DV.drag; if(!h) return; DV.drag=null;
+    const end=e=>{
+        PT.delete(e.pointerId); const h=DV.drag; if(!h) return;
+        if(h.t==="pinch"){ if(!PT.size) DV.drag=null; return; }
+        DV.drag=null; c.style.cursor="";
+        if(h.t==="pan"){ if(!h.moved && DV.draw && e.type==="pointerup"){ const p=pos(e); DV.drawPts.push(devXZ(p[0], p[1])); devDraw(); } return; }
+        finish(h);
+    };
+    function finish(h){   // 印を 動かし 終わった 時：保存して 反映
         if(h.t==="start" || h.t==="sign" || h.t==="startDir"){ const s=startPose(); devStartSet(s.x, s.z, s.dir); devCfgApply("startPos"); return; }
         if(h.t==="vp"){ CFG.viewpoints=vpsText(); devCfgSave(); devCfgTable(); devCfgApply("viewpoints"); return; }
-        devSaveSpots(); buildSpots(); devTable(); devDraw(); };
+        devSaveSpots(); buildSpots(); devTable(); devDraw();
+    }
     c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
-    addEventListener("resize", ()=>devDraw());
+    c.addEventListener("wheel", e=>{   // ホイール：なめらかに（1目盛りで 約1.26倍）。パネルを スクロール中は 地図を 動かさない
+        if(performance.now()-(GM.scrollT||0)<500) return;
+        e.preventDefault();
+        const px=e.deltaY*(e.deltaMode===1 ? 33 : e.deltaMode===2 ? 400 : 1);
+        zoomAt(pos(e), 2**Math.max(-0.6, Math.min(0.6, -px/(e.ctrlKey ? 100 : 300))));
+    }, { passive:false });
+    $("dvIn").onclick=()=>zoomAt([c.width/2, c.height/2], 2); $("dvOut").onclick=()=>zoomAt([c.width/2, c.height/2], 0.5);
+    $("dvFit").onclick=()=>{ DV.view=null; DV.fitB=null; devDraw(); };
+    addEventListener("resize", ()=>{ devDraw(); });
 }
 
 boot().catch(e=>{ console.error(e); $("stErr").textContent="起動できませんでした（"+((e && e.message) || e)+"）。"; });
