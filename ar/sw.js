@@ -1,17 +1,13 @@
 /* 越前国府発掘プロジェクトAR：つながらない所でも開けるように、読み込んだファイルを端末に保存する
- *   lib（three.js・model-viewer）…… 保存した物を先に使う（中身は版ごとに固定）
- *   data（遺構・出土品・画像）……… 保存した物を先に使う（index.html の「データを読み込み直す」で 消して 読み直す）
- *   CSV・ページ本体 ……………………… 新しい方を先に読み、つながらない時は保存した物
- *   遺構の 元の GLB（sw.js?site= の URL）は 保存しない（大きいので、軽くした物を index.html が 保存する）
+ *   lib（three.js・model-viewer・meshoptimizer）…… 保存した物を先に使う（中身は版ごとに固定）
+ *   CSV・ページ本体 ……………………………………………… 新しい方を先に読み、つながらない時は保存した物
+ *   遺構・出土品・画像 …… index.html が 軽くした物を 保存する（元の 大きい データは index.html が no-store で 読むので、ここでは 保存しない）
  * 保存場所の名前は index.html と同じ（ekar-フォルダ名|lib など） */
 const DIR = self.location.pathname.replace(/[^/]*$/, "").replace(/^\/+|\/+$/g, "");
 const PRE = "ekar-" + (DIR ? DIR + "|" : "");
-const Q = new URL(self.location.href).searchParams;
-const SITE = Q.get("site") || "";
-const DATA = PRE + "data", LIB = PRE + "lib", FRESH = PRE + "fresh";
+const LIB = PRE + "lib", FRESH = PRE + "fresh";
 const BASE = new URL("./", self.location.href).href;
 const LIB_HOSTS = ["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@"];
-const SKIP_HOSTS = ["https://cyberjapandata.gsi.go.jp/"];   // 開発パネルの 地図（地理院タイル）は 保存しない
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
@@ -24,11 +20,9 @@ self.addEventListener("activate", e => {
 function kind(req) {
     const u = req.url;
     if (req.mode === "navigate") return "page";
-    if (SKIP_HOSTS.some(h => u.startsWith(h)) || (SITE && u === SITE)) return "";
+    if (req.cache === "no-store" || req.cache === "reload") return "";
     if (u.startsWith(BASE + "lib/") || LIB_HOSTS.some(h => u.startsWith(h))) return "lib";
-    const p = new URL(u).pathname.toLowerCase();
-    if (/\.(glb|gltf|bin|png|jpe?g|webp|ktx2)$/.test(p)) return "data";
-    if (/\.csv$/.test(p)) return "fresh";
+    if (/\.csv$/.test(new URL(u).pathname.toLowerCase())) return "fresh";
     return "";
 }
 async function cacheFirst(req, name) {
@@ -55,7 +49,6 @@ self.addEventListener("fetch", e => {
     if (req.method !== "GET") return;
     const k = kind(req);
     if (k === "lib") e.respondWith(cacheFirst(req, LIB));
-    else if (k === "data") e.respondWith(cacheFirst(req, DATA));
     else if (k === "fresh") e.respondWith(networkFirst(req, FRESH, false));
     else if (k === "page") e.respondWith(networkFirst(req, FRESH, true));
 });
