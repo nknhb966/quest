@@ -529,7 +529,7 @@ textarea.grow{ resize:none; overflow:hidden; }
 key,value,memo
 dataBase,https://nknhb966.github.io/quest/ar/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名はここからの場所）
 siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB。https:// からの URL も書ける）。端末ごとに1回だけ読み込み、画像を小さくし三角形を減らした軽い物を端末に保存して使う
-siteLiteUrl,,遺構の軽量版の GLB（三角形と画像を小さくした物。https:// から、またはファイル名）。書いてある時はこちらを先に読み、読めない時は siteUrl から読みます。空なら siteUrl だけ
+siteLiteUrl,model00_small.glb,遺構の軽量版の GLB（三角形と画像を小さくした物。https:// から、またはファイル名）。書いてある時はこちらを先に読み、読めない時は siteUrl から読みます。空なら siteUrl だけ
 siteMaxTris,300000,遺構モデルの三角形の数の上限。多い時は読み込む時にこの数まで減らす（0・空なら減らさない）
 viewerSiteMaxTris,100000,遺構表示の遺構の三角形の数の上限（AR 用に軽くした遺構からさらに減らして保存する。0・空なら AR と同じ遺構）
 siteTitle,越前国府発掘プロジェクト,概要のタイトルと、遺構表示での遺構の名前
@@ -553,7 +553,7 @@ eyeHeight,1.27,カメラの高さ（m。カメラ映像＋傾きの方式）
 cameraFov,65,カメラの画角：映像の長い辺の方向（度）
 viewpoints,start 8.49 0 0 スタート|side -7 0 0 北|side -3.5 0 0|side 0 0 0|side 3.5 0 0|side 7 0 0 南|top 10 5 0 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は遺構の中の位置（地図と同じ。地図の ▲ をドラッグしても変わる）、y は高さ（m））
 panelSize,1.5,地点の説明カードの高さ（m。はばは高さの約0.69倍）
-cardLabel,越前国府発掘カード,説明カードの左上の名称
+cardLabel,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}カード,説明カードの左上の名称（{漢字|よみ} と書くとふりがなが付きます）
 labelSize,0.145,名札の文字の大きさ（m）
 sphereColorModel,#00ffff,出土品モデルのある地点の球の色
 sphereColorArea,#ffffff,出土品モデルのない地点の球の色
@@ -1206,7 +1206,7 @@ function hidePanel(s){
     if(s.line){ s.g.remove(s.line); s.line.geometry.dispose(); s.line.material.dispose(); s.line=null; }
 }
 /* ===== 説明カード：発掘カードと同じ形（左上＝名称・右上＝番号・まん中＝絵・名前のプレート・下＝説明）
- *   名前＝title、説明＝desc（{漢字|よみ} と書いた所にふりがな）。
+ *   名前＝title、説明＝desc、左上の名称＝cardLabel（{漢字|よみ} と書いた所にふりがな）。
  *   絵＝image の画像（そのまま全体を正方形のわくに入れる。正方形でない時は上下か左右が黒）。
  *       画像がない地点は、出土品モデルを撮った絵／遺構を真上から見て光る範囲を重ねた絵。
  *   右上のアイコン：出土品モデルのある地点＝つぼ、ない地点＝シャベル */
@@ -1241,15 +1241,19 @@ function cdRubyText(c, s, cx, cy, maxW, fw, px, ls, color){   // 1行・真ん�
     let x=-m.w/2; m.segs.forEach(g=>{ cdFont(c,fw,px,ls); c.fillText(g.t, x+g.padL, 0); if(g.r){ cdFont(c,fw,rpx,0); c.fillText(g.r, x+g.padL+(g.bw-g.rw)/2, ry); } x+=g.w; });
     c.restore();
 }
-function cdPlate(c, s, cx, cy, maxW){   // 名前プレートの文字（ふりがながある時は文字を少し小さく下げる）
-    const hasR=/\{[^|{}]+\|[^{}]+\}/.test(s), px=hasR ? 26 : 31, y=hasR ? cy+6 : cy, rpx=px*CARD_RUBY.k;
-    const m=cdMeasure(s,"800",px,1.5,0), k=(m.ext>maxW) ? maxW/m.ext : 1, ry=-px/2-CARD_RUBY.gap-rpx/2;
-    c.save(); c.translate(cx,y); c.scale(k,1); let x=-m.w/2;
+function cdHasRuby(s){ return /\{[^|{}]+\|[^{}]+\}/.test(s); }
+function cdGlowText(c, s, x0, cy, maxW, px, ls, o, left){   // ふち取りと光のある1行（ふりがな付き。maxW を超えたら横に縮める。left なら x0 から左ぞろえ）
+    const rpx=px*CARD_RUBY.k, m=cdMeasure(s,"800",px,ls,0), k=(maxW && m.ext>maxW) ? maxW/m.ext : 1, ry=-px/2-CARD_RUBY.gap-rpx/2;
+    const ro={ color:o.color, outline:[o.outline[0]*0.72, o.outline[1]] };
+    c.save(); c.translate(x0,cy); c.scale(k,1); let x=left ? 0 : -m.w/2;
     m.segs.forEach(g=>{ const gx=x+g.padL+g.bw/2;
-        cdFont(c,"800",px,1.5); cdText(c, g.t, gx, 0, 0, { color:"#fff1b8", outline:[4.2,"#3b1d02"], glow:[10,"rgba(255,190,60,.75)"] });
-        if(g.r){ cdFont(c,"800",rpx,0); cdText(c, g.r, gx, ry, 0, { color:"#fff1b8", outline:[3,"#3b1d02"] }); }
+        cdFont(c,"800",px,ls); cdText(c, g.t, gx, 0, 0, o);
+        if(g.r){ cdFont(c,"800",rpx,0); cdText(c, g.r, gx, ry, 0, ro); }
         x+=g.w; });
     c.restore();
+}
+function cdPlate(c, s, cx, cy, maxW){   // 名前プレートの文字（ふりがながある時は文字を少し小さく下げる）
+    const r=cdHasRuby(s); cdGlowText(c, s, cx, r ? cy+6 : cy, maxW, r ? 26 : 31, 1.5, { color:"#fff1b8", outline:[4.2,"#3b1d02"], glow:[10,"rgba(255,190,60,.75)"] });
 }
 function cdWrap(s, fw, px, ls, maxW){   // 幅 maxW で行に分ける（{漢字|よみ} は分けない・行の頭に、。などを置かない）
     const units=[]; cdSegs(s).forEach(g=>{ if(g.r) units.push("{"+g.t+"|"+g.r+"}"); else for(const ch of g.t) units.push(ch); });
@@ -1303,8 +1307,8 @@ function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art�
     c.beginPath(); cdRR(c,px-2.5,py-2.5,pw+5,ph+5,20.5); c.fillStyle="#f0c050"; c.fill();
     c.beginPath(); cdRR(c,px,py,pw,ph,18); c.fillStyle=cdGrad(c,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); c.fill();
     cdText(c, no, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
-    const lx=30+E; cdFont(c,"800",22,1);
-    cdText(c, String(CFG.cardLabel||""), lx, py+ph/2+1, px-lx-12, { align:"left", color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] });
+    const lx=30+E, lab=String(CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
+    cdGlowText(c, lab, lx, py+ph/2+1+(lr ? 5 : 0), px-lx-12, lr ? 19 : 22, 1, { color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] }, true);
     // 絵のわく
     const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
     c.beginPath(); cdRR(c,X0,Y0,A,A,16); c.fillStyle="#ffd86a"; c.fill();
@@ -2754,7 +2758,7 @@ function devList(){
     const t=$("dvTbl"); if(!t || $("devModal").hidden) return;
     $("dvSpotsSrc").textContent="今使っている値："+SPOTS_SRC;
     t.innerHTML="<tr>"+DV_LIST.map(c=>"<th>"+c[1]+"</th>").join("")+"</tr>"+SPOT_ROWS.map((o,i)=>"<tr data-i='"+i+"'"+(i===DV.sel ? " class='sel'" : "")+">"
-        +DV_LIST.map(c=>"<td"+(c[0]==="no" ? " class='n'" : "")+">"+(String(o[c[0]]||"").trim() ? esc(o[c[0]]) : "<span class='mut'>－</span>")+"</td>").join("")+"</tr>").join("");
+        +DV_LIST.map(c=>"<td"+(c[0]==="no" ? " class='n'" : "")+">"+(String(o[c[0]]||"").trim() ? esc(c[0]==="title" ? rubyPlain(o.title) : o[c[0]]) : "<span class='mut'>－</span>")+"</td>").join("")+"</tr>").join("");   // 一覧のカードの名前は、ふりがなを除いて出す
     t.querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click", ()=>devSelect(parseInt(tr.dataset.i,10))));
 }
 function devForm(){
