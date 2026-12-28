@@ -83,6 +83,18 @@ button:disabled{ cursor:default; opacity:.45; }
 .x{ position:absolute; right:6px; top:2px; border:0; background:none; font-size:30px; color:#888; line-height:1; padding:6px 10px; }
 #ovTitle, .pvOv .ovT{ font-weight:700; padding-right:34px; }
 #ovDesc, .pvOv .ovD{ white-space:pre-line; line-height:2; }
+@media (min-width:700px){   /* パソコンなど広い画面：1行が長くなるので、文字を少し大きく、行の間と余白を広くする */
+  #ovModal .mbox{ padding:28px 36px 32px; }
+  #ovTitle{ font-size:19px; }
+  #ovSub{ margin:6px 0 16px; }
+  #ovDesc{ font-size:17px; line-height:2.4; }
+  #ovImg{ padding-top:16px; }
+}
+.ovPvFrame.pc .pvOv{ padding:28px 36px 32px; }   /* 開発パネルの見え方（パソコン）も同じにする */
+.ovPvFrame.pc .pvOv .ovT{ font-size:19px; }
+.ovPvFrame.pc .pvOv .ovS{ margin:6px 0 16px; }
+.ovPvFrame.pc .pvOv .ovD{ font-size:17px; line-height:2.4; }
+.ovPvFrame.pc .pvOv img{ padding-top:16px; }
 #ovImg, .pvOv img{ width:100%; height:auto; padding-top:8px; }
 #ovUrl, .pvOv a{ display:block; margin-top:10px; }
 /* ふりがな：読みは漢字の上のまん中に置き、長い時はとなりのかなの上へはみ出す（はみ出せない分だけ漢字の左右を空ける。rubyHtml） */
@@ -2031,13 +2043,16 @@ function mvItems(){
     SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:d.title, url:d.model, desc:d.desc }));
     return items;
 }
+/* AR の最中（Android の WebXR・iPhone などのカメラ映像＋傾き）は、遺構表示からもう一つの AR（AR クイックルック・シーンビューアー）を始めない
+ * （カメラを取り合って、戻った時に AR のカメラが止まることがあるため。画面だけはカメラを使わないので始められる） */
+function arBusy(){ return renderer.xr.isPresenting || (AR.on && AR.backend!=="screen"); }
 let MV_TOK=0, MV_URL="";   // MV_URL：今 model-viewer に渡している blob: の URL
 function mvDrop(){ $("mv").removeAttribute("src"); if(MV_URL){ URL.revokeObjectURL(MV_URL); MV_URL=""; } }
 /* single：AR の名札から開いた時（その出土品だけを出す。ほかの物には切りかえられない） */
 async function openModel(no, single){
     const items=mvItems(), it=items.find(x=>x.no===no) || items[0];
     openModal("mvModal");
-    $("mvTitle").innerHTML=rubyHtml(it.title); $("mvDesc").innerHTML=rubyHtml(it.desc); $("mvArNote").hidden=!renderer.xr.isPresenting;
+    $("mvTitle").innerHTML=rubyHtml(it.title); $("mvDesc").innerHTML=rubyHtml(it.desc); $("mvArNote").hidden=!arBusy();
     const list=$("mvList"); list.innerHTML=""; list.hidden=!!single;
     if(!single){
         items.forEach(x=>{ const b=document.createElement("button"); b.textContent=x.no===0 ? "遺構" : rubyPlain(x.title); b.classList.toggle("on", x===it); b.addEventListener("click", ()=>{ if(x!==it) openModel(x.no); }); list.appendChild(b); });
@@ -2051,7 +2066,7 @@ async function openModel(no, single){
     if(tok!==MV_TOK || $("mvModal").hidden) return;
     if(!buf){ msg.textContent="モデルを読み込めませんでした。"; return; }
     const mv=$("mv");
-    if(renderer.xr.isPresenting) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
+    if(arBusy()) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
     mv.alt=rubyPlain(it.title);
     mv.onload=()=>{ if(tok===MV_TOK) msg.textContent=""; }; mv.onerror=()=>{ if(tok===MV_TOK) msg.textContent="モデルを読み込めませんでした。"; };
     MV_URL=URL.createObjectURL(new Blob([buf], { type:GLB_T })); buf=null;
