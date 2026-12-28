@@ -433,10 +433,12 @@ textarea.grow{ resize:none; overflow:hidden; }
       <p class="small lead">遺構の GLB と、置き方（向き・ずらし・大きさ・高さ）を決めます。斜めにならないように、③の地図で確かめながら直します。<button class="q" aria-label="くわしく">？</button></p>
       <div class="qa small" hidden>向き（siteHeading）は、元の GLB の奥（-z）を地図の上から右回りに何度回すか（度）、ずらし（sitePos）は遺構だけを動かす量（m）です。直した後に「再読込み」と出た項目は、下の「🔄 ページを読み込み直す」で反映します。</div>
       <div class="cfGrid" data-fields="siteUrl siteLiteUrl siteHeading sitePos:0,2 siteScale"></div>
-      <h4>高さ（地面・遺構・QRコード）</h4>
-      <p class="small">体験の高さは、この3つで決まります。横からの絵で確かめながら合わせます。<button class="q" aria-label="くわしく">？</button></p>
-      <div class="qa small" hidden>地面の高さ（groundHeight）は、遺構の中で立つ地面がどの高さかで、変えると遺構・球・出土品・名札・説明カード・光る範囲・視点が全部一緒に上下します。遺構の上下（sitePos の y）は遺構だけを上下させます。QRコードの高さ（qrHeight）は地面から QR コードまでの高さで、iPhone などのカメラ映像＋傾きの方式と床を測れない Android では、AR を始めた時のスマートフォンの高さ（目線）として使います。Android の WebXR は、端末が床を測ります。</div>
-      <div class="cfGrid" data-fields="groundHeight sitePos:1 qrHeight"></div>
+      <h4>高さ（今の地面・遺構面・QRコード）</h4>
+      <p class="small">高さは、今の地面（0m）から測ります。横からの絵で確かめながら合わせます。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>今の地面は、掘る前（埋め戻した後）の地面で、人と看板が立つ地面です。高さはここを0mとして測ります。遺構面の深さ（surfaceDepth）は、今の地面から、掘った後の遺構面（遺構検出面）までの深さです（m。下が＋）。「📏 遺構面を線に合わせる」を押すと、遺構モデルのいちばん広い平らな面がこの深さに来るように、遺構の上下（sitePos の y）を決めます。そのあと±で細かく直せます。QRコードの高さ（qrHeight）は今の地面から QR コードまでの高さで、iPhone などのカメラ映像＋傾きの方式と床を測れない Android では、AR を始めた時のスマートフォンの高さ（目線）として使います。Android の WebXR は、端末が床を測ります。全体の上下（heightAdjust）は、遺構・球・出土品・名札・説明カード・光る範囲・視点を全部一緒に上下させる微調整で（上が＋）、ふだんは0です。地点を置いた後に、現地で全体が浮いて・沈んで見える時に使います。</div>
+      <div class="cfGrid" data-fields="surfaceDepth sitePos:1 qrHeight heightAdjust"></div>
+      <div class="row"><button class="btn2" id="dvSurf">📏 遺構面を線に合わせる</button></div>
+      <p class="small" id="dvSurfMsg"></p>
       <div class="stepRow" id="dvStep"><span>－＋の刻み</span><button class="btn2" data-stp="0">細かく</button><button class="btn2" data-stp="1">ふつう</button><button class="btn2" data-stp="2">大きく</button><span class="small" id="dvStepTxt"></span></div>
       <p class="small" id="dvSitePvMsg">遺構を読み込むと、ここに小さな絵が出ます。</p>
       <p class="small" id="dvSiteSrc" hidden></p>
@@ -504,9 +506,9 @@ textarea.grow{ resize:none; overflow:hidden; }
         <div class="spForm" id="dvForm"></div>
       </div>
       <div class="tabBody" data-mt="sign">
-        <div class="stRow" id="dvStRow">📷 スタート地点 <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>地面の高さ <input id="dvStH" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
+        <div class="stRow" id="dvStRow">📷 スタート地点 <label>x <input id="dvStX" inputmode="decimal"></label><label>z <input id="dvStZ" inputmode="decimal"></label><label>むき <input id="dvStDir" inputmode="decimal">°</label></div>
         <p class="small">📷 は看板の正面約1mの立つ位置、むきは看板を向く方向（地図の上＝0°・右＝90°の右回り）です。<button class="q" aria-label="くわしく">？</button></p>
-        <div class="qa small" hidden>🪧 をドラッグすると 📷 ごと動きます。地面の高さ（groundHeight）は①の「地面の高さ」と同じ値で、大きくすると遺構・球・出土品・名札・説明カード・光る範囲・視点が全部一緒に下がって見えます。⑤の「📌 今の置き方を設定にする」でも決め直せます。</div>
+        <div class="qa small" hidden>🪧 をドラッグすると 📷 ごと動きます。⑤の「📌 今の置き方を設定にする」でも決め直せます。</div>
       </div>
       <div class="tabBody" data-mt="vp">
         <div class="tblWrap"><table class="tbl" id="dvVps"></table></div>
@@ -537,7 +539,7 @@ textarea.grow{ resize:none; overflow:hidden; }
 
       <details class="dvSec" data-sec="place"><summary><b class="no">5</b>📌 現地で合わせる<span class="badge" id="bdPlace"></span></summary>
       <p class="small lead">現地で「現地として表示」を始め、遺構を実際の場所に重ねてから押すと、スタート地点と向きを決め直します。<button class="q" aria-label="くわしく">？</button></p>
-      <div class="qa small" hidden>看板の正面約1mに立って看板を向き、「📍 現地として表示」を始めます。左下のスティック（移動）と、画面の右半分をなぞる操作（左右＝向き・上下＝高さ）で遺構を実際の場所に重ねてから「📌 今の置き方を設定にする」を押してください。その時の見え方から、スタート地点（startPos の x z）と地面の高さ（groundHeight）と看板を向く方向（startDir）を決め直します。③の看板タブでも直せます。</div>
+      <div class="qa small" hidden>看板の正面約1mに立って看板を向き、「📍 現地として表示」を始めます。左下のスティック（移動）と、画面の右半分をなぞる操作（左右＝向き・上下＝高さ）で遺構を実際の場所に重ねてから「📌 今の置き方を設定にする」を押してください。その時の見え方から、スタート地点（startPos の x z）と全体の上下（heightAdjust）と看板を向く方向（startDir）を決め直します。③の看板タブでも直せます。</div>
       <button class="btn2" id="dvPlace" style="width:100%" disabled>📌 今の置き方を設定にする</button>
       <p class="small" id="dvPlaceMsg"></p>
       <h4>AR の見え方</h4>
@@ -597,13 +599,14 @@ siteBearing,,看板を向く方向（地図の矢印）の方位。北＝0・東
 siteGeo,35.905512 136.166730 0,遺構の実際の場所：遺構の基準点（遺構の中の x＝0・z＝0の点。開発パネルの地図の ✛）の緯度経度と、地図の上（遺構の中の -z）の方位（度。北＝0・東＝90）。開発パネルの地理院地図で写真に重ねて合わせる（地図の北の矢印に使う。AR の合わせ方には使わない）
 startPos,-6 15,スタート地点：看板の正面約1mの立つ位置。遺構の中の x z（m。開発パネルの地図の 📷。🪧 はその1m先）
 startDir,0,看板を向く方向（度。地図の上＝0・右＝90の右回り。地図の矢印）
-sitePos,0 0 0,遺構モデルだけのずらし：x y z（m。ふつうは0 0 0。y は遺構だけの上下で、球・名札・説明カードなどは動かない。全部を上下させる時は groundHeight）
+sitePos,0 -1.07 0,遺構モデルだけのずらし：x y z（m）。y は遺構だけの上下で、球・名札・説明カードなどは動かない。開発パネル①の「📏 遺構面を線に合わせる」でも決められる
 siteHeading,70,遺構モデルの向き：元の GLB の奥（-z）を、地図の上から右回りに回す角度（度）。siteGeo の方位が0なら、北から右回りの角度（オープンデータの heading）と同じ
 siteScale,1,遺構モデルの倍率
-groundHeight,0.5,地面の高さ：遺構の中で、立つ地面がどの高さか（m）。大きくすると、遺構・球・出土品・名札・説明カード・光る範囲・視点が全部一緒に下がって見える（開発パネルの⑤の 📌 でも決め直せる）
-qrHeight,1.27,QRコードの高さ：地面から看板の QR コードまでの高さ（m）。iPhone などのカメラ映像＋傾きの方式と、床を測れない Android では、AR を始めた時のスマートフォンの高さ（目線）として使う。パソコンの画面で見る時の目の高さにも使う
+surfaceDepth,0,遺構面の深さ：今の地面（掘る前・埋め戻した後の地面。人と看板が立つ地面）から、掘った後の遺構面（遺構検出面）までの深さ（m。下が＋）。開発パネル①の「📏 遺構面を線に合わせる」で、遺構モデルのいちばん広い平らな面をこの深さに合わせる
+qrHeight,1.27,QRコードの高さ：今の地面から看板の QR コードまでの高さ（m）。iPhone などのカメラ映像＋傾きの方式と、床を測れない Android では、AR を始めた時のスマートフォンの高さ（目線）として使う。パソコンの画面で見る時の目の高さにも使う
+heightAdjust,0,全体の上下（微調整）：遺構・球・出土品・名札・説明カード・光る範囲・視点を全部一緒に上下させる量（m。上が＋。ふだんは0）。地点を置いた後に、現地で全体が浮いて・沈んで見える時に使う。開発パネルの⑤の 📌 でも決め直せる
 cameraFov,65,カメラの画角：映像の長い辺の方向（度）
-viewpoints,start 0 0.5 8.49 スタート|side 0 0.5 -7 北|side 0 0.5 -3.5|side 0 0.5 0|side 0 0.5 3.5|side 0 0.5 7 南|top 0 5.5 10 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は遺構の中の位置（地図と同じ。地図の ▲ をドラッグしても変わる）、y は立つ所の高さ（遺構の中の高さ。m。ふつうは groundHeight と同じ））
+viewpoints,start 0 0 8.49 スタート|side 0 0 -7 北|side 0 0 -3.5|side 0 0 0|side 0 0 3.5|side 0 0 7 南|top 0 5 10 上空,視点のボタン（種類 x y z 名前。| で区切る。種類：start＝はじめの大きな丸・side＝右の列・top＝上。x z は遺構の中の位置（地図と同じ。地図の ▲ をドラッグしても変わる）、y は立つ所の高さ（今の地面からの高さ。m。ふつうは0））
 panelSize,1.5,地点の説明カードの高さ（m。はばは高さの約0.69倍）
 cardLabel,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}カード,説明カードの左上の名称（{漢字|よみ} と書くとふりがなが付きます）
 labelSize,0.145,名札の文字の大きさ（m）
@@ -621,22 +624,22 @@ dataUrl,https://github.com/echizencity/opendata/tree/main/kokufu2023,出典の U
 <!-- 地点の既定値（ar_spots.csv が読めない時に使う。形は ar_spots.csv と同じ） -->
 <script type="text/csv" id="defSpots">
 no,name,title,model,x,y,z,image,panel,labels,area,desc
-1,区画溝,{区画|くかく}{溝|みぞ},,0.5,1.3,1.5,image01.jpeg,2.5 1.2 0 270,0.5 1.3 1.9 270,poly -3.1 1.15 -3.1 2.65 2.7 2.25 2.7 0.75 y=0.7,{国府|こくふ}{関連|かんれん}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}がある。{全景|ぜんけい}データは{掘|ほ}り{下|さ}げ{前|まえ}で、{掘|ほ}り{下|さ}げ{後|ご}はこのような{溝|みぞ}になる
-2,土師器,{土師器|はじき},model02.glb,-1.8,1.3,2.2,,-1.6 1.2 -0.04 90,-1.8 1.3 1.8 90,,この{区画|くかく}{溝|みぞ}からは{土師器|はじき}のお{椀|わん}が{出土|しゅつど}している
-3,溝,{溝|みぞ},,0.5,1.3,4.1,,2.5 1.2 0 270,0.5 1.3 4.3 270,poly -3.1 3.625 -3.1 4.375 2.7 4.375 2.7 3.625 y=0.7,{東西|とうざい}に{走|はし}る{溝|みぞ}。{用途|ようと}は{不明|ふめい}
-4,緑釉陶器,{緑釉陶器|りょくゆうとうき}（{三足盤|さんそくばん}）,model04.glb,-2.2,1.3,4.3,image04.jpeg,-1.2 1.2 -0.9 90,-2.2 1.3 3.8 90,,{盤|ばん}に{三|みっ}つの{足|あし}がついた{器種|きしゅ}。{愛知県|あいちけん}にある{猿投窯|さなげよう}で{作|つく}られたもの
-5,井戸,{井戸|いど},,0.5,1.3,-0.5,,2.5 1.2 0 270,0.9 1.3 -0.5 270,,{近世|きんせい}{以降|いこう}の{井戸|いど}。{井戸|いど}{内|ない}は{水|みず}をくみ{上|あ}げる{際|さい}に{使用|しよう}されてた{鉄製|てつせい}の{筒|つつ}がある
-6,井戸,{井戸|いど},,0,1.3,-3.3,,3 1.2 0 270,0 1.3 -2.8 270,,{江戸期|えどき}の{井戸|いど}。{木枠|きわく}が{残|のこ}っており{陶磁器|とうじき}や{越前焼|えちぜんやき}などの{遺物|いぶつ}が{出土|しゅつど}した
-7,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,-0.5,1.3,2,,-2.9 1.2 -1.08 90,-0.5 1.3 2.8 270,,{楕円形|だえんけい}の{土坑|どこう}。{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
-8,土坑（中世）,{土坑|どこう}（{中世|ちゅうせい}）,,-1.7,1.3,7.1,,-1.7 1.2 1.26 90,-2.1 1.3 7.1 90,,ここからは{土師器|はじき}（{赤|あか}い{皿|さら}のこと）が{重|かさ}なって{出土|しゅつど}している
-9,土師器,{灯明皿|とうみょうざら}（{土師器|はじき}）,model09.glb,-1.8,1.3,6.5,,-1.6 1.2 0.62 90,-2 1.3 6.1 90,,{土師皿|はじざら}。{皿|さら}の{縁|ふち}に{炭化物|たんかぶつ}が{付着|ふちゃく}しており、{灯明皿|とうみょうざら}として{使|つか}われていたものと{思|おも}われる
-10,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,-3.1,1.3,-7.1,,-0.3 1.2 -1.02 90,-2.9 1.3 -7.6 90,,{調査区|ちょうさく}{北西|ほくせい}{隅|ぐう}に{位置|いち}している{土坑|どこう}。{残存率|ざんぞんりつ}の{高|たか}い{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
-11,須恵器,{須恵器|すえき}（{杯身|つきみ}・{杯蓋|つきぶた}）,model11.glb,-2.7,1.3,-6.9,,-0.7 1.2 0.02 90,-2.7 1.3 -7.25 90,,1200{度|ど}の{高温|こうおん}で{焼成|しょうせい}して{作|つく}られた{器|うつわ}。{高台|こうだい}のつかない{杯身|つきみ}と、つまみのある{杯蓋|つきぶた}がほぼ{完形|かんけい}の{状態|じょうたい}で{出土|しゅつど}した
-12,土師器,{土師器|はじき}（{暗文|あんもん}{土器|どき}）,model12.glb,-2.45,1.3,-6.65,image12.jpeg,-0.95 1.2 1.01 90,-2.45 1.3 -7 90,,{内外面|ないがいめん}をヘラで{磨|みが}いている{土師器|はじき}。{金属器|きんぞくき}を{模|も}しているもの
-13,柱穴（平安時代）,{柱穴|ちゅうけつ}（{平安|へいあん}{時代|じだい}）,,-1.45,1.15,5.2,,-1.95 1.35 -0.56 90,-1.35 1.15 4.5 90,,{須恵器|すえき}の{蓋|ふた}が{完形|かんけい}で{出土|しゅつど}した{柱穴|ちゅうけつ}。{須恵器|すえき}の{年代|ねんだい}から、{平安|へいあん}{時代|じだい}の{柱穴|ちゅうけつ}と{思|おも}われる
-14,須恵器,{須恵器|すえき}（{蓋|ふた}）,model14.glb,-1.45,1.3,5.2,,-1.95 1.2 0.68 90,-1.55 1.3 4.8 90,,{白色|はくしょく}の{須恵器|すえき}。{通常|つうじょう}より{焼|や}きが{甘|あま}かったため、{灰色|はいいろ}ではなく{白色|はくしょく}に{仕上|しあ}がっている。{完形|かんけい}で{出土|しゅつど}
-15,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,2.1,1.3,-6.1,image15.jpeg,0.9 1.2 0 270,-0.2 1.3 -6.9 270|-2.9 1.3 -5.4 90|2.1 1.3 -6.4 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
-16,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,0.8,1.3,7.6,image16.jpeg,2.2 1.2 0 270,0.8 1.3 7.3 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
+1,区画溝,{区画|くかく}{溝|みぞ},,0.5,0.8,1.5,image01.jpeg,2.5 1.2 0 270,0.5 0.8 1.9 270,poly -3.1 1.15 -3.1 2.65 2.7 2.25 2.7 0.75 y=-0.37,{国府|こくふ}{関連|かんれん}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}がある。{全景|ぜんけい}データは{掘|ほ}り{下|さ}げ{前|まえ}で、{掘|ほ}り{下|さ}げ{後|ご}はこのような{溝|みぞ}になる
+2,土師器,{土師器|はじき},model02.glb,-1.8,0.8,2.2,,-1.6 1.2 -0.04 90,-1.8 0.8 1.8 90,,この{区画|くかく}{溝|みぞ}からは{土師器|はじき}のお{椀|わん}が{出土|しゅつど}している
+3,溝,{溝|みぞ},,0.5,0.8,4.1,,2.5 1.2 0 270,0.5 0.8 4.3 270,poly -3.1 3.625 -3.1 4.375 2.7 4.375 2.7 3.625 y=-0.37,{東西|とうざい}に{走|はし}る{溝|みぞ}。{用途|ようと}は{不明|ふめい}
+4,緑釉陶器,{緑釉陶器|りょくゆうとうき}（{三足盤|さんそくばん}）,model04.glb,-2.2,0.8,4.3,image04.jpeg,-1.2 1.2 -0.9 90,-2.2 0.8 3.8 90,,{盤|ばん}に{三|みっ}つの{足|あし}がついた{器種|きしゅ}。{愛知県|あいちけん}にある{猿投窯|さなげよう}で{作|つく}られたもの
+5,井戸,{井戸|いど},,0.5,0.8,-0.5,,2.5 1.2 0 270,0.9 0.8 -0.5 270,,{近世|きんせい}{以降|いこう}の{井戸|いど}。{井戸|いど}{内|ない}は{水|みず}をくみ{上|あ}げる{際|さい}に{使用|しよう}されてた{鉄製|てつせい}の{筒|つつ}がある
+6,井戸,{井戸|いど},,0,0.8,-3.3,,3 1.2 0 270,0 0.8 -2.8 270,,{江戸期|えどき}の{井戸|いど}。{木枠|きわく}が{残|のこ}っており{陶磁器|とうじき}や{越前焼|えちぜんやき}などの{遺物|いぶつ}が{出土|しゅつど}した
+7,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,-0.5,0.8,2,,-2.9 1.2 -1.08 90,-0.5 0.8 2.8 270,,{楕円形|だえんけい}の{土坑|どこう}。{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
+8,土坑（中世）,{土坑|どこう}（{中世|ちゅうせい}）,,-1.7,0.8,7.1,,-1.7 1.2 1.26 90,-2.1 0.8 7.1 90,,ここからは{土師器|はじき}（{赤|あか}い{皿|さら}のこと）が{重|かさ}なって{出土|しゅつど}している
+9,土師器,{灯明皿|とうみょうざら}（{土師器|はじき}）,model09.glb,-1.8,0.8,6.5,,-1.6 1.2 0.62 90,-2 0.8 6.1 90,,{土師皿|はじざら}。{皿|さら}の{縁|ふち}に{炭化物|たんかぶつ}が{付着|ふちゃく}しており、{灯明皿|とうみょうざら}として{使|つか}われていたものと{思|おも}われる
+10,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,-3.1,0.8,-7.1,,-0.3 1.2 -1.02 90,-2.9 0.8 -7.6 90,,{調査区|ちょうさく}{北西|ほくせい}{隅|ぐう}に{位置|いち}している{土坑|どこう}。{残存率|ざんぞんりつ}の{高|たか}い{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
+11,須恵器,{須恵器|すえき}（{杯身|つきみ}・{杯蓋|つきぶた}）,model11.glb,-2.7,0.8,-6.9,,-0.7 1.2 0.02 90,-2.7 0.8 -7.25 90,,1200{度|ど}の{高温|こうおん}で{焼成|しょうせい}して{作|つく}られた{器|うつわ}。{高台|こうだい}のつかない{杯身|つきみ}と、つまみのある{杯蓋|つきぶた}がほぼ{完形|かんけい}の{状態|じょうたい}で{出土|しゅつど}した
+12,土師器,{土師器|はじき}（{暗文|あんもん}{土器|どき}）,model12.glb,-2.45,0.8,-6.65,image12.jpeg,-0.95 1.2 1.01 90,-2.45 0.8 -7 90,,{内外面|ないがいめん}をヘラで{磨|みが}いている{土師器|はじき}。{金属器|きんぞくき}を{模|も}しているもの
+13,柱穴（平安時代）,{柱穴|ちゅうけつ}（{平安|へいあん}{時代|じだい}）,,-1.45,0.65,5.2,,-1.95 1.35 -0.56 90,-1.35 0.65 4.5 90,,{須恵器|すえき}の{蓋|ふた}が{完形|かんけい}で{出土|しゅつど}した{柱穴|ちゅうけつ}。{須恵器|すえき}の{年代|ねんだい}から、{平安|へいあん}{時代|じだい}の{柱穴|ちゅうけつ}と{思|おも}われる
+14,須恵器,{須恵器|すえき}（{蓋|ふた}）,model14.glb,-1.45,0.8,5.2,,-1.95 1.2 0.68 90,-1.55 0.8 4.8 90,,{白色|はくしょく}の{須恵器|すえき}。{通常|つうじょう}より{焼|や}きが{甘|あま}かったため、{灰色|はいいろ}ではなく{白色|はくしょく}に{仕上|しあ}がっている。{完形|かんけい}で{出土|しゅつど}
+15,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,2.1,0.8,-6.1,image15.jpeg,0.9 1.2 0 270,-0.2 0.8 -6.9 270|-2.9 0.8 -5.4 90|2.1 0.8 -6.4 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
+16,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,0.8,0.8,7.6,image16.jpeg,2.2 1.2 0 270,0.8 0.8 7.3 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
 </script>
 
 <script>/* three.js の読み込み先（import map）
@@ -789,7 +792,7 @@ function vec4(s){ const v=vecN(s,4); if(v) return v; const w=vecN(s,3); return w
 function spotDerive(o){
     let area=null; try{ area=areaParse(o.area); }catch(_){ area=null; }
     return { no:parseInt(o.no,10), name:o.name||"", title:o.title||o.name||"", model:o.model ? dataUrl(o.model) : "", image:o.image ? dataUrl(o.image) : "",
-             pos:[num(o.x,0), num(o.y,startPose().h+0.8), num(o.z,0)], panel:vec4(o.panel), labels:String(o.labels||"").split("|").map(vec4).filter(Boolean), area, desc:o.desc||"" };
+             pos:[num(o.x,0), num(o.y,0.8), num(o.z,0)], panel:vec4(o.panel), labels:String(o.labels||"").split("|").map(vec4).filter(Boolean), area, desc:o.desc||"" };
 }
 
 /* ===== 3D の土台 ===== */
@@ -1099,13 +1102,13 @@ function faceVec(h){ return [Math.sin(h*RAD), -Math.cos(h*RAD)]; }   // 向き �
 function faceRot(h){ return (180-h)*RAD; }   // 名札・カードの向き（表の面が向く方向）→ 回す角度（回す前の表の面は +z）
 /* スタート地点（看板の前。遺構の中の x z）と看板を向く方向（startDir）から、
  * スタート地点に立ってその方向を向いた時の遺構の置き方を決める（向いている方向がこの 3D の -z）。
- * h は地面の高さ（groundHeight。遺構の中の y）で、遺構・球・名札・説明カード・光る範囲・視点を全部一緒に -h 動かす */
-function startPose(){ const p=cv("startPos",[0.5,15]); return { x:p[0], z:p[1], h:cn("groundHeight",0), dir:cn("startDir",0) }; }
+ * 遺構の中の y＝0が今の地面（人と看板が立つ地面）。dy は全体の上下（heightAdjust。上が＋）で、遺構・球・名札・説明カード・光る範囲・視点を全部一緒に動かす */
+function startPose(){ const p=cv("startPos",[0.5,15]); return { x:p[0], z:p[1], dy:cn("heightAdjust",0), dir:cn("startDir",0) }; }
 function startStr(s){ const r=v=>String(Math.round(v*100)/100); return r(s.x)+" "+r(s.z); }
 function containerRotOf(dir){ return dir*RAD; }
 function placeContainerDefault(){
     const s=startPose(), t=containerRotOf(s.dir), c=Math.cos(t), n=Math.sin(t);
-    container.position.set(-(s.x*c+s.z*n), -s.h, -(s.z*c-s.x*n)); container.rotation.set(0, t, 0); container.scale.setScalar(1);
+    container.position.set(-(s.x*c+s.z*n), s.dy, -(s.z*c-s.x*n)); container.rotation.set(0, t, 0); container.scale.setScalar(1);
 }
 function placeSite(){   // siteHeading：元の GLB の -z を、地図の上から右回りに何度回すか
     const s=ASSETS.site; if(!s) return; HMAP=null; const p=cv("sitePos",[0,0,0]); s.position.set(p[0],p[1],p[2]); s.rotation.set(0, -cn("siteHeading",70)*RAD, 0); s.scale.setScalar(cn("siteScale",1));
@@ -1540,10 +1543,22 @@ function groundAt(x, z){   // 遺構モデルの地面の高さ（遺構の中�
     const h=_ray.intersectObject(ASSETS.site, true)[0];
     return h ? container.worldToLocal(h.point.clone()).y : null;
 }
-function areaBase(ol){   // 自動の底の高さ：ふちの点と中心で遺構の地面を真上から調べて、いちばん低い所（見つからない時は立つ地面から0.3m）
+/* 遺構のいちばん広い平らな面（遺構面と見なす）の高さ（遺構の中の y。見つからない時は null）：
+ * 地面の高さの地図の高さを2cm刻みで数え、はば10cmの中にいちばん多く入る所を選んで、その中の平均にする */
+function siteSurface(){
+    const m=heightMap(); if(!m) return null;
+    const u=m.buf, ys=[]; for(let k=0; k<u.length; k+=4) if(u[k+3]) ys.push(m.y0+(u[k]/255+u[k+1]/65025+u[k+2]/16581375)*(m.y1-m.y0));
+    if(ys.length<50) return null;
+    const S=0.02, R=2, n=Math.ceil((m.y1-m.y0)/S)+1, c=new Float64Array(n);
+    ys.forEach(y=>{ c[Math.max(0, Math.min(n-1, Math.floor((y-m.y0)/S)))]++; });
+    let best=-1, bi=0; for(let i=0; i<n; i++){ let t=0; for(let j=Math.max(0, i-R); j<=Math.min(n-1, i+R); j++) t+=c[j]; if(t>best){ best=t; bi=i; } }
+    const a=m.y0+(bi-R)*S, b=m.y0+(bi+R+1)*S; let sum=0, k=0; ys.forEach(y=>{ if(y>=a && y<b){ sum+=y; k++; } });
+    return k ? sum/k : null;
+}
+function areaBase(ol){   // 自動の底の高さ：ふちの点と中心で遺構の地面を真上から調べて、いちばん低い所（見つからない時は遺構面）
     let base=Infinity; const cx=ol.reduce((a,q)=>a+q[0],0)/ol.length, cz=ol.reduce((a,q)=>a+q[1],0)/ol.length;
     ol.concat([[cx,cz]]).forEach(q=>{ const y=groundAt(q[0], q[1]); if(y!=null) base=Math.min(base, y); });
-    const g=startPose().h; return Number.isFinite(base) ? Math.max(g-1.5, Math.min(g+2, base)) : g+0.3;
+    const g=-cn("surfaceDepth",0); return Number.isFinite(base) ? Math.max(g-1.5, Math.min(g+2, base)) : g;
 }
 function buildArea(s){
     const ol=areaOutline(s.d); if(!ol || ol.length<3) return null;
@@ -1621,7 +1636,7 @@ function moveTick(now){
     MOVE.obj.position.lerpVectors(MOVE.from, MOVE.to, ease(k));
     if(k>=1) MOVE=null;
 }
-function siteCenter(){ container.updateMatrixWorld(true); return container.localToWorld(new THREE.Vector3(0, startPose().h+0.5, 0.6)); }
+function siteCenter(){ container.updateMatrixWorld(true); return container.localToWorld(new THREE.Vector3(0, 0.5, 0.6)); }
 
 /* ===== 向きと方位 ===== */
 const _q0=new THREE.Quaternion(), _q1=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2), _zee=new THREE.Vector3(0,0,1), _eul=new THREE.Euler(), _qa=new THREE.Quaternion();
@@ -1686,7 +1701,7 @@ let ORBIT=null, XR_OK=false;
 const video=$("camVideo");
 function anywhereLayout(){   // どこでも：1/1は現地と同じ置き方、小さくする時は目の前の床に置く
     placeContainerDefault();
-    if(AR.mode==="anywhere" && AR.scale>1){ container.position.set(0, -startPose().h/AR.scale, -(10/AR.scale+1)); container.scale.setScalar(1/AR.scale); }
+    if(AR.mode==="anywhere" && AR.scale>1){ container.position.set(0, startPose().dy/AR.scale, -(10/AR.scale+1)); container.scale.setScalar(1/AR.scale); }
 }
 function enter(backend, mode, scale){
     AR.on=true; AR.backend=backend; AR.mode=mode; AR.scale=scale||1;
@@ -1810,7 +1825,7 @@ function xrPlace(){   // どこでも（WebXR）：タップした床に、遺�
     if(ret && ret.visible) p=ret.getWorldPosition(new THREE.Vector3());
     else { const c=camWorldPos(); p=new THREE.Vector3(c.x+Math.sin(h*RAD)*1.5, rig.position.y-AR.rigY0, c.z-Math.cos(h*RAD)*1.5); }
     world.position.copy(p); world.rotation.set(0, -h*RAD, 0);
-    container.position.set(0, -startPose().h/AR.scale, 0); container.rotation.set(0, containerRotOf(cn("startDir",0)), 0); container.scale.setScalar(1/AR.scale);
+    container.position.set(0, startPose().dy/AR.scale, 0); container.rotation.set(0, containerRotOf(cn("startDir",0)), 0); container.scale.setScalar(1/AR.scale);
     container.visible=true; AR.needPlace=false; if(ret) ret.visible=false; hint("");
     $("shReset").textContent="↺ 置き直す";
 }
@@ -2385,7 +2400,7 @@ function devStatus(){
         "範囲約"+ns+"×"+ew+"m・遺構"+(g ? "重ねた" : "まだ"),
         n+"地点・カード"+nc+"枚・視点"+VPS.length,
         cut(rubyPlain(CFG.siteTitle||"（タイトルなし）"), 22),
-        "startPos "+String(CFG.startPos||"")+"・地面"+rd2(startPose().h)+"・むき"+String(CFG.startDir||0)+"°"+(b==null ? "" : "・方位"+b+"°"),
+        "startPos "+String(CFG.startPos||"")+"・むき"+String(CFG.startDir||0)+"°"+(startPose().dy ? "・全体の上下"+sgn2(startPose().dy)+"m" : "")+(b==null ? "" : "・方位"+b+"°"),
         !edited ? "直していない" : dirty ? "書き出していない変更あり" : "✓ 書き出した"
     ];
     ["bdSite","bdGeo","bdMap","bdText","bdPlace","bdOut"].forEach((id, i)=>set(id, t[i], i===0 && CFG_RELOAD.some(cfgPending) ? "no" : i===1 ? (g ? "ok" : "no") : i===5 && edited ? (dirty ? "no" : "ok") : ""));
@@ -2453,25 +2468,32 @@ function devInit(){
     $("dvPlace").onclick=()=>{
         if(!placeReady()){ $("dvPlaceMsg").textContent="AR の「現地として表示」の間に押してください。"; return; }
         const v=placeFromView();
-        devStartSet(v.x, v.z, v.dir, v.h); MOVE=null; LOOK.back=null; rig.position.set(0, AR.rigY0, 0); rig.rotation.set(0,0,0);
+        devStartSet(v.x, v.z, v.dir, v.dy); MOVE=null; LOOK.back=null; rig.position.set(0, AR.rigY0, 0); rig.rotation.set(0,0,0);
         placeContainerDefault(); world.position.set(0,0,0); world.rotation.set(0, ALIGN.base, 0);
-        $("dvPlaceMsg").innerHTML="startPos を <span class='val'>"+esc(CFG.startPos)+"</span>、groundHeight（地面の高さ）を <span class='val'>"+esc(CFG.groundHeight)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。⑥で ar_config.csv を書き出してください。";
+        $("dvPlaceMsg").innerHTML="startPos を <span class='val'>"+esc(CFG.startPos)+"</span>、heightAdjust（全体の上下）を <span class='val'>"+esc(CFG.heightAdjust)+"</span>、startDir を <span class='val'>"+esc(CFG.startDir)+"</span> にしました。⑥で ar_config.csv を書き出してください。";
         devDraw();
     };
-    [["dvStX","x"],["dvStZ","z"],["dvStH","h"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
+    [["dvStX","x"],["dvStZ","z"],["dvStDir","dir"]].forEach(([id, k])=>$(id).addEventListener("change", ()=>{
         const v=parseFloat($(id).value), s=startPose(); if(!Number.isFinite(v)){ devStartFill(); return; }
-        s[k]=v; devStartSet(s.x, s.z, s.dir, s.h); devCfgApply(k==="h" ? "groundHeight" : "startPos");
+        s[k]=v; devStartSet(s.x, s.z, s.dir); devCfgApply("startPos");
     }));
+    $("dvSurf").onclick=()=>{
+        pmFlush(); const y=siteSurface(), msg=$("dvSurfMsg");
+        if(y==null){ msg.textContent=renderer.xr.isPresenting ? "AR を終えてから押してください。" : "遺構の平らな面が見つかりませんでした。遺構の上下を±で合わせてください。"; return; }
+        const p=cv("sitePos",[0,0,0]); p[1]=+rd2(p[1]-cn("surfaceDepth",0)-y); CFG.sitePos=p.map(rd2).join(" ");
+        devCfgSave(); devCfgTable(); devCfgApply("sitePos");
+        msg.innerHTML="遺構のいちばん広い平らな面を、高さ"+rd2(y)+"mから遺構面の線（"+rd2(-cn("surfaceDepth",0))+"m）に合わせ、遺構の上下を <span class='val'>"+rd2(p[1])+"</span>m にしました。";
+    };
     $("dvBearClr").onclick=()=>{ CFG.siteBearing=""; devCfgSave(); devCfgTable(); devCfgApply("siteBearing"); $("dvBearMsg").textContent="方位を使わない（始めた時に向いている方向に置く）にしました。"; };
     $("dvSel").onchange=()=>devSelect(parseInt($("dvSel").value,10)||0);
     $("dvAreaDraw").onclick=()=>{ if(!SPOT_ROWS[DV.sel]) return; DV.circ=false; if(!DV.draw){ DV.draw=true; DV.drawPts=[]; } else devAreaFinish(); devAreaBtn(); devDraw(); };
     $("dvAreaCircle").onclick=()=>{ if(!SPOT_ROWS[DV.sel]) return; DV.draw=false; DV.drawPts=[]; DV.circ=!DV.circ; devAreaBtn(); devDraw(); };
     $("dvAreaClr").onclick=()=>{ const o=SPOT_ROWS[DV.sel]; if(!o) return; o.area=""; DV.draw=false; DV.circ=false; devAreaBtn(); devSaveSpots(); devRebuild(); };
     $("dvLabelAdd").onclick=devLabelAdd;
-    $("dvVpAdd").onclick=()=>{ const v=DV.view||{ x:0, z:0 }; VPS.push({ kind:"side", p:new THREE.Vector3(+rd2(v.x), +rd2(startPose().h), +rd2(v.z)), label:"" }); devVpsSave(); };
+    $("dvVpAdd").onclick=()=>{ const v=DV.view||{ x:0, z:0 }; VPS.push({ kind:"side", p:new THREE.Vector3(+rd2(v.x), 0, +rd2(v.z)), label:"" }); devVpsSave(); };
     $("dvAdd").onclick=()=>{
         const no=SPOT_ROWS.reduce((m,o)=>Math.max(m, parseInt(o.no,10)||0), 0)+1, v=DV.view||{ x:0, z:0 }, x=+rd2(v.x), z=+rd2(v.z);   // 地図のまん中に足す
-        const r=Object.fromEntries(SPOT_COLS.map(k=>[k,""])); const y=rd2(startPose().h+0.8); Object.assign(r, { no:String(no), name:"地点"+no, x:String(x), y, z:String(z), panel:"1 1.2 0 270", labels:x+" "+y+" "+rd2(z+0.4)+" 270" });
+        const r=Object.fromEntries(SPOT_COLS.map(k=>[k,""])); const y="0.8"; Object.assign(r, { no:String(no), name:"地点"+no, x:String(x), y, z:String(z), panel:"1 1.2 0 270", labels:x+" "+y+" "+rd2(z+0.4)+" 270" });
         SPOT_ROWS.push(r); DV.sel=SPOT_ROWS.length-1; devSaveSpots(); devRebuild(); devSelOpts();
     };
     $("dvReload").onclick=()=>location.reload();
@@ -2541,14 +2563,14 @@ function gmTab(t){
     $("gmHint").textContent=GM_TABS[t].hint; devUiSave(); gmDraw();
 }
 /* ①④⑤ などの入力欄（ar_config.csv の項目。memo は？で開く） */
-const CF_NAME={ siteUrl:"遺構の GLB", siteLiteUrl:"遺構の軽量版 GLB", siteHeading:"向き（度）", sitePos:"ずらし（m）", "sitePos:1":"遺構の上下（m）", siteScale:"大きさ（倍）", groundHeight:"地面の高さ（m）", qrHeight:"QRコードの高さ（m）", dataBase:"データの場所", spotsCsv:"地点の CSV",
+const CF_NAME={ siteUrl:"遺構の GLB", siteLiteUrl:"遺構の軽量版 GLB", siteHeading:"向き（度）", sitePos:"ずらし（m）", "sitePos:1":"遺構の上下（m）", siteScale:"大きさ（倍）", surfaceDepth:"遺構面の深さ（m）", qrHeight:"QRコードの高さ（m）", heightAdjust:"全体の上下（m）", dataBase:"データの場所", spotsCsv:"地点の CSV",
     siteMaxTris:"AR の遺構の三角形の数", viewerSiteMaxTris:"遺構表示の遺構の三角形の数", textureMax:"画像の大きさの上限（px）", modelTextureMax:"AR の出土品の画像（px）",
     lat:"中心の緯度", lng:"中心の経度", latRange:"南北のはば（±度）", lngRange:"東西のはば（±度）", siteGeo:"遺構の基準点と方位",
     siteTitle:"タイトル", subtitle:"サブタイトル", overviewDesc:"概要の説明", overviewImage:"概要の画像", overviewUrl:"「詳細を見る」のリンク先",
     cardLabel:"カードの左上の文字", panelSize:"カードの高さ（m）", labelSize:"名札の文字の大きさ（m）",
     sphereColorModel:"球の色（出土品あり）", sphereColorArea:"球の色（光る範囲）", areaColor:"範囲が光る色", areaHeight:"光の壁の高さ（m）",
     dataCredit:"出典", dataLicense:"ライセンス", dataUrl:"出典の URL", cameraFov:"カメラの画角（度）", anywhereScales:"どこでもの縮尺（1/何）" };
-const CF_MEMO={ "sitePos:1":"遺構モデルだけを上下させる量（m。sitePos の y）。球・名札・説明カードなどは動きません。横からの絵の灰色の線（遺構の基準）が動きます。" };   // 一部だけの欄の説明
+const CF_MEMO={ "sitePos:1":"遺構モデルだけを上下させる量（m。sitePos の y）。球・名札・説明カードなどは動きません。横からの絵の遺構と灰色の線（遺構の基準）が動きます。「📏 遺構面を線に合わせる」でも決められます。" };   // 一部だけの欄の説明
 const CF_VEC={ sitePos:["x","y","z"] }, CF_COLOR={ sphereColorModel:"#00ffff", sphereColorArea:"#ffffff", areaColor:"#ffcc33" }, CF_AREA=["overviewDesc"], CF_WIDE=["siteUrl","siteLiteUrl","sitePos","dataBase","siteGeo","overviewDesc","overviewImage","overviewUrl","dataUrl"];
 function devFields(){
     document.querySelectorAll("#devModal .cfGrid").forEach(g=>{
@@ -2594,7 +2616,7 @@ function cardPvImage(o){   // 打っている途中の値で作るカード（�
 }
 function pvDraw(c, im, big){ const w=big ? 680 : 300, h=Math.round(w*im.height/im.width); c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(im, 0, 0, w, h); }
 /* －＋ボタン：押すと刻みの分だけ動く。押し続けると続けて動き、はなした時に反映する */
-const CF_STEP={ siteHeading:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"], groundHeight:[[0.01, 0.1, 0.5], 2, "m"], qrHeight:[[0.01, 0.1, 0.5], 2, "m"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
+const CF_STEP={ siteHeading:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"], surfaceDepth:[[0.01, 0.1, 0.5], 2, "m"], qrHeight:[[0.01, 0.1, 0.5], 2, "m"], heightAdjust:[[0.01, 0.1, 0.5], 2, "m"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
 function pmStep(btn){
     const el=btn.parentNode.querySelector("[data-cf]"), k=el.dataset.cf, st=CF_STEP[k], d=st[0][DV.step]*(+btn.dataset.pm);
     const cur=parseFloat(el.value), v=+((Number.isFinite(cur) ? cur : (k==="siteScale" ? 1 : 0))+d).toFixed(st[1]);
@@ -2611,7 +2633,7 @@ function vecMerge(el){   // ベクトルの欄（一部だけの欄も）の値�
     return ok ? n : null;
 }
 const PM={ k:null, t:0 }, PM_HOLD=600, PM_REP=120;   // 重い反映を待っている項目・押し続けと見なすまで・続けて動く間隔（ミリ秒）
-function pmLight(k){ if(k==="sitePos" || k==="siteHeading" || k==="siteScale") placeSite(); else if(k==="groundHeight") placeLive(); }   // 軽い見た目だけ先に直す
+function pmLight(k){ if(k==="sitePos" || k==="siteHeading" || k==="siteScale") placeSite(); else if(k==="heightAdjust") placeLive(); }   // 軽い見た目だけ先に直す
 function pmLater(k){ if(PM.k && PM.k!==k) pmFlush(); PM.k=k; clearTimeout(PM.t); PM.t=setTimeout(pmFlush, 350); }   // 保存と重い反映（地図・絵・地点の作り直し）は、押し終わって少ししてから1回だけ
 function pmFlush(){ clearTimeout(PM.t); const k=PM.k; PM.k=null; if(k) devFieldSave(k); }
 function pmInit(btn){
@@ -2666,9 +2688,9 @@ function devFieldsFill(){
     document.querySelectorAll("#devModal [data-rl]").forEach(e=>{ e.hidden=!cfgPending(e.dataset.rl); });
     $("dvReload").classList.toggle("warn", CFG_RELOAD.some(cfgPending));
 }
-const rd2=v=>String(Math.round(v*100)/100);
-function devStartSet(x, z, dir, h){ dir=wrap360(Math.round(dir*10)/10); CFG.startPos=startStr({ x, z }); CFG.startDir=String(dir); if(h!=null) CFG.groundHeight=rd2(h); devCfgSave(); devCfgTable(); devStartFill(); }
-function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStH").value=rd2(s.h); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
+const rd2=v=>String(Math.round(v*100)/100), sgn2=v=>(v>0 ? "+" : "")+rd2(v);
+function devStartSet(x, z, dir, dy){ dir=wrap360(Math.round(dir*10)/10); CFG.startPos=startStr({ x, z }); CFG.startDir=String(dir); if(dy!=null) CFG.heightAdjust=rd2(dy); devCfgSave(); devCfgTable(); devStartFill(); }
+function devStartFill(){ const s=startPose(); $("dvStX").value=rd2(s.x); $("dvStZ").value=rd2(s.z); $("dvStDir").value=String(Math.round(s.dir*10)/10); }
 function devGeo(){
     if(!DEV) return;
     const g=$("dvGeo"); if(!g) return;
@@ -2846,7 +2868,7 @@ function gmZoomAt(q, dz){   // q（地図の上の点）の場所を動かさず
 }
 function gmZoom(k){ gmZoomAt([GM.w/2, GM.h/2], Math.round(GM.z)+k-GM.z); }
 /* 今の見え方（スティックで動いた分・右半分をなぞって回した分・上下になぞって変えた高さを含む）から、
- * スタート地点（遺構の中の x z と立つ地面の高さ）と看板を向く方向（度）を求める。
+ * スタート地点（遺構の中の x z）と全体の上下と看板を向く方向（度）を求める。
  * スティックとなぞりはカメラ（rig）を動かすので、カメラを動かさずに遺構を逆に動かしたとして計算する */
 function placeReady(){ return AR.on && AR.mode==="onsite" && !ALIGN.on && ALIGN.base!=null && AR.backend!=="screen"; }
 function placeFromView(){
@@ -2855,7 +2877,7 @@ function placeFromView(){
     const y=world.position.y+c.y-(rig.position.y-AR.rigY0);   // 遺構の高さ（上下になぞった分を含む）
     const px=wx*Math.cos(-b)+wz*Math.sin(-b), pz=-wx*Math.sin(-b)+wz*Math.cos(-b), th=t+w-b;   // 看板を向く方向を基準にした遺構の置き場所・向き
     const C=Math.cos(th), S=Math.sin(th);
-    return { x:-(px*C-pz*S), z:-(px*S+pz*C), h:-y, dir:wrap360(th/RAD) };
+    return { x:-(px*C-pz*S), z:-(px*S+pz*C), dy:y, dir:wrap360(th/RAD) };
 }
 function devCompLoop(){
     if($("devModal").hidden) return;
@@ -3003,7 +3025,7 @@ function devCfgTable(){
 }
 function placeLive(){   // 今の設定で遺構の置き場所を直す（AR の最中は、合わせた向き・位置はそのまま）
     if(!AR.on || AR.backend==="screen") placeContainerDefault();
-    else if(AR.backend==="xr" && AR.mode==="anywhere"){ if(!AR.needPlace) container.position.y=-startPose().h/AR.scale; }
+    else if(AR.backend==="xr" && AR.mode==="anywhere"){ if(!AR.needPlace) container.position.y=startPose().dy/AR.scale; }
     else if(!AR.needPlace) anywhereLayout();
 }
 function devCfgApply(k){
@@ -3012,7 +3034,7 @@ function devCfgApply(k){
     placeLive();
     buildSpots(); if(AR.backend==="cam") fitCamFov();
     if(!k || ["sitePos","siteHeading","siteScale"].includes(k)){ DV.img=null; DV.imgB=null; devMapImage(); }
-    if(!k || ["sitePos","siteHeading","siteScale","startPos","startDir","groundHeight","qrHeight"].includes(k)) devSitePv();
+    if(!k || ["sitePos","siteHeading","siteScale","startPos","startDir","surfaceDepth","qrHeight","heightAdjust"].includes(k)) devSitePv();
     devDraw(); gmDraw(); devStatus(); devVps(); devStartFill();
     if(!k || ["areaHeight","cardLabel","areaColor"].includes(k)) devForm();
     devOvPv();
@@ -3051,8 +3073,8 @@ function devMapImage(){   // 遺構を真上から見た絵（背景は透明。
     gmDraw();
 }
 /* ① の小さな遺構の絵：真上から（③の地図と同じ向き）と、横から2方向（③の地図の下から・右から見る）。
- *   横からの絵には、地面（groundHeight）・遺構の基準（GLB の y＝0）・看板の QR コード（qrHeight）・目線と 📷（スタート地点）・ものさしを
- *   数字つきで重ねる。値を直すと描き直す */
+ *   横からの絵には、今の地面（0m）・遺構面（surfaceDepth）・遺構の基準（GLB の y＝0）・看板の QR コード（qrHeight）・目線と 📷（スタート地点）・
+ *   ものさしを数字つきで重ねる（全体の上下 heightAdjust は数字だけ）。値を直すと描き直す */
 const SITE_PV_W=720;   // 横からの絵のはば（ピクセル）
 function devSitePv(){
     const box=$("dvSitePv"), sec=document.querySelector('.dvSec[data-sec="site"]');
@@ -3063,12 +3085,12 @@ function devSitePv(){
     src.textContent=!SITE_SRC ? "" : SITE_SRC===lt ? "今の遺構：軽量版の GLB（"+nm(SITE_SRC)+"）から読みました。" : "今の遺構：元の GLB（"+nm(SITE_SRC)+"）から読みました。"+(lt ? "軽量版の GLB（"+nm(lt)+"）を読めませんでした。" : "");
     if(!b) return;
     devMapImage();
-    const st=startPose(), g=st.h, q=cn("qrHeight",1.27), sy=cv("sitePos",[0,0,0])[1], [fx, fz]=faceVec(st.dir), sg={ x:st.x+fx*SIGN_DIST, z:st.z+fz*SIGN_DIST };   // 🪧 は 📷 の SIGN_DIST 先
+    const st=startPose(), g=0, dep=cn("surfaceDepth",0), sf=-dep, q=cn("qrHeight",1.27), sy=cv("sitePos",[0,0,0])[1], [fx, fz]=faceVec(st.dir), sg={ x:st.x+fx*SIGN_DIST, z:st.z+fz*SIGN_DIST };   // 🪧 は 📷 の SIGN_DIST 先
     const B={ x0:Math.min(b.min.x-0.5, st.x-1.5, sg.x-1.5), x1:Math.max(b.max.x+0.5, st.x+1.5, sg.x+1.5), z0:Math.min(b.min.z-0.5, st.z-1.5, sg.z-1.5), z1:Math.max(b.max.z+0.5, st.z+1.5, sg.z+1.5) };
     const sc=new THREE.Scene(); sc.add(ASSETS.site.clone(true));
     const side=(from)=>{   // from："bottom"＝③の地図の下（+z）から、"right"＝右（+x）から
         const hw=from==="bottom" ? B.x1-B.x0 : B.z1-B.z0, W=SITE_PV_W, f=W/40, k=W/hw;   // 文字の大きさ・1mのピクセル
-        const y0=Math.min(b.min.y-0.4, g, sy)-f*1.6/k, y1=Math.max(b.max.y+0.4, g+q+f*2.2/k), vh=y1-y0, H=Math.max(24, Math.round(W*vh/hw));   // 上下は文字の入る分あける
+        const y0=Math.min(b.min.y-0.4, g, sf, sy)-f*2.8/k, y1=Math.max(b.max.y+0.4, g+q+f*2.2/k), vh=y1-y0, H=Math.max(24, Math.round(W*vh/hw));   // 上下は文字の入る分あける
         const cam=new THREE.OrthographicCamera(-hw/2, hw/2, vh/2, -vh/2, 0.1, 600), xc=(B.x0+B.x1)/2, zc=(B.z0+B.z1)/2, yc=(y0+y1)/2;
         if(from==="bottom") cam.position.set(xc, yc, B.z1+200); else cam.position.set(B.x1+200, yc, zc);
         cam.lookAt(xc, yc, zc);
@@ -3079,10 +3101,13 @@ function devSitePv(){
             x.fillStyle="rgba(255,255,255,0.8)"; x.fillRect(l-3, tp, w+6, f*1.1); x.fillStyle=col; x.fillText(t, X, Y); x.textAlign="left";
         };
         const hline=(y, col, w, dash)=>{ x.strokeStyle=col; x.lineWidth=w; x.setLineDash(dash); x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); x.setLineDash([]); };
-        hline(py(sy), "#7b8a93", f/10, [f/5, f/5]); hline(py(g), "#d9822b", f/7, [f/2, f/3]);   // 遺構の基準（GLB の y＝0）・地面
-        const up=g>=sy;   // 上の線の文字は線の上、下の線の文字は線の下
-        lab("地面 "+rd2(g)+"m", W-6, py(g)+(up ? -3 : 3), "#b3560e", "right", up ? "bottom" : "top");
-        lab("遺構の基準 "+rd2(sy)+"m", W-6, py(sy)+(up ? 3 : -3), "#56656e", "right", up ? "top" : "bottom");
+        const same0=Math.abs(sf-g)<0.005;   // 遺構面の深さ0：今の地面と同じ線
+        hline(py(sy), "#7b8a93", f/10, [f/5, f/5]); if(!same0) hline(py(sf), "#2f8f5b", f/7, [f/2, f/4]); hline(py(g), "#d9822b", f/7, [f/2, f/3]);   // 遺構の基準（GLB の y＝0）・遺構面・今の地面
+        const L=[{ y:g, t:same0 ? "今の地面・遺構面 0m" : "今の地面 0m", c:"#b3560e" }, { y:sy, t:"遺構の基準 "+rd2(sy)+"m", c:"#56656e" }];
+        if(!same0) L.push({ y:sf, t:"遺構面（深さ"+rd2(dep)+"m）", c:"#1f6b42" });
+        L.sort((p, r)=>r.y-p.y); let bot=-1e9;   // 上の線の文字は線の上、ほかは線の下（重ならないようにずらす）
+        L.forEach((l, i)=>{ const Y=py(l.y); if(!i){ lab(l.t, W-6, Y-3, l.c, "right", "bottom"); bot=Y; } else { const t=Math.max(Y+3, bot+2); lab(l.t, W-6, t, l.c, "right", "top"); bot=t+f*1.1; } });
+        if(st.dy) lab("全体の上下 "+sgn2(st.dy)+"m（AR では全部がこの分動く）", 6, f*0.2, "#33414c", "left", "top");
         const cx=px(from==="bottom" ? st.x : st.z), sx=px(from==="bottom" ? sg.x : sg.z), qy=py(g+q), qs=Math.max(f*1.1, 0.3*k), same=Math.abs(sx-cx)<qs;
         x.strokeStyle="#6d5a45"; x.lineWidth=Math.max(3, 0.05*k); x.beginPath(); x.moveTo(sx, py(g)); x.lineTo(sx, qy+qs/2); x.stroke();   // 看板の柱
         x.fillStyle="#fff"; x.fillRect(sx-qs/2, qy-qs/2, qs, qs); x.strokeStyle="#1d2b33"; x.lineWidth=2; x.strokeRect(sx-qs/2, qy-qs/2, qs, qs);   // QR コード
