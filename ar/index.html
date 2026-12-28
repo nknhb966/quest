@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#10303c">
-<title>越前国府発掘プロジェクトAR</title>
+<title>越前国府発掘プロジェクト2023 AR</title>
 <style>
 *{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; overflow:hidden; background:#0b1820; color:#1d2530; font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif; -webkit-text-size-adjust:100%; overscroll-behavior:none; }
@@ -22,7 +22,8 @@ button:disabled{ cursor:default; opacity:.45; }
 /* はじめの画面 */
 .screen{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom)); background:linear-gradient(160deg,#173f4d,#0b1820 72%); overflow:auto; }
 .card{ width:min(460px,100%); margin:auto 0; background:#fff; border-radius:18px; padding:22px 20px 14px; box-shadow:0 10px 40px rgba(0,0,0,.35); text-align:center; }
-.card h1{ font-size:21px; margin:0 0 4px; line-height:1.4; }
+.card h1{ font-size:clamp(16px, 5.4vw, 21px); margin:0 0 4px; line-height:1.4; }   /* 幅のせまいスマホでは少し小さくして「…プロジェクト2023」を1行に入れる */
+.card h1 .h1a{ display:inline-block; }   /* 幅が足りない時は「2023」と「AR」の間で改行する */
 .card .sub{ margin:0 0 14px; min-height:1.4em; color:#4f5f6c; font-size:14px; }
 .card .face{ margin:10px 0 0; font-size:14px; font-weight:700; color:#1f5f7a; line-height:1.5; }
 .card .face:empty{ display:none; }
@@ -298,7 +299,7 @@ textarea.grow{ resize:none; overflow:hidden; }
   <div id="start" class="screen">
     <div class="card">
       <div class="pv" id="stPv" hidden>👁 ふだんの画面を試しています（開発モードで直した値と仮の現在地を使っています）<button class="btn2" id="stPvBack">🛠 開発モードに戻る</button></div>
-      <h1><span class="rb">越前<span class="rt" aria-hidden="true">えちぜん</span></span><span class="rb">国府<span class="rt" aria-hidden="true">こくふ</span></span><span class="rb">発掘<span class="rt" aria-hidden="true">はっくつ</span></span>プロジェクトAR</h1>
+      <h1><span class="h1a"><span class="rb">越前<span class="rt" aria-hidden="true">えちぜん</span></span><span class="rb">国府<span class="rt" aria-hidden="true">こくふ</span></span><span class="rb">発掘<span class="rt" aria-hidden="true">はっくつ</span></span>プロジェクト2023</span> AR</h1>
       <p class="sub" id="stSub"></p>
       <div class="prog"><div id="stBar"></div></div>
       <p class="small" id="stLoad">読み込み中…</p>
@@ -556,8 +557,8 @@ textarea.grow{ resize:none; overflow:hidden; }
 <!-- 設定の既定値（ar_config.csv が読めない時・書いていない項目はこれを使う。形は ar_config.csv と同じ） -->
 <script type="text/csv" id="defConfig">
 key,value,memo
-dataBase,https://nknhb966.github.io/quest/ar/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名はここからの場所）
-siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB。https:// からの URL も書ける）。端末ごとに1回だけ読み込み、画像を小さくし三角形を減らした軽い物を端末に保存して使う
+dataBase,https://echizencity.github.io/opendata/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名はここからの場所）
+siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/kokufu2023.glb,遺構モデル（GLB。https:// からの URL も書ける）。端末ごとに1回だけ読み込み、画像を小さくし三角形を減らした軽い物を端末に保存して使う
 siteLiteUrl,model00_lite.glb,遺構の軽量版の GLB（三角形と画像を小さくした物。https:// から、またはファイル名）。書いてある時はこちらを先に読み、読めない時は siteUrl から読みます。空なら siteUrl だけ
 siteMaxTris,300000,遺構モデルの三角形の数の上限。多い時は読み込む時にこの数まで減らす（0・空なら減らさない）
 viewerSiteMaxTris,100000,遺構表示の遺構の三角形の数の上限（AR 用に軽くした遺構からさらに減らして保存する。0・空なら AR と同じ遺構）
@@ -593,7 +594,7 @@ textureMax,,遺構（AR）と遺構表示の出土品の色の画像の大きさ
 modelTextureMax,1024,AR の中の出土品の色の画像の大きさの上限（px）。空なら1024（AR の中の出土品は約30cmなので小さくても見た目はほとんど変わらない）
 dataCredit,越前市（越前市オープンデータ）,ライセンス画面に出す出典
 dataLicense,,データのライセンス（空なら「利用条件は提供元の定めにしたがいます」）
-dataUrl,https://github.com/echizencity/opendata,出典の URL
+dataUrl,https://github.com/echizencity/opendata/tree/main/kokufu2023,出典の URL
 </script>
 <!-- 地点の既定値（ar_spots.csv が読めない時に使う。形は ar_spots.csv と同じ） -->
 <script type="text/csv" id="defSpots">
