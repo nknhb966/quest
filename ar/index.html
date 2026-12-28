@@ -2310,11 +2310,12 @@ let DV={ sel:0, draw:false, circ:false, drag:null, img:null, imgB:null, fitB:nul
 const DV_LY={ site:true, sphere:true, label:true, panel:true, area:true, vp:true, start:true, bg:true };
 function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; devDirty(); }
 function devCfgDiff(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; return diff; }
-function devCfgSave(){ const diff=devCfgDiff(); lsSet("config", Object.keys(diff).length ? diff : null); devDirty(); }
+function devCfgSave(){ pmFlush(); const diff=devCfgDiff(); lsSet("config", Object.keys(diff).length ? diff : null); devDirty(); }
 function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind, tab:DV.tab, gtab:GM.tab, spTab:DV.spTab, step:DV.step, ovW:DV.ovW, ovBig:DV.ovBig }); }
 /* 書き出していない変更：この端末で直した値があって、最後に書き出した中身とちがう時 */
 function hashStr(t){ let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); }
 function devExport(kind){
+    pmFlush();
     const t=kind==="spots" ? spotsToCsv(SPOT_ROWS) : devCfgCsv(), ex=lsGet("exported")||{};
     download(kind==="spots" ? "ar_spots.csv" : "ar_config.csv", t); ex[kind]=hashStr(t); lsSet("exported", ex); devDirty();
 }
@@ -2345,6 +2346,7 @@ function devApplyAll(){   // 地点と設定をこの端末に保存した値か
     devCfgApply(); devCfgTable(); devRebuild(); devSelOpts(); devAreaBtn(); devDirty();
 }
 function undoGo(dir){
+    pmFlush();
     const from=dir<0 ? UNDO.back : UNDO.fwd, to=dir<0 ? UNDO.fwd : UNDO.back;
     if(!from.length) return;
     to.push(UNDO.cur); UNDO.cur=from.pop();
@@ -2353,6 +2355,7 @@ function undoGo(dir){
     devDirty(); toast(dir<0 ? "↶ 1つ戻しました" : "↷ やり直しました");
 }
 function devRevertAll(){
+    pmFlush();
     if(!confirm("この端末で直した設定と地点の値を全部消して、CSV の値に戻しますか？（↶ で元に戻せます）")) return;
     lsSet("spots", null); lsSet("config", null); devApplyAll(); toast("⟲ CSV の値に戻しました");
 }
@@ -2607,12 +2610,26 @@ function vecMerge(el){   // ベクトルの欄（一部だけの欄も）の値�
     els.forEach(e=>{ const v=parseFloat(e.value), bad=!Number.isFinite(v); e.classList.toggle("bad", bad); if(bad) ok=false; else n[+e.dataset.i]=String(v); });
     return ok ? n : null;
 }
+const PM={ k:null, t:0 }, PM_HOLD=600, PM_REP=120;   // 重い反映を待っている項目・押し続けと見なすまで・続けて動く間隔（ミリ秒）
+function pmLight(k){ if(k==="sitePos" || k==="siteHeading" || k==="siteScale") placeSite(); else if(k==="groundHeight") placeLive(); }   // 軽い見た目だけ先に直す
+function pmLater(k){ if(PM.k && PM.k!==k) pmFlush(); PM.k=k; clearTimeout(PM.t); PM.t=setTimeout(pmFlush, 350); }   // 保存と重い反映（地図・絵・地点の作り直し）は、押し終わって少ししてから1回だけ
+function pmFlush(){ clearTimeout(PM.t); const k=PM.k; PM.k=null; if(k) devFieldSave(k); }
 function pmInit(btn){
-    let tm=null, rep=false, k=null;
-    const stop=()=>{ clearTimeout(tm); clearInterval(tm); tm=null; if(rep && k) devFieldSave(k); };
-    btn.addEventListener("pointerdown", e=>{ if(e.button) return; rep=false; k=null; tm=setTimeout(()=>{ rep=true; tm=setInterval(()=>{ k=pmStep(btn)||k; if(k==="sitePos" || k==="siteHeading" || k==="siteScale") placeSite(); else if(k==="groundHeight") placeLive(); }, 90); }, 450); });
-    ["pointerup","pointerleave","pointercancel"].forEach(t=>btn.addEventListener(t, stop));
-    btn.addEventListener("click", e=>{ if(rep){ rep=false; e.preventDefault(); return; } const kk=pmStep(btn); if(kk) devFieldSave(kk); });
+    let id=null, tm=null, n=0;   // 押している指・タイマー・続けて動いた回数
+    const step=()=>{ const k=pmStep(btn); if(k){ pmLight(k); pmLater(k); } };
+    const end=(e, ok)=>{   // 指を離した時（ok）は、続けて動いていなければ1回だけ動かす。スクロールなどで取り消された時は動かさない
+        if(id==null || e.pointerId!==id) return;
+        clearTimeout(tm); clearInterval(tm); tm=null; id=null;
+        if(ok && !n) step();
+    };
+    btn.addEventListener("pointerdown", e=>{
+        if(e.button || id!=null) return;   // 2本目の指や右ボタンは使わない
+        id=e.pointerId; n=0; try{ btn.setPointerCapture(id); }catch(_){}
+        tm=setTimeout(()=>{ tm=setInterval(()=>{ if(id==null) return; n++; step(); }, PM_REP); }, PM_HOLD);
+    });
+    btn.addEventListener("pointerup", e=>end(e, true));
+    ["pointercancel","lostpointercapture"].forEach(t=>btn.addEventListener(t, e=>end(e, false)));
+    btn.addEventListener("click", e=>{ if(e.detail===0) step(); });   // キーボード（Enter・スペース）で押した時
 }
 function devStepUi(){
     document.querySelectorAll("#dvStep [data-stp]").forEach(b=>b.classList.toggle("on", +b.dataset.stp===DV.step));
