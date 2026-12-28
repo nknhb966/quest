@@ -80,11 +80,13 @@ button:disabled{ cursor:default; opacity:.45; }
 .modal{ position:absolute; inset:0; z-index:20; display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); background:rgba(0,0,0,.45); }
 .mbox{ position:relative; width:min(640px,100%); margin:auto 0; background:#fefefe; border-radius:14px; padding:18px 16px; line-height:1.65; }
 .x{ position:absolute; right:6px; top:2px; border:0; background:none; font-size:30px; color:#888; line-height:1; padding:6px 10px; }
-#ovTitle{ font-weight:700; padding-right:34px; }
-#ovDesc{ white-space:pre-line; line-height:2; }
-rt{ font-size:.5em; }
-#ovImg{ width:100%; height:auto; padding-top:8px; }
-#ovUrl{ display:block; margin-top:10px; }
+#ovTitle, .pvOv .ovT{ font-weight:700; padding-right:34px; }
+#ovDesc, .pvOv .ovD{ white-space:pre-line; line-height:2; }
+#ovImg, .pvOv img{ width:100%; height:auto; padding-top:8px; }
+#ovUrl, .pvOv a{ display:block; margin-top:10px; }
+/* ふりがな：読みは漢字の上のまん中に置き、長い時はとなりのかなの上へはみ出す（はみ出せない分だけ漢字の左右を空ける。rubyHtml） */
+.rb{ display:inline-block; position:relative; padding-top:.5em; line-height:1; }
+.rt{ position:absolute; top:0; left:50%; transform:translateX(-50%); font-size:.5em; line-height:1; white-space:nowrap; -webkit-user-select:none; user-select:none; pointer-events:none; }
 .modal.full{ padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); }
 .modal.full .mbox{ width:min(900px,100%); }
 #mvModal .mbox{ display:flex; flex-direction:column; height:100%; padding:12px; }
@@ -126,6 +128,20 @@ rt{ font-size:.5em; }
 #devModal .cardPv canvas{ display:block; width:100%; height:auto; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.25); background:#222; }
 #devModal .cardPv small{ display:block; font-size:10px; color:#6b7a84; margin-top:2px; }
 #devModal .cardPv.big{ float:none; width:min(100%, 340px); margin:4px auto 8px; cursor:zoom-out; }
+#devModal .spG[data-g="desc"] .cardPv:not(.big), #devModal .cardPv.lab:not(.big){ float:none; width:150px; margin:2px auto 8px; }
+#devModal .cardPv.lab:not(.big){ margin-left:0; }
+.ovPv{ margin:6px 0 10px; border:1px solid #dfe7ec; border-radius:10px; background:#f4f7f9; padding:8px; }
+.ovPvBar{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; font-size:13px; }
+.ovPvBar b{ margin-right:4px; }
+#devModal .ovPvBar .btn2{ padding:4px 10px; }
+#devModal .ovPvBar .btn2.on{ background:#e3f4f6; border-color:#1aa3b0; font-weight:700; }
+.ovPvScroll{ overflow-x:auto; }
+.ovPvFrame{ margin:0 auto; padding:10px 12px 14px; border-radius:12px; background:linear-gradient(160deg,#143a4a,#0b1a22); }
+.ovPvFrame.phone{ width:min(375px, 100%); }
+.ovPvFrame.pc{ width:664px; }
+.pvCap{ color:#cfe3ea; font-size:12px; margin:4px 2px 4px; }
+.ovPvFrame .card{ margin:0 auto; text-align:center; }
+.ovPvFrame .mbox{ margin:0 auto; }
 #dvDirty .dvIco{ display:inline-flex; gap:4px; flex:0 0 auto; }
 #devModal #dvDirty .dvIco .btn2{ min-width:38px; font-size:16px; line-height:1.1; padding:5px 8px; }
 #devModal #dvDirty .dvIco .btn2[id^="dvDirty"]{ font-size:13px; font-weight:700; }
@@ -281,7 +297,7 @@ textarea.grow{ resize:none; overflow:hidden; }
   <div id="start" class="screen">
     <div class="card">
       <div class="pv" id="stPv" hidden>👁 ふだんの画面を試しています（開発モードで直した値と仮の現在地を使っています）<button class="btn2" id="stPvBack">🛠 開発モードに戻る</button></div>
-      <h1><ruby>越前<rt>えちぜん</rt></ruby><ruby>国府<rt>こくふ</rt></ruby><ruby>発掘<rt>はっくつ</rt></ruby>プロジェクトAR</h1>
+      <h1><span class="rb">越前<span class="rt" aria-hidden="true">えちぜん</span></span><span class="rb">国府<span class="rt" aria-hidden="true">こくふ</span></span><span class="rb">発掘<span class="rt" aria-hidden="true">はっくつ</span></span>プロジェクトAR</h1>
       <p class="sub" id="stSub"></p>
       <div class="prog"><div id="stBar"></div></div>
       <p class="small" id="stLoad">読み込み中…</p>
@@ -483,8 +499,18 @@ textarea.grow{ resize:none; overflow:hidden; }
       <p class="small lead">はじめの画面・概要・説明カードの文字と、大きさ・色を決めます。</p>
       <h4>はじめの画面・概要</h4>
       <div class="cfGrid" data-fields="siteTitle subtitle overviewDesc overviewImage overviewUrl"></div>
+      <div class="ovPv" id="dvOvPv">
+        <div class="ovPvBar"><b>👁 見え方</b><span id="dvOvW"><button class="btn2" data-w="phone">スマホ</button><button class="btn2" data-w="pc">パソコン</button></span><span class="small">打っている間も変わります</span></div>
+        <div class="ovPvScroll"><div class="ovPvFrame phone">
+          <div class="pvCap">はじめの画面（上の部分）</div>
+          <div class="card pvCard"><h1></h1><p class="sub"></p></div>
+          <div class="pvCap">概要</div>
+          <div class="mbox pvOv"><span class="x" aria-hidden="true">&times;</span><div class="ovT"></div><div class="ovS"></div><div class="ovD"></div><img alt="遺跡の概要の画像" hidden><a href="#" target="_blank" rel="noopener" hidden>詳細を見る</a></div>
+        </div></div>
+      </div>
       <h4>説明カード・名札</h4>
       <div class="cfGrid" data-fields="cardLabel panelSize labelSize"></div>
+      <div class="cardPv lab" id="dvLabPv" title="押すと大きくなります"><canvas></canvas><small></small></div>
       <h4>色</h4>
       <div class="cfGrid" data-fields="sphereColorModel sphereColorArea areaColor"></div>
       <h4>データの出典</h4>
@@ -724,7 +750,17 @@ function areaSet(o, a){   // 地点の範囲の形を変える（底の高さ y 
     o.area=areaStr(a);
 }
 function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1"); }   // {漢字|よみ} → 漢字（ふりがなを書かない所）
-function rubyHtml(s){ return String(s||"").split(/(\{[^|{}]+\|[^{}]+\})/).map(p=>{ const m=/^\{([^|{}]+)\|([^{}]+)\}$/.exec(p); return m ? "<ruby>"+esc(m[1])+"<rt>"+esc(m[2])+"</rt></ruby>" : esc(p); }).join(""); }   // {漢字|よみ} → 画面の文字のふりがな
+function rubyEm(t){ let w=0; for(const ch of t) w+=ch.codePointAt(0)>=0x2E80 ? 1 : 0.55; return w; }   // 字の幅（文字の大きさ＝1。かな・漢字は1、英数字はおよそ）
+function rubyHtml(s){   // {漢字|よみ} → 画面の文字のふりがな（読みが長い時は、となりのふりがなの無い字の上へ少しはみ出す。カードの絵と同じ考え方）
+    const R=0.5, segs=cdSegs(String(s||""));
+    segs.forEach(g=>{ g.bw=rubyEm(g.t); g.rw=g.r ? rubyEm(g.r)*R*1.05 : 0; });   // 小さい字は少し広く出ることがあるので、読みの幅は5％多めに見る
+    const room=n=>!n ? R : n.r ? 0 : Math.max(0, Math.min(R, (n.bw-R/2)/2));
+    return segs.map((g, i)=>{
+        if(!g.r) return esc(g.t);
+        const ex=Math.max(0, (g.rw-g.bw)/2), l=ex-Math.min(ex, room(segs[i-1])), r=ex-Math.min(ex, room(segs[i+1]));
+        return "<span class='rb'"+(l>0.001 || r>0.001 ? " style='margin:0 "+r.toFixed(2)+"em 0 "+l.toFixed(2)+"em'" : "")+">"+esc(g.t)+"<span class='rt' aria-hidden='true'>"+esc(g.r)+"</span></span>";
+    }).join("");
+}
 function vec4(s){ const v=vecN(s,4); if(v) return v; const w=vecN(s,3); return w ? [w[0],w[1],w[2],0] : null; }
 function spotDerive(o){
     let area=null; try{ area=areaParse(o.area); }catch(_){ area=null; }
@@ -1300,7 +1336,7 @@ function cdBadge(c, kind, x, y, s){   // 右上の六角形のアイコン（pot
     }
     c.restore();
 }
-function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art：正方形のわくに入れる絵（canvas／画像。null なら黒いまま）・photo：art が image の画像
+function cardCanvas(d, art, kind, k, photo, label){   // d：{ no, title, desc }・art：正方形のわくに入れる絵（canvas／画像。null なら黒いまま）・photo：art が image の画像・label：左上の名称（省くと cardLabel）
     const CW=CARD.W, H=CARD.H, cx=CW/2, E=CARD.edge, cv=document.createElement("canvas"); cv.width=Math.round(CW*k); cv.height=Math.round(H*k);
     const c=cv.getContext("2d"); c.scale(k,k);
     c.beginPath(); cdRR(c,0,0,CW,H,26); c.fillStyle="#2d2618"; c.fill();   // 地（角は丸くぬかない）
@@ -1311,7 +1347,7 @@ function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art�
     c.beginPath(); cdRR(c,px-2.5,py-2.5,pw+5,ph+5,20.5); c.fillStyle="#f0c050"; c.fill();
     c.beginPath(); cdRR(c,px,py,pw,ph,18); c.fillStyle=cdGrad(c,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); c.fill();
     cdText(c, no, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
-    const lx=30+E, lab=String(CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
+    const lx=30+E, lab=String(label!=null ? label : CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
     cdGlowText(c, lab, lx, py+ph/2+1+(lr ? 6 : 0), px-lx-12, lr ? 25 : 29, 1, { color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] }, true);
     // 絵のわく
     const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
@@ -2237,12 +2273,12 @@ function warmUp(){
 
 /* ===== 開発パネル（?dev=1） ===== */
 /* DV：comp＝AR の前から方位センサーを使う・img＝遺構を真上から見た絵（imgB＝その範囲）・view＝地図のまん中と拡大率・ly＝地図に出す物 */
-let DV={ sel:0, draw:false, circ:false, drag:null, img:null, imgB:null, fitB:null, view:null, handles:[], comp:false, ly:null, alpha:0.7, bgKind:"photo", tab:"spot", spTab:"base", lw:new Map(), dirty:false, step:1 };
+let DV={ sel:0, draw:false, circ:false, drag:null, img:null, imgB:null, fitB:null, view:null, handles:[], comp:false, ly:null, alpha:0.7, bgKind:"photo", tab:"spot", spTab:"base", lw:new Map(), dirty:false, step:1, ovW:"phone", pvT:0, labBig:false };
 const DV_LY={ site:true, sphere:true, label:true, panel:true, area:true, vp:true, start:true, bg:true };
 function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; devDirty(); }
 function devCfgDiff(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; return diff; }
 function devCfgSave(){ const diff=devCfgDiff(); lsSet("config", Object.keys(diff).length ? diff : null); devDirty(); }
-function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind, tab:DV.tab, gtab:GM.tab, spTab:DV.spTab, step:DV.step }); }
+function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind, tab:DV.tab, gtab:GM.tab, spTab:DV.spTab, step:DV.step, ovW:DV.ovW }); }
 /* 書き出していない変更：この端末で直した値があって、最後に書き出した中身とちがう時 */
 function hashStr(t){ let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); }
 function devExport(kind){
@@ -2341,7 +2377,10 @@ function devInit(){
         if(k==="z" && !e.shiftKey){ e.preventDefault(); undoGo(-1); } else if(k==="y" || (k==="z" && e.shiftKey)){ e.preventDefault(); undoGo(1); }
     });
     const ui=lsGet("devMapUi")||{}; if([0, 1, 2].includes(ui.step)) DV.step=ui.step; DV.ly=Object.assign({}, DV_LY, ui.ly||{}); if(Number.isFinite(ui.alpha)) DV.alpha=ui.alpha; if(ui.bgKind==="std") DV.bgKind="std";
-    if(DV_TABS[ui.tab]) DV.tab=ui.tab; if(GM_TABS[ui.gtab]) GM.tab=ui.gtab; if(SP_TABS.some(t=>t[0]===ui.spTab)) DV.spTab=ui.spTab;
+    if(DV_TABS[ui.tab]) DV.tab=ui.tab; if(GM_TABS[ui.gtab]) GM.tab=ui.gtab; if(SP_TABS.some(t=>t[0]===ui.spTab)) DV.spTab=ui.spTab; if(ui.ovW==="pc") DV.ovW="pc";
+    document.querySelectorAll("#dvOvW [data-w]").forEach(b=>b.onclick=()=>{ DV.ovW=b.dataset.w; devUiSave(); devOvPv(); });
+    $("dvLabPv").onclick=()=>{ DV.labBig=$("dvLabPv").classList.toggle("big"); devLabPv(); };
+    PHONE.addEventListener("change", ()=>{ if(!$("devModal").hidden) devForm(); });
     document.querySelectorAll("#dvLayers [data-ly]").forEach(cb=>{ cb.checked=!!DV.ly[cb.dataset.ly]; cb.onchange=()=>{ DV.ly[cb.dataset.ly]=cb.checked; devUiSave(); devDraw(); }; });
     $("dvBgKind").onclick=()=>{ DV.bgKind=DV.bgKind==="photo" ? "std" : "photo"; devUiSave(); devDraw(); };
     $("dvAlpha").oninput=()=>{ DV.alpha=$("dvAlpha").value/100; devUiSave(); devDraw(); };
@@ -2410,6 +2449,7 @@ function devSecInit(){   // 開いた・閉じた状態をこの端末に覚え�
             if(d.dataset.sec==="geo"){ if(siteGeo()) devMapImage(); gmDraw(); }
             if(d.dataset.sec==="map"){ devMapImage(); devDraw(); devVps(); }
             devFieldsFill();
+            if(d.dataset.sec==="text"){ devOvPv(); devLabPv(); }
         });
     });
 }
@@ -2417,7 +2457,7 @@ function devOpen(){
     if(DV.comp) sensorsOn(); openModal("devModal"); devFields(); devSelOpts(); devGeo(); devCfgTable(); devStartFill(); devVps(); devTab(DV.tab); gmTab(GM.tab);
     const op=k=>document.querySelector('.dvSec[data-sec="'+k+'"]').open;
     if(op("map") || (op("geo") && siteGeo())) devMapImage();
-    devSitePv();
+    devSitePv(); devOvPv(); devLabPv();
     gmDraw(); devDraw(); devDirty(); devCompLoop();
 }
 /* ③ 地図で置くのタブ：drag＝動かせる印・sp＝スマートフォンで開く入力欄のタブ */
@@ -2472,10 +2512,41 @@ function devFields(){
                 +(memo ? "<button class='q' aria-label='くわしく'>？</button><div class='qa small' hidden>"+esc(memo)+"</div>" : "<span></span>")+"</div>";
         }).join("");
         g.querySelectorAll("[data-cf]").forEach(el=>el.addEventListener("change", ()=>devFieldSet(el)));
+        g.querySelectorAll("[data-cf]").forEach(el=>{ const k=el.dataset.cf, f=PV_LIVE[k]; if(f) el.addEventListener("input", ()=>{ clearTimeout(DV.pvT); DV.pvT=setTimeout(()=>f({ [k]:el.value }), 200); }); });
         g.querySelectorAll("[data-cfc]").forEach(el=>el.addEventListener("change", ()=>{ CFG[el.dataset.cfc]=el.value; devFieldSave(el.dataset.cfc); }));
         g.querySelectorAll(".pmB").forEach(pmInit);
     });
     devFieldsFill();
+}
+const PV_LIVE={ siteTitle:devOvPv, subtitle:devOvPv, overviewDesc:devOvPv, overviewUrl:devOvPv, cardLabel:o=>devLabPv(o.cardLabel) };   // 打っている途中の値で見え方を変える項目
+function devOvPv(over){   // ④の見え方：はじめの画面の上の部分と概要を、本物と同じ文字・ふりがなで出す（over：打っている途中の値）
+    const box=$("dvOvPv"); if(!box || $("devModal").hidden || !box.closest("details").open) return;
+    const v=k=>String(over && over[k]!=null ? over[k] : (CFG[k]==null ? "" : CFG[k]));
+    document.querySelectorAll("#dvOvW [data-w]").forEach(b=>b.classList.toggle("on", b.dataset.w===DV.ovW));
+    box.querySelector(".ovPvFrame").className="ovPvFrame "+DV.ovW;
+    box.querySelector(".pvCard h1").innerHTML=document.querySelector("#start h1").innerHTML;
+    box.querySelector(".pvCard .sub").innerHTML=box.querySelector(".ovS").innerHTML=rubyHtml(v("subtitle").trim());
+    box.querySelector(".ovT").innerHTML=rubyHtml(v("siteTitle")); box.querySelector(".ovD").innerHTML=rubyHtml(v("overviewDesc"));
+    const a=box.querySelector("a"), link=v("overviewUrl").trim(); a.hidden=!link; if(link) a.href=link;
+    const im=box.querySelector("img"); ovImgLoad().then(()=>{ const o=$("ovImg"); im.hidden=o.hidden || !o.src; if(!im.hidden && im.src!==o.src) im.src=o.src; });
+}
+const PV_ART={ key:"", art:null };
+function cardPvImage(o, label){   // 打っている途中の値で作るカード（絵は同じ地点なら作った物を使う）
+    const d=spotDerive(o), img=d.image && ASSETS.img.get(d.image), key=JSON.stringify([d.no, d.model, d.image, areaStr(d.area), d.pos]);
+    let art=img;
+    if(!art){
+        if(PV_ART.key!==key){ if(PV_ART.art) PV_ART.art.width=PV_ART.art.height=0; PV_ART.key=key; PV_ART.art=null; try{ PV_ART.art=d.model ? cardModelArt(d) : cardAreaArt(d); }catch(e){ console.warn("card art", d.no, e); } }
+        art=PV_ART.art;
+    }
+    return cardCanvas(d, art, d.model ? "pot" : "shovel", 1, !!img, label);
+}
+function pvDraw(c, im, big){ const w=big ? 680 : 300, h=Math.round(w*im.height/im.width); c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(im, 0, 0, w, h); }
+function devLabPv(label){   // ④の「説明カード・名札」：③で選んでいる地点のカードで、左上の名称の見え方を出す
+    const box=$("dvLabPv"), o=SPOT_ROWS[DV.sel] || SPOT_ROWS[0]; if(!box || !o || $("devModal").hidden || !box.closest("details").open) return;
+    let im=null; try{ im=cardPvImage(o, label); }catch(e){ console.warn("card preview", e); }
+    if(!im) return;
+    box.classList.toggle("big", DV.labBig); pvDraw(box.querySelector("canvas"), im, DV.labBig); im.width=im.height=0;
+    box.querySelector("small").textContent="No."+o.no+" のカード（③で選んでいる地点）";
 }
 /* －＋ボタン：押すと刻みの分だけ動く。押し続けると続けて動き、はなした時に反映する */
 const CF_STEP={ siteRot:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
@@ -2749,6 +2820,7 @@ function devLabelAdd(){
 /* 地点：一覧（短い表）と、選んだ地点の入力欄（広い画面は2列・スマートフォンはタブで切りかえ） */
 const DV_LIST=[["no","no"],["name","名前"],["title","カードの名前"],["model","出土品 3Dモデル"],["image","カードの画像"]];
 const SP_TABS=[["base","基本"],["pos","位置"],["card","カード・名札"],["area","範囲"],["desc","説明"]];
+const PHONE=matchMedia("(max-width:640px)");   // スマートフォンの幅（入力欄をタブで切りかえ、カードの絵は「説明」に出す）
 function devSelect(i){ DV.sel=i; DV.draw=false; DV.circ=false; devAreaBtn(); $("dvSel").value=i; devTable(); devDraw(); }
 function devStepSpot(dir){   // ◀ ▶：前・次の地点（最後の次は最初）。地図の外にある時は、その地点が見えるように地図を動かす
     const n=SPOT_ROWS.length; if(n<2) return;
@@ -2776,6 +2848,7 @@ function devForm(){
     const num=(t, a, v, at)=>"<label>"+a+" <input data-n='"+t+"' "+(at||"")+" inputmode='decimal' value='"+v+"'></label>";
     const grp=(g, title, help, body)=>"<div class='spG' data-g='"+g+"'><div class='spGh'>"+title+"<button class='q' aria-label='くわしく'>？</button></div><div class='qa small' hidden>"+help+"</div>"+body+"</div>";
     const nav=c=>"<span class='spNav"+(c ? " "+c : "")+"'><button data-nav='-1' title='前の地点' aria-label='前の地点'>◀</button><b>No."+esc(o.no)+"</b><button data-nav='1' title='次の地点' aria-label='次の地点'>▶</button></span>";
+    const ph=PHONE.matches, pvBox=pv ? "<div class='cardPv' title='押すと大きくなります'><canvas></canvas><small>AR で出るカード</small>"+nav("cardNav")+"</div>" : "";
     f.innerHTML="<div class='spHead'>"+nav()+"<span class='sp'>"+esc(o.name||o.title||"（名前なし）")+"</span><button data-del>削除</button></div>"
         +"<div class='spTabs'>"+SP_TABS.map(t=>"<button data-st='"+t[0]+"'>"+t[1]+"</button>").join("")+"</div><div class='spGrid'>"
         +grp("base", "基本", "番号は遺構表示の ?model=番号にも使います。名前は名札の文字（空なら名札を出さない）。カードの名前は説明カードと遺構表示に出す名前（空なら名前）。出土品 3Dモデル（GLB のファイル名）が空の地点は、押すと範囲が光ります。カードの画像が空なら自動で作った絵です。",
@@ -2790,18 +2863,20 @@ function devForm(){
                 : (ar.type==="circle" ? "⭕ 円・半径"+r3(ar.r)+"m" : "◆ 多角形・角"+ar.pts.length+"つ")
                 +"・底"+(ar.y!=null ? r3(ar.y)+"m" : "は自動"+(aBase!=null ? "（"+r3(aBase)+"m）" : ""))+"・壁の高さ"+r3(cn("areaHeight", AREA.h))+"m")+"</p>")
         +grp("card", "▬ 説明カード・▭ 名札", "カードは球からのずらし x y z（m）と向き（度。0＝地図の左を向く・180＝右を向く）。名札は遺構の中の位置 x y z と向き（度）で、いくつも置けます。③の「▬ カード」「▭ 名札」タブでドラッグしても直せます。",
-            "<div class='spSub'>▬ カード</div>"+(pv ? "<div class='cardPv' title='押すと大きくなります'><canvas></canvas><small>AR で出るカード</small>"+nav("cardNav")+"</div>" : "")+(pv ? "<div class='xyz'>"+["x","y","z","向き"].map((a, i)=>num("panel", a, rd2(pv[i]), "data-i='"+i+"'")).join("")+"<button class='btn2' data-act='panelOff'>出さない</button></div>"
+            "<div class='spSub'>▬ カード</div>"+(ph ? "" : pvBox)+(pv ? "<div class='xyz'>"+["x","y","z","向き"].map((a, i)=>num("panel", a, rd2(pv[i]), "data-i='"+i+"'")).join("")+"<button class='btn2' data-act='panelOff'>出さない</button></div>"
                 : "<div class='xyz'><span class='small'>カードを出さない地点です。</span><button class='btn2' data-act='panelOn'>＋カードを出す</button>"+nav("cardNav")+"</div>")
             +"<div class='spSub'>▭ 名札"+(d.name ? "" : "<span class='small'>（名前が空なので出ません）</span>")+"</div>"
             +labs.map((t, j)=>{ const L=vec4(t)||[0,0,0,0]; return "<div class='xyz'><b class='lbN'>"+(j+1)+"</b>"+["x","y","z","向き"].map((a, i)=>num("label", a, rd2(L[i]), "data-j='"+j+"' data-i='"+i+"'")).join("")+"<button class='btn2' data-act='labelDel' data-j='"+j+"' aria-label='この名札を消す'>×</button></div>"; }).join("")
             +"<div class='xyz'><button class='btn2' data-act='labelAdd'>＋名札を足す</button></div>")
-        +grp("desc", "説明", "説明カードと遺構表示に出す説明です。{漢字|よみ} でふりがなを付けます。", "<textarea class='grow' data-k='desc' rows='3'>"+esc(o.desc)+"</textarea>")
+        +grp("desc", "説明", "説明カードと遺構表示に出す説明です。{漢字|よみ} でふりがなを付けます。打っている間もカードの絵が変わります。",
+            (ph ? pvBox || "<p class='small spNote'>カードを出さない地点です（「カード・名札」の「＋カードを出す」で出せます）。</p>" : "")+"<textarea class='grow' data-k='desc' rows='3'>"+esc(o.desc)+"</textarea>")
         +"</div>";
     const st=SP_TABS.some(t=>t[0]===DV.spTab) ? DV.spTab : "base", hl={ spot:["base","pos"], label:["card"], panel:["card"], area:["area"] }[DV.tab]||[];
     f.querySelectorAll("[data-st]").forEach(b=>{ b.classList.toggle("on", b.dataset.st===st); b.onclick=()=>{ DV.spTab=b.dataset.st; devUiSave(); devForm(); }; });
     f.querySelectorAll(".spG").forEach(g=>{ g.classList.toggle("cur", g.dataset.g===st); g.classList.toggle("hl", hl.includes(g.dataset.g)); });
     const save=list=>{ devSaveSpots(); buildSpots(); devDraw(); devCardPv(); if(list){ devList(); devSelOpts(); } };
     f.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("change", ()=>{ const k=el.dataset.k; o[k]=el.value.trim(); save(DV_LIST.some(c=>c[0]===k)); if(k==="area" || k==="name") devForm(); }));
+    f.querySelectorAll("[data-k='desc'], [data-k='title'], [data-k='name']").forEach(el=>el.addEventListener("input", ()=>{ clearTimeout(DV.pvT); DV.pvT=setTimeout(()=>devCardPv({ [el.dataset.k]:el.value }), 250); }));
     f.querySelectorAll("[data-n]").forEach(el=>el.addEventListener("change", ()=>{
         const t=el.dataset.n;
         if(t==="areaY" && el.value.trim()===""){ const a=areaParse(o.area); if(a){ a.y=null; o.area=areaStr(a); save(false); } devForm(); return; }   // 空：底の高さを自動に戻す
@@ -2823,15 +2898,15 @@ function devForm(){
     f.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click", e=>{ e.stopPropagation(); devStepSpot(+b.dataset.nav); }));
     growInit(f);
     const cp=f.querySelector(".cardPv"); if(cp){ if(DV.cardBig) cp.classList.add("big"); cp.onclick=()=>{ DV.cardBig=cp.classList.toggle("big"); devCardPv(); }; }
-    devCardPv();
+    devCardPv(); devLabPv();
     f.querySelector("[data-del]").onclick=()=>{ if(!confirm(o.no+"．"+(o.name||o.title)+"を削除しますか？")) return; SPOT_ROWS.splice(DV.sel,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); };
 }
-function devCardPv(){   // 選んだ地点のカード（AR で出るのと同じ絵）を入力欄に小さく出す
+function devCardPv(over){   // 選んだ地点のカード（AR で出るのと同じ絵）を入力欄に小さく出す（over：打っている途中の値）
     const c=$("dvForm") && $("dvForm").querySelector(".cardPv canvas"), o=SPOT_ROWS[DV.sel]; if(!c || !o) return;
-    let im=null; try{ im=cardTex({ d:spotDerive(o) }).image; }catch(e){ console.warn("card preview", e); }
+    let im=null; try{ im=over ? cardPvImage(Object.assign({}, o, over)) : cardTex({ d:spotDerive(o) }).image; }catch(e){ console.warn("card preview", e); }
     if(!im || !im.width) return;
-    const w=c.closest(".cardPv").classList.contains("big") ? 680 : 260, h=Math.round(w*im.height/im.width);
-    c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(im, 0, 0, w, h);
+    pvDraw(c, im, c.closest(".cardPv").classList.contains("big"));
+    if(over) im.width=im.height=0;
 }
 /* 視点の表（viewpoints）：種類・位置・名前 */
 const VP_KIND={ start:"スタート", side:"右の列", top:"上" };
@@ -2873,6 +2948,7 @@ function devCfgApply(k){
     if(!k || ["sitePos","siteRot","siteScale","startPos","startDir"].includes(k)) devSitePv();
     devDraw(); gmDraw(); devStatus(); devVps(); devStartFill();
     if(!k || ["areaHeight","cardLabel","areaColor"].includes(k)) devForm();
+    devOvPv();
 }
 /* 地図：遺構を真上から見た絵（上＝遺構の中の -x、右＝-z）に、スタート地点・球・名札・説明カード・範囲を重ねる
  *   DV.view：まん中（遺構の中の x z）と拡大率 k（1＝全体が入る大きさ）。DV.ppm：1mがキャンバスの何ピクセルか */
