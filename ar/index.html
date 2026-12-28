@@ -100,6 +100,7 @@ button:disabled{ cursor:default; opacity:.45; }
 /* ふりがな：読みは漢字の上のまん中に置き、長い時はとなりのかなの上へはみ出す（はみ出せない分だけ漢字の左右を空ける。rubyHtml） */
 .rb{ display:inline-block; position:relative; padding-top:.5em; line-height:1; }
 .rt{ position:absolute; top:0; left:50%; transform:translateX(-50%); font-size:.5em; line-height:1; white-space:nowrap; -webkit-user-select:none; user-select:none; pointer-events:none; }
+#askModal{ z-index:25; }   /* 確認はほかの画面（開発パネルなど）の上に出す */
 .modal.full{ padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); }
 .modal.full .mbox{ width:min(900px,100%); }
 #mvModal .mbox{ display:flex; flex-direction:column; height:100%; padding:12px; }
@@ -561,6 +562,10 @@ textarea.grow{ resize:none; overflow:hidden; }
       <div class="tblWrap"><table class="tbl" id="dvCfg"></table></div>
       <p class="small" id="dvCfgNote"></p>
       </details>
+      <h4>表示のリセット</h4>
+      <div class="row"><button class="btn2" id="dvUiReset">🧹 パネルの表示を初めに戻す</button></div>
+      <p class="small">開いている項目・地図の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します。CSV の値と、この端末で直した値は変わりません。<button class="q" aria-label="くわしく">？</button></p>
+      <div class="qa small" hidden>CSV の値に戻す時は、上の「↺ 元に戻す」か、上の帯の ⟲ を使います。</div>
       </details>
     </div>
   </div>
@@ -2339,6 +2344,19 @@ function devRevertAll(){
     if(!confirm("この端末で直した設定と地点の値を全部消して、CSV の値に戻しますか？（↶ で元に戻せます）")) return;
     lsSet("spots", null); lsSet("config", null); devApplyAll(); toast("⟲ CSV の値に戻しました");
 }
+/* ⑥ パネルの表示を初めに戻す（CSV の値と、この端末で直した値は変えない） */
+async function devUiReset(){
+    if(!(await askConfirm("開いている項目・地図の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します。\nCSV の値と、この端末で直した値は変わりません。", "初めに戻す"))) return;
+    Object.assign(DV, { ly:Object.assign({}, DV_LY), alpha:0.7, bgKind:"photo", spTab:"base", step:1, ovW:"phone", ovBig:false, cardBig:false, view:null, fitB:null });
+    GM.kind="std"; GM.c=null; $("gmKind").textContent="写真";
+    document.querySelectorAll("#dvLayers [data-ly]").forEach(cb=>{ cb.checked=!!DV.ly[cb.dataset.ly]; });
+    document.querySelectorAll("#devModal details").forEach(d=>{ d.open=false; });
+    document.querySelectorAll("#devModal .qa").forEach(e=>{ e.hidden=true; });
+    $("dvSitePv").querySelectorAll("figure.big").forEach(f=>f.classList.remove("big"));
+    simSet(null); devTab("spot"); gmTab("range"); devStepUi(); devForm(); devOvPv();
+    lsSet("devOpen", null); lsSet("devMapUi", null);
+    $("devModal").scrollTop=0; toast("🧹 パネルの表示を初めに戻しました");
+}
 /* 見出しの状態と「進め方」の下の文字 */
 function devStatus(){
     if(!$("bdGeo")) return;
@@ -2386,7 +2404,7 @@ function devInit(){
     $("dvDirtySpots").onclick=()=>devExport("spots"); $("dvDirtyCfg").onclick=()=>devExport("cfg");
     document.querySelectorAll("#dvStep [data-stp]").forEach(b=>b.onclick=()=>{ DV.step=+b.dataset.stp; devUiSave(); devStepUi(); });
     devStepUi();
-    $("dvUndo").onclick=()=>undoGo(-1); $("dvRedo").onclick=()=>undoGo(1); $("dvRevert").onclick=devRevertAll;
+    $("dvUndo").onclick=()=>undoGo(-1); $("dvRedo").onclick=()=>undoGo(1); $("dvRevert").onclick=devRevertAll; $("dvUiReset").onclick=devUiReset;
     $("devModal").addEventListener("keydown", e=>{   // Ctrl＋Z：1つ戻す・Ctrl＋Y／Ctrl＋Shift＋Z：やり直す（入力欄の中では使わない）
         if(!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const k=e.key.toLowerCase();
