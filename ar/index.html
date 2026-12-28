@@ -128,20 +128,21 @@ button:disabled{ cursor:default; opacity:.45; }
 #devModal .cardPv canvas{ display:block; width:100%; height:auto; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.25); background:#222; }
 #devModal .cardPv small{ display:block; font-size:10px; color:#6b7a84; margin-top:2px; }
 #devModal .cardPv.big{ float:none; width:min(100%, 340px); margin:4px auto 8px; cursor:zoom-out; }
-#devModal .spG[data-g="desc"] .cardPv:not(.big), #devModal .cardPv.lab:not(.big){ float:none; width:150px; margin:2px auto 8px; }
-#devModal .cardPv.lab:not(.big){ margin-left:0; }
+#devModal .spG[data-g="desc"] .cardPv:not(.big){ float:none; width:150px; margin:2px auto 8px; }
 .ovPv{ margin:6px 0 10px; border:1px solid #dfe7ec; border-radius:10px; background:#f4f7f9; padding:8px; }
 .ovPvBar{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; font-size:13px; }
 .ovPvBar b{ margin-right:4px; }
 #devModal .ovPvBar .btn2{ padding:4px 10px; }
 #devModal .ovPvBar .btn2.on{ background:#e3f4f6; border-color:#1aa3b0; font-weight:700; }
 .ovPvScroll{ overflow-x:auto; }
-.ovPvFrame{ margin:0 auto; padding:10px 12px 14px; border-radius:12px; background:linear-gradient(160deg,#143a4a,#0b1a22); }
-.ovPvFrame.phone{ width:min(375px, 100%); }
+.ovPvFrame{ margin:0 auto; padding:10px 12px 14px; border-radius:12px; background:linear-gradient(160deg,#143a4a,#0b1a22); zoom:.5; cursor:zoom-in; }   /* 見え方は本物を縮めて出す（小さく＝半分・大きく＝8割。改行の位置は本物と同じ） */
+.ovPvFrame.big{ zoom:.8; cursor:zoom-out; }
+.ovPvFrame.phone{ width:375px; }
 .ovPvFrame.pc{ width:664px; }
 .pvCap{ color:#cfe3ea; font-size:12px; margin:4px 2px 4px; }
 .ovPvFrame .card{ margin:0 auto; text-align:center; }
 .ovPvFrame .mbox{ margin:0 auto; }
+.ovPvFrame a{ pointer-events:none; }
 #dvDirty .dvIco{ display:inline-flex; gap:4px; flex:0 0 auto; }
 #devModal #dvDirty .dvIco .btn2{ min-width:38px; font-size:16px; line-height:1.1; padding:5px 8px; }
 #devModal #dvDirty .dvIco .btn2[id^="dvDirty"]{ font-size:13px; font-weight:700; }
@@ -500,8 +501,8 @@ textarea.grow{ resize:none; overflow:hidden; }
       <h4>はじめの画面・概要</h4>
       <div class="cfGrid" data-fields="siteTitle subtitle overviewDesc overviewImage overviewUrl"></div>
       <div class="ovPv" id="dvOvPv">
-        <div class="ovPvBar"><b>👁 見え方</b><span id="dvOvW"><button class="btn2" data-w="phone">スマホ</button><button class="btn2" data-w="pc">パソコン</button></span><span class="small">打っている間も変わります</span></div>
-        <div class="ovPvScroll"><div class="ovPvFrame phone">
+        <div class="ovPvBar"><b>👁 見え方</b><span id="dvOvW"><button class="btn2" data-w="phone">スマホ</button><button class="btn2" data-w="pc">パソコン</button></span><span class="small">打っている間も変わります。押すと大きく・小さくなります</span></div>
+        <div class="ovPvScroll"><div class="ovPvFrame phone" id="dvOvFrame">
           <div class="pvCap">はじめの画面（上の部分）</div>
           <div class="card pvCard"><h1></h1><p class="sub"></p></div>
           <div class="pvCap">概要</div>
@@ -510,7 +511,6 @@ textarea.grow{ resize:none; overflow:hidden; }
       </div>
       <h4>説明カード・名札</h4>
       <div class="cfGrid" data-fields="cardLabel panelSize labelSize"></div>
-      <div class="cardPv lab" id="dvLabPv" title="押すと大きくなります"><canvas></canvas><small></small></div>
       <h4>色</h4>
       <div class="cfGrid" data-fields="sphereColorModel sphereColorArea areaColor"></div>
       <h4>データの出典</h4>
@@ -1336,7 +1336,7 @@ function cdBadge(c, kind, x, y, s){   // 右上の六角形のアイコン（pot
     }
     c.restore();
 }
-function cardCanvas(d, art, kind, k, photo, label){   // d：{ no, title, desc }・art：正方形のわくに入れる絵（canvas／画像。null なら黒いまま）・photo：art が image の画像・label：左上の名称（省くと cardLabel）
+function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art：正方形のわくに入れる絵（canvas／画像。null なら黒いまま）・photo：art が image の画像
     const CW=CARD.W, H=CARD.H, cx=CW/2, E=CARD.edge, cv=document.createElement("canvas"); cv.width=Math.round(CW*k); cv.height=Math.round(H*k);
     const c=cv.getContext("2d"); c.scale(k,k);
     c.beginPath(); cdRR(c,0,0,CW,H,26); c.fillStyle="#2d2618"; c.fill();   // 地（角は丸くぬかない）
@@ -1347,7 +1347,7 @@ function cardCanvas(d, art, kind, k, photo, label){   // d：{ no, title, desc }
     c.beginPath(); cdRR(c,px-2.5,py-2.5,pw+5,ph+5,20.5); c.fillStyle="#f0c050"; c.fill();
     c.beginPath(); cdRR(c,px,py,pw,ph,18); c.fillStyle=cdGrad(c,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); c.fill();
     cdText(c, no, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
-    const lx=30+E, lab=String(label!=null ? label : CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
+    const lx=30+E, lab=String(CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
     cdGlowText(c, lab, lx, py+ph/2+1+(lr ? 6 : 0), px-lx-12, lr ? 25 : 29, 1, { color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] }, true);
     // 絵のわく
     const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
@@ -2273,12 +2273,12 @@ function warmUp(){
 
 /* ===== 開発パネル（?dev=1） ===== */
 /* DV：comp＝AR の前から方位センサーを使う・img＝遺構を真上から見た絵（imgB＝その範囲）・view＝地図のまん中と拡大率・ly＝地図に出す物 */
-let DV={ sel:0, draw:false, circ:false, drag:null, img:null, imgB:null, fitB:null, view:null, handles:[], comp:false, ly:null, alpha:0.7, bgKind:"photo", tab:"spot", spTab:"base", lw:new Map(), dirty:false, step:1, ovW:"phone", pvT:0, labBig:false };
+let DV={ sel:0, draw:false, circ:false, drag:null, img:null, imgB:null, fitB:null, view:null, handles:[], comp:false, ly:null, alpha:0.7, bgKind:"photo", tab:"spot", spTab:"base", lw:new Map(), dirty:false, step:1, ovW:"phone", ovBig:false, pvT:0 };
 const DV_LY={ site:true, sphere:true, label:true, panel:true, area:true, vp:true, start:true, bg:true };
 function devSaveSpots(){ lsSet("spots", SPOT_ROWS); SPOTS_SRC="この端末で直した値"; devDirty(); }
 function devCfgDiff(){ const base=cfgBase(), diff={}; for(const k in CFG) if(String(CFG[k])!==String(base[k]==null?"":base[k])) diff[k]=CFG[k]; return diff; }
 function devCfgSave(){ const diff=devCfgDiff(); lsSet("config", Object.keys(diff).length ? diff : null); devDirty(); }
-function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind, tab:DV.tab, gtab:GM.tab, spTab:DV.spTab, step:DV.step, ovW:DV.ovW }); }
+function devUiSave(){ lsSet("devMapUi", { ly:DV.ly, alpha:DV.alpha, bgKind:DV.bgKind, tab:DV.tab, gtab:GM.tab, spTab:DV.spTab, step:DV.step, ovW:DV.ovW, ovBig:DV.ovBig }); }
 /* 書き出していない変更：この端末で直した値があって、最後に書き出した中身とちがう時 */
 function hashStr(t){ let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); }
 function devExport(kind){
@@ -2379,7 +2379,8 @@ function devInit(){
     const ui=lsGet("devMapUi")||{}; if([0, 1, 2].includes(ui.step)) DV.step=ui.step; DV.ly=Object.assign({}, DV_LY, ui.ly||{}); if(Number.isFinite(ui.alpha)) DV.alpha=ui.alpha; if(ui.bgKind==="std") DV.bgKind="std";
     if(DV_TABS[ui.tab]) DV.tab=ui.tab; if(GM_TABS[ui.gtab]) GM.tab=ui.gtab; if(SP_TABS.some(t=>t[0]===ui.spTab)) DV.spTab=ui.spTab; if(ui.ovW==="pc") DV.ovW="pc";
     document.querySelectorAll("#dvOvW [data-w]").forEach(b=>b.onclick=()=>{ DV.ovW=b.dataset.w; devUiSave(); devOvPv(); });
-    $("dvLabPv").onclick=()=>{ DV.labBig=$("dvLabPv").classList.toggle("big"); devLabPv(); };
+    if(ui.ovBig) DV.ovBig=true;
+    $("dvOvFrame").onclick=()=>{ DV.ovBig=!DV.ovBig; devUiSave(); devOvPv(); };
     PHONE.addEventListener("change", ()=>{ if(!$("devModal").hidden) devForm(); });
     document.querySelectorAll("#dvLayers [data-ly]").forEach(cb=>{ cb.checked=!!DV.ly[cb.dataset.ly]; cb.onchange=()=>{ DV.ly[cb.dataset.ly]=cb.checked; devUiSave(); devDraw(); }; });
     $("dvBgKind").onclick=()=>{ DV.bgKind=DV.bgKind==="photo" ? "std" : "photo"; devUiSave(); devDraw(); };
@@ -2449,7 +2450,7 @@ function devSecInit(){   // 開いた・閉じた状態をこの端末に覚え�
             if(d.dataset.sec==="geo"){ if(siteGeo()) devMapImage(); gmDraw(); }
             if(d.dataset.sec==="map"){ devMapImage(); devDraw(); devVps(); }
             devFieldsFill();
-            if(d.dataset.sec==="text"){ devOvPv(); devLabPv(); }
+            if(d.dataset.sec==="text") devOvPv();
         });
     });
 }
@@ -2457,7 +2458,7 @@ function devOpen(){
     if(DV.comp) sensorsOn(); openModal("devModal"); devFields(); devSelOpts(); devGeo(); devCfgTable(); devStartFill(); devVps(); devTab(DV.tab); gmTab(GM.tab);
     const op=k=>document.querySelector('.dvSec[data-sec="'+k+'"]').open;
     if(op("map") || (op("geo") && siteGeo())) devMapImage();
-    devSitePv(); devOvPv(); devLabPv();
+    devSitePv(); devOvPv();
     gmDraw(); devDraw(); devDirty(); devCompLoop();
 }
 /* ③ 地図で置くのタブ：drag＝動かせる印・sp＝スマートフォンで開く入力欄のタブ */
@@ -2518,12 +2519,12 @@ function devFields(){
     });
     devFieldsFill();
 }
-const PV_LIVE={ siteTitle:devOvPv, subtitle:devOvPv, overviewDesc:devOvPv, overviewUrl:devOvPv, cardLabel:o=>devLabPv(o.cardLabel) };   // 打っている途中の値で見え方を変える項目
+const PV_LIVE={ siteTitle:devOvPv, subtitle:devOvPv, overviewDesc:devOvPv, overviewUrl:devOvPv };   // 打っている途中の値で見え方を変える項目
 function devOvPv(over){   // ④の見え方：はじめの画面の上の部分と概要を、本物と同じ文字・ふりがなで出す（over：打っている途中の値）
     const box=$("dvOvPv"); if(!box || $("devModal").hidden || !box.closest("details").open) return;
     const v=k=>String(over && over[k]!=null ? over[k] : (CFG[k]==null ? "" : CFG[k]));
     document.querySelectorAll("#dvOvW [data-w]").forEach(b=>b.classList.toggle("on", b.dataset.w===DV.ovW));
-    box.querySelector(".ovPvFrame").className="ovPvFrame "+DV.ovW;
+    const fr=$("dvOvFrame"); fr.className="ovPvFrame "+DV.ovW+(DV.ovBig ? " big" : ""); fr.title=DV.ovBig ? "押すと小さくなります" : "押すと大きくなります";
     box.querySelector(".pvCard h1").innerHTML=document.querySelector("#start h1").innerHTML;
     box.querySelector(".pvCard .sub").innerHTML=box.querySelector(".ovS").innerHTML=rubyHtml(v("subtitle").trim());
     box.querySelector(".ovT").innerHTML=rubyHtml(v("siteTitle")); box.querySelector(".ovD").innerHTML=rubyHtml(v("overviewDesc"));
@@ -2531,23 +2532,16 @@ function devOvPv(over){   // ④の見え方：はじめの画面の上の部分
     const im=box.querySelector("img"); ovImgLoad().then(()=>{ const o=$("ovImg"); im.hidden=o.hidden || !o.src; if(!im.hidden && im.src!==o.src) im.src=o.src; });
 }
 const PV_ART={ key:"", art:null };
-function cardPvImage(o, label){   // 打っている途中の値で作るカード（絵は同じ地点なら作った物を使う）
+function cardPvImage(o){   // 打っている途中の値で作るカード（絵は同じ地点なら作った物を使う）
     const d=spotDerive(o), img=d.image && ASSETS.img.get(d.image), key=JSON.stringify([d.no, d.model, d.image, areaStr(d.area), d.pos]);
     let art=img;
     if(!art){
         if(PV_ART.key!==key){ if(PV_ART.art) PV_ART.art.width=PV_ART.art.height=0; PV_ART.key=key; PV_ART.art=null; try{ PV_ART.art=d.model ? cardModelArt(d) : cardAreaArt(d); }catch(e){ console.warn("card art", d.no, e); } }
         art=PV_ART.art;
     }
-    return cardCanvas(d, art, d.model ? "pot" : "shovel", 1, !!img, label);
+    return cardCanvas(d, art, d.model ? "pot" : "shovel", 1, !!img);
 }
 function pvDraw(c, im, big){ const w=big ? 680 : 300, h=Math.round(w*im.height/im.width); c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(im, 0, 0, w, h); }
-function devLabPv(label){   // ④の「説明カード・名札」：③で選んでいる地点のカードで、左上の名称の見え方を出す
-    const box=$("dvLabPv"), o=SPOT_ROWS[DV.sel] || SPOT_ROWS[0]; if(!box || !o || $("devModal").hidden || !box.closest("details").open) return;
-    let im=null; try{ im=cardPvImage(o, label); }catch(e){ console.warn("card preview", e); }
-    if(!im) return;
-    box.classList.toggle("big", DV.labBig); pvDraw(box.querySelector("canvas"), im, DV.labBig); im.width=im.height=0;
-    box.querySelector("small").textContent="No."+o.no+" のカード（③で選んでいる地点）";
-}
 /* －＋ボタン：押すと刻みの分だけ動く。押し続けると続けて動き、はなした時に反映する */
 const CF_STEP={ siteRot:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
 function pmStep(btn){
@@ -2898,7 +2892,7 @@ function devForm(){
     f.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click", e=>{ e.stopPropagation(); devStepSpot(+b.dataset.nav); }));
     growInit(f);
     const cp=f.querySelector(".cardPv"); if(cp){ if(DV.cardBig) cp.classList.add("big"); cp.onclick=()=>{ DV.cardBig=cp.classList.toggle("big"); devCardPv(); }; }
-    devCardPv(); devLabPv();
+    devCardPv();
     f.querySelector("[data-del]").onclick=()=>{ if(!confirm(o.no+"．"+(o.name||o.title)+"を削除しますか？")) return; SPOT_ROWS.splice(DV.sel,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); };
 }
 function devCardPv(over){   // 選んだ地点のカード（AR で出るのと同じ絵）を入力欄に小さく出す（over：打っている途中の値）
