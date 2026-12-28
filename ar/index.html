@@ -81,7 +81,8 @@ button:disabled{ cursor:default; opacity:.45; }
 .mbox{ position:relative; width:min(640px,100%); margin:auto 0; background:#fefefe; border-radius:14px; padding:18px 16px; line-height:1.65; }
 .x{ position:absolute; right:6px; top:2px; border:0; background:none; font-size:30px; color:#888; line-height:1; padding:6px 10px; }
 #ovTitle{ font-weight:700; padding-right:34px; }
-#ovDesc{ white-space:pre-line; }
+#ovDesc{ white-space:pre-line; line-height:2; }
+rt{ font-size:.5em; }
 #ovImg{ width:100%; height:auto; padding-top:8px; }
 #ovUrl{ display:block; margin-top:10px; }
 .modal.full{ padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); }
@@ -94,7 +95,8 @@ button:disabled{ cursor:default; opacity:.45; }
 .chips{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; }
 .chips button{ flex:0 0 auto; padding:7px 12px; border-radius:999px; border:1px solid #c9d5dc; background:#fff; font-size:14px; }
 .chips button.on{ background:#00a3b4; border-color:#00a3b4; color:#fff; font-weight:700; }
-#mvDesc{ font-size:14px; color:#33414c; max-height:22vh; overflow:auto; white-space:pre-line; }
+#mvDesc{ font-size:14px; color:#33414c; max-height:22vh; overflow:auto; white-space:pre-line; line-height:2; }
+#mvArNote{ margin:6px 0 0; }
 #licModal h3{ font-size:15px; margin:14px 0 4px; }
 #licModal ul{ margin:0; padding-left:1.3em; font-size:14px; }
 #licModal li{ margin:3px 0; }
@@ -279,7 +281,7 @@ textarea.grow{ resize:none; overflow:hidden; }
   <div id="start" class="screen">
     <div class="card">
       <div class="pv" id="stPv" hidden>👁 ふだんの画面を試しています（開発モードで直した値と仮の現在地を使っています）<button class="btn2" id="stPvBack">🛠 開発モードに戻る</button></div>
-      <h1>越前国府発掘プロジェクトAR</h1>
+      <h1><ruby>越前<rt>えちぜん</rt></ruby><ruby>国府<rt>こくふ</rt></ruby><ruby>発掘<rt>はっくつ</rt></ruby>プロジェクトAR</h1>
       <p class="sub" id="stSub"></p>
       <div class="prog"><div id="stBar"></div></div>
       <p class="small" id="stLoad">読み込み中…</p>
@@ -355,6 +357,7 @@ textarea.grow{ resize:none; overflow:hidden; }
       <div class="mvWrap"><model-viewer id="mv" camera-controls auto-rotate autoplay shadow-intensity="1" touch-action="pan-y" ar-modes="webxr scene-viewer quick-look"></model-viewer><div id="mvMsg"></div></div>
       <div class="chips" id="mvList"></div>
       <div id="mvDesc"></div>
+      <p class="small" id="mvArNote" hidden>AR の最中は、ここから AR にはできません。AR を終えて、はじめの画面の「遺構表示」から AR にできます。</p>
     </div>
   </div>
 
@@ -529,12 +532,12 @@ textarea.grow{ resize:none; overflow:hidden; }
 key,value,memo
 dataBase,https://nknhb966.github.io/quest/ar/kokufu2023/,遺構・出土品・画像を置いた場所（https:// からの URL。index.html からの場所でも書ける。下のファイル名はここからの場所）
 siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB。https:// からの URL も書ける）。端末ごとに1回だけ読み込み、画像を小さくし三角形を減らした軽い物を端末に保存して使う
-siteLiteUrl,model00_small.glb,遺構の軽量版の GLB（三角形と画像を小さくした物。https:// から、またはファイル名）。書いてある時はこちらを先に読み、読めない時は siteUrl から読みます。空なら siteUrl だけ
+siteLiteUrl,model00_lite.glb,遺構の軽量版の GLB（三角形と画像を小さくした物。https:// から、またはファイル名）。書いてある時はこちらを先に読み、読めない時は siteUrl から読みます。空なら siteUrl だけ
 siteMaxTris,300000,遺構モデルの三角形の数の上限。多い時は読み込む時にこの数まで減らす（0・空なら減らさない）
 viewerSiteMaxTris,100000,遺構表示の遺構の三角形の数の上限（AR 用に軽くした遺構からさらに減らして保存する。0・空なら AR と同じ遺構）
-siteTitle,越前国府発掘プロジェクト,概要のタイトルと、遺構表示での遺構の名前
-subtitle,～越前国府跡発掘調査2023～,はじめの画面と概要のサブタイトル
-overviewDesc,令和5年度（2023年度）に本興寺境内（国府1丁目地係）で実施した越前国府跡発掘調査では、平安時代の遺構が検出されました。特に、幅2m50cmの溝は国府に関連する官衙施設の区画溝の可能性があり、越前国府の所在地解明の足掛かりとなる成果になりました。それ以外にも、建物の柱を立てる際に空けられた柱穴や、平安時代の遺物がいくつも埋まっていた土坑などが検出されています。その他にも、平安時代の高級食器であった緑釉陶器や、ほとんど当時の形を保ったまま出土した須恵器があります。特に、緑釉陶器は三足盤と呼ばれる、盤に足が三つついた珍しい形のものが出土しています。,概要の説明文（遺構表示で遺構の説明にも出す）
+siteTitle,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}プロジェクト,概要のタイトルと、遺構表示での遺構の名前。{漢字|よみ} と書くとふりがなが付きます
+subtitle,～{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}2023～,はじめの画面と概要のサブタイトル。{漢字|よみ} と書くとふりがなが付きます
+overviewDesc,{令和|れいわ}5{年度|ねんど}（2023{年度|ねんど}）に{本興寺|ほんこうじ}{境内|けいだい}（{国府|こくふ}1{丁目|ちょうめ}{地係|ちがかり}）で{実施|じっし}した{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}では、{平安|へいあん}{時代|じだい}の{遺構|いこう}が{検出|けんしゅつ}されました。{特|とく}に、{幅|はば}2m50cmの{溝|みぞ}は{国府|こくふ}に{関連|かんれん}する{官衙|かんが}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}があり、{越前|えちぜん}{国府|こくふ}の{所在地|しょざいち}{解明|かいめい}の{足掛|あしが}かりとなる{成果|せいか}になりました。それ{以外|いがい}にも、{建物|たてもの}の{柱|はしら}を{立|た}てる{際|さい}に{空|あ}けられた{柱穴|ちゅうけつ}や、{平安|へいあん}{時代|じだい}の{遺物|いぶつ}がいくつも{埋|う}まっていた{土坑|どこう}などが{検出|けんしゅつ}されています。その{他|ほか}にも、{平安|へいあん}{時代|じだい}の{高級|こうきゅう}{食器|しょっき}であった{緑釉陶器|りょくゆうとうき}や、ほとんど{当時|とうじ}の{形|かたち}を{保|たも}ったまま{出土|しゅつど}した{須恵器|すえき}があります。{特|とく}に、{緑釉陶器|りょくゆうとうき}は{三足盤|さんそくばん}と{呼|よ}ばれる、{盤|ばん}に{足|あし}が{三|みっ}つついた{珍|めずら}しい{形|かたち}のものが{出土|しゅつど}しています。,概要の説明文（遺構表示で遺構の説明にも出す）。{漢字|よみ} と書くとふりがなが付きます
 overviewImage,image00.png,概要の画像（空なら出さない）
 overviewUrl,https://www.city.echizen.lg.jp/office/090/030/kokufu.html,概要の「詳細を見る」のリンク先（空なら出さない）
 spotsCsv,ar_spots.csv,地点の CSV（index.html と同じ場所からの位置。読めない時は index.html の中の値）
@@ -721,6 +724,7 @@ function areaSet(o, a){   // 地点の範囲の形を変える（底の高さ y 
     o.area=areaStr(a);
 }
 function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1"); }   // {漢字|よみ} → 漢字（ふりがなを書かない所）
+function rubyHtml(s){ return String(s||"").split(/(\{[^|{}]+\|[^{}]+\})/).map(p=>{ const m=/^\{([^|{}]+)\|([^{}]+)\}$/.exec(p); return m ? "<ruby>"+esc(m[1])+"<rt>"+esc(m[2])+"</rt></ruby>" : esc(p); }).join(""); }   // {漢字|よみ} → 画面の文字のふりがな
 function vec4(s){ const v=vecN(s,4); if(v) return v; const w=vecN(s,3); return w ? [w[0],w[1],w[2],0] : null; }
 function spotDerive(o){
     let area=null; try{ area=areaParse(o.area); }catch(_){ area=null; }
@@ -1308,7 +1312,7 @@ function cardCanvas(d, art, kind, k, photo){   // d：{ no, title, desc }・art�
     c.beginPath(); cdRR(c,px,py,pw,ph,18); c.fillStyle=cdGrad(c,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); c.fill();
     cdText(c, no, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
     const lx=30+E, lab=String(CFG.cardLabel||""), lr=cdHasRuby(lab);   // ふりがながある時は文字を少し小さく下げる
-    cdGlowText(c, lab, lx, py+ph/2+1+(lr ? 5 : 0), px-lx-12, lr ? 19 : 22, 1, { color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] }, true);
+    cdGlowText(c, lab, lx, py+ph/2+1+(lr ? 6 : 0), px-lx-12, lr ? 25 : 29, 1, { color:"#fff1b8", outline:[3.6,"#3b1d02"], glow:[9,"rgba(255,190,60,.75)"] }, true);
     // 絵のわく
     const A=CARD.artSize, X0=(CW-A)/2, Y0=CARD.artTop;
     c.beginPath(); cdRR(c,X0,Y0,A,A,16); c.fillStyle="#ffd86a"; c.fill();
@@ -1951,7 +1955,7 @@ function ovImgLoad(){   // 概要の画像（読み込みのあとに先に読�
     return Promise.resolve();
 }
 function openOverview(){
-    $("ovTitle").textContent=CFG.siteTitle||""; $("ovSub").textContent=subText(); $("ovDesc").textContent=CFG.overviewDesc||"";
+    $("ovTitle").innerHTML=rubyHtml(CFG.siteTitle); $("ovSub").innerHTML=rubyHtml(subText()); $("ovDesc").innerHTML=rubyHtml(CFG.overviewDesc);
     ovImgLoad();
     const link=String(CFG.overviewUrl||"").trim(), a=$("ovUrl"); if(link){ a.href=link; a.hidden=false; } else a.hidden=true;
     openModal("ovModal");
@@ -1987,7 +1991,7 @@ function loadModelViewer(){
 }
 function mvItems(){
     const items=[{ no:0, title:String(CFG.siteTitle||"遺構"), url:dataUrl(CFG.siteUrl), desc:String(CFG.overviewDesc||"") }];
-    SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:rubyPlain(d.title), url:d.model, desc:rubyPlain(d.desc) }));
+    SPOT_ROWS.map(spotDerive).filter(d=>d.model && Number.isFinite(d.no)).forEach(d=>items.push({ no:d.no, title:d.title, url:d.model, desc:d.desc }));
     return items;
 }
 let MV_TOK=0, MV_URL="";   // MV_URL：今 model-viewer に渡している blob: の URL
@@ -1996,10 +2000,10 @@ function mvDrop(){ $("mv").removeAttribute("src"); if(MV_URL){ URL.revokeObjectU
 async function openModel(no, single){
     const items=mvItems(), it=items.find(x=>x.no===no) || items[0];
     openModal("mvModal");
-    $("mvTitle").textContent=it.title; $("mvDesc").textContent=it.desc;
+    $("mvTitle").innerHTML=rubyHtml(it.title); $("mvDesc").innerHTML=rubyHtml(it.desc); $("mvArNote").hidden=!renderer.xr.isPresenting;
     const list=$("mvList"); list.innerHTML=""; list.hidden=!!single;
     if(!single){
-        items.forEach(x=>{ const b=document.createElement("button"); b.textContent=x.no===0 ? "遺構" : x.title; b.classList.toggle("on", x===it); b.addEventListener("click", ()=>{ if(x!==it) openModel(x.no); }); list.appendChild(b); });
+        items.forEach(x=>{ const b=document.createElement("button"); b.textContent=x.no===0 ? "遺構" : rubyPlain(x.title); b.classList.toggle("on", x===it); b.addEventListener("click", ()=>{ if(x!==it) openModel(x.no); }); list.appendChild(b); });
         const on=list.querySelector(".on"); if(on) list.scrollLeft=Math.max(0, on.offsetLeft-list.clientWidth/2+on.offsetWidth/2);
     }
     const msg=$("mvMsg"), tok=++MV_TOK; msg.textContent="読み込み中…";
@@ -2011,7 +2015,7 @@ async function openModel(no, single){
     if(!buf){ msg.textContent="モデルを読み込めませんでした。"; return; }
     const mv=$("mv");
     if(renderer.xr.isPresenting) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
-    mv.alt=it.title;
+    mv.alt=rubyPlain(it.title);
     mv.onload=()=>{ if(tok===MV_TOK) msg.textContent=""; }; mv.onerror=()=>{ if(tok===MV_TOK) msg.textContent="モデルを読み込めませんでした。"; };
     MV_URL=URL.createObjectURL(new Blob([buf], { type:GLB_T })); buf=null;
     mv.setAttribute("src", MV_URL);
@@ -2132,7 +2136,7 @@ function spotsUse(){
 const SIGN_NAME="QRコードの看板";
 function applyFacing(){ $("stFace").textContent="🧭 "+SIGN_NAME+"の正面に立って、"+(bearing()==null ? "看板を向いて「ARを始める」を押してください" : "「ARを始める」を押してください（向きは方位センサーで合わせます）"); }
 function subText(){ return String(CFG.subtitle||"").trim(); }
-function applySub(){ $("stSub").textContent=subText(); }
+function applySub(){ $("stSub").innerHTML=rubyHtml(subText()); }
 async function loadAssets(){
     const urls=new Set(), imgs=new Set();
     SPOT_ROWS.map(spotDerive).forEach(d=>{ if(d.model) urls.add(d.model); if(d.image) imgs.add(d.image); });
