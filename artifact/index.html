@@ -570,31 +570,73 @@ document.body.classList.add("loading","preloading");</script>
   </div>
 </div>
 
-<!-- ═══ 開発パネル：遺構・出土品の場所とカード ═══ -->
+<!-- ═══ 開発パネル：遺構・高さ・出土品の場所とカード・文と見た目 ═══ -->
 <div id="digDev" class="qModal">
-  <div class="qBox wide">
-    <div class="qTitle">🛠 開発パネル：<span class="siteOnly">遺構・</span>出土品の場所とカード</div>
-    <p class="qNote"><span class="siteOnly">地図の番号をドラッグするか、x・y・z を入力して動かします（遺構モデル上の位置・原寸の m。地図の線は 1m ごと）。y（高さ）を空にすると、ゲームの地面の高さになります。✨ 光る範囲は 掘ると 光る 所です（モデルの ない 地点は 描かないと 半径 1m の 円）。「⭕ 円を 描く」は 地図で 番号から 外へ ドラッグ、「⬠ 多角形を 描く」は 地図を クリックして 角を 置き、さいしょの 角を おすと 閉じます（Esc で やめる）。描いた 角・円の はしは あとから ドラッグで 直せます。点線の 枠は 遺構モデルで、枠の 外の 🏯 を ドラッグで 動かし、反対側の ● を ドラッグで まわします（数字でも 直せます。遺構を 2つ以上 並べる 時も ここで 置きます）。</span>表では、カードの<b>名前</b>と<b>説明</b>も直せます（ふりがなは {漢字|よみ} と書きます）。🎴 で、そのカードを確かめられます（直した直後は カードを作り直している間 ⏳ になります）。直した所は すぐゲームに使われ、この端末に 保存します（ふつうの モードでも 使います。ほかの 端末には 入りません）。<span class="devCsvOnly">出土品の数（1〜30こ）を変えるときは、CSV の行を増やす・減らして「CSVを読み込む」で読み込みます。ほかの 端末でも 使う時は「CSVを書き出す」で できたファイルを、index.html と同じ場所の dig_spots.csv と置きかえてください。遺構の 置き方は「sites.csv を書き出す」で できたファイルを index.html と同じ場所に 置き、app_config.csv の sitesCsv に その 名前を 書きます。遺構モデルを 足す・へらす 時は、sites.csv の 行を 増やす・減らして「sites.csv を読み込む」で 読み込みます。</span><span class="devProjOnly">つくっている遺跡では、遺構モデルは「🏗 新しい遺跡を つくる」の ①、出土品の 数は ②で 変えます。</span></p>
-    <canvas id="digDevMap" width="640" height="640"></canvas>
-    <div id="digDevSites" class="siteOnly">
-      <div class="ddSub">🏯 遺構モデル <small>地図の 点線の 枠の 外の 🏯 を ドラッグで 動かし、反対側の ● を ドラッグで まわします（x・y・z は モデルの 原点を 置く 場所）</small></div>
-      <table id="digDevSiteTable"></table>
-      <div class="qRow devCsvOnly"><button type="button" id="digDevSiteExport">⬇ sites.csv を書き出す</button><button type="button" id="digDevSiteImport">📂 sites.csv を読み込む</button><input type="file" id="digDevSiteFile" accept=".csv,text/csv" hidden><button type="button" id="digDevSiteRevert">↩ 遺構を もとに 戻す</button></div>
-    </div>
-    <div id="digDevPanels" class="siteOnly">
-      <div class="ddSub">🖼 遺跡全体の 説明パネル <small>地図の 水色の 線が パネル（▲＝表の むき。点線は トロッコだけ）。🖼 を ドラッグで 動かし、表側の ● を ドラッグで むきを 変えます</small></div>
-      <div id="digDevPanelNote"></div>
-      <table id="digDevPanelTable"></table>
-      <datalist id="digDevPanelImgs"></datalist>
-      <div class="qRow"><button type="button" id="digDevPanelAdd">＋ パネルを 足す</button><button type="button" id="digDevPanelAuto">📋 自動の 2まいを 表に 入れる</button></div>
-      <div class="qRow devCsvOnly"><button type="button" id="digDevPanelExport">⬇ panels.csv を書き出す</button><button type="button" id="digDevPanelImport">📂 panels.csv を読み込む</button><input type="file" id="digDevPanelFile" accept=".csv,text/csv" hidden><button type="button" id="digDevPanelRevert">↩ パネルを もとに 戻す</button></div>
-    </div>
-    <div class="ddSub siteOnly">📍 発掘場所（出土品）</div>
-    <table id="digDevTable"></table>
-    <div id="digDevGround"></div>
+  <div class="qBox wide" id="ddBox">
+    <div class="qTitle">🛠 開発パネル</div>
+    <div id="ddBar" hidden><span id="ddBarT"></span><span class="ddBarB">
+      <button type="button" class="ddIc" id="ddUndo" title="1つ 戻す">↶</button><button type="button" class="ddIc" id="ddRedo" title="やり直す">↷</button>
+      <button type="button" class="ddIc devCsvOnly" id="ddRevertAll" title="この端末で 直した 値を ぜんぶ けして、CSV の 値に 戻す（確かめてから）">⟲</button>
+      <span id="ddBarEx" class="devCsvOnly"></span></span></div>
+    <div class="ddSteps" id="ddSteps"><button type="button" data-s="1" class="siteOnly">①<br>遺構</button><button type="button" data-s="2" class="siteOnly">②<br>高さ</button><button type="button" data-s="3">③<br>地図で 置く</button><button type="button" data-s="4">④<br>文と 見た目</button><button type="button" data-s="5">⑤<br>書き出す</button></div>
+    <details class="ddSec siteOnly" data-s="1"><summary>① 遺構モデル <small>むき・並べ方</small><b class="ddBadge"></b></summary>
+      <p class="ddLead">遺構の むきと、2つ以上 ある 時の 並べ方を きめます。<button type="button" class="ddQ" data-q="1">？</button></p>
+      <div class="ddHelp" data-q="1" hidden>むきを 変えると、出土品の 地点・光る範囲・遺跡全体の 説明パネルも いっしょに まわります（遺構の 上の 同じ 所に のこります）。遺構の 場所・むき・大きさは、③の「🏯 遺構」でも 地図の 🏯（動かす）と ●（まわす）で 直せます。</div>
+      <div class="cfGrid" id="ddCf1"></div>
+      <canvas id="ddTop1" class="ddTop" width="480" height="480"></canvas>
+    </details>
+    <details class="ddSec siteOnly" data-s="2"><summary>② 高さ <small>遺構面・遺構の 上下・うかぶ 高さ</small><b class="ddBadge"></b></summary>
+      <p class="ddLead">遺構面（掘った 後の 遺構の 中の 地面）を ゲームの 地面（0m）に します。出土品が うかぶ 高さも きめます。<button type="button" class="ddQ" data-q="2">？</button></p>
+      <div class="ddHelp" data-q="2" hidden>高さは どれも 遺構面が 0m です。どの 倍率でも 遺構面が ゲームの 地面に なり、遺構面の まわりで 大きく なります。<br>・遺構の 上下：遺構モデルの y=0（モデルの 基準）を 遺構面から 何m の 所に 置くか（遺構モデル上の m）。空なら 自動で、いちばん 広い 平らな 面を 遺構面に します。「📏」も 同じ 方法で 探して 入れます。<br>・出土品が うかぶ 高さ：遺構面から 何m に うかぶか（ゲームの m。倍率を 変えても 同じ。VR・AR では 25cm 下）。見学の 球・名前の 札・説明パネルも いっしょに 動きます。<br>・地点ごとの 高さ（③の y）：遺構面からの 差（遺構モデル上の m。空なら 0）。<br>横からの 絵では、線を 上下に ドラッグすると 値が 変わります。地点の ▲ を ドラッグすると その 地点の 高さ、押すと その 地点を えらびます。</div>
+      <div class="cfGrid" id="ddCf2"></div>
+      <div class="qRow ddTools"><button type="button" id="ddSurf">📏 遺構面を 線に 合わせる</button><button type="button" id="ddSurfAuto">自動に する</button></div>
+      <div class="ddHvBar"><div class="seg ddHvDir" id="ddHvDir"><button type="button" data-v="z">下から 見る</button><button type="button" data-v="x">右から 見る</button></div><button type="button" class="ddMini ddHvBig" id="ddHvBig">🔍 大きく</button></div>
+      <canvas id="ddHv" class="ddHv" width="960" height="400"></canvas>
+      <div id="ddHvInfo" class="ddInfo"></div>
+    </details>
+    <details class="ddSec" data-s="3"><summary>③ 地図で 置く <small>地点<span class="siteOnly">・遺構・パネル</span></small><b class="ddBadge"></b></summary>
+      <p class="ddLead">遺構を 真上から 見た 地図で、出土品の 地点<span class="siteOnly">・遺構・遺跡全体の 説明パネル</span>を 置きます。<button type="button" class="ddQ" data-q="3">？</button></p>
+      <div class="ddHelp" data-q="3" hidden>地図の 番号を ドラッグすると 地点が 動きます（遺構モデル上の 位置・原寸の m。線は 1m ごと）。何も ない 所を ドラッグすると 地図が 動き、ホイール・2本指・＋－で 大きく できます。⌖ で 全体に もどります。<br>✨ 光る範囲は 掘ると 光る 所です（モデルの ない 地点は 描かないと 半径 1m の 円）。⭕ は 番号から 外へ ドラッグ、⬠ は 角を クリックして、さいしょの 角で 閉じます（Esc で やめる）。白い 四角を ドラッグすると 範囲を 直せます。<br><span class="siteOnly">🏯 は 遺構モデル（🏯＝動かす・●＝まわす）、水色の 線は 遺跡全体の 説明パネル（🖼＝動かす・●＝むき。▲ が 表。点線は トロッコだけ）です。</span><br>名前・説明は {漢字|よみ} で ふりがなを 付けます。直すと すぐ この端末に 保存し、ふつうの モードでも 使います。</div>
+      <div class="seg" id="ddTab"><button type="button" data-v="spot">📍 地点</button><button type="button" data-v="site" class="siteOnly">🏯 遺構</button><button type="button" data-v="panel" class="siteOnly">🖼 パネル</button></div>
+      <div class="ddMapBar siteOnly"><span class="ddZoom"><button type="button" class="ddMini" id="ddZoomOut" title="小さく">－</button><button type="button" class="ddMini" id="ddZoomIn" title="大きく">＋</button><button type="button" class="ddMini" id="ddZoomFit" title="全体">⌖</button></span>
+        <label><input type="checkbox" data-ly="area" checked>範囲</label><label><input type="checkbox" data-ly="panel" checked>パネル</label><label><input type="checkbox" data-ly="site" checked>遺構の 枠</label><label><input type="checkbox" data-ly="grid" checked>1m の 線</label>
+        <label class="ddAlpha">遺構の 濃さ<input type="range" id="ddAlpha" min="0" max="100" step="5"></label></div>
+      <canvas id="digDevMap" width="640" height="640"></canvas>
+      <div class="ddTabPane" data-tab="spot">
+        <div class="ddNav"><button type="button" class="ddMini" id="ddPrev" title="前の 地点">◀</button><select id="ddSpotSel"></select><button type="button" class="ddMini" id="ddNext" title="次の 地点">▶</button></div>
+        <div class="seg ddPhoneTabs" id="ddSpTabs"><button type="button" data-v="a">基本</button><button type="button" data-v="b" class="siteOnly">位置・高さ</button><button type="button" data-v="c">範囲</button><button type="button" data-v="d">説明</button></div>
+        <div id="ddSpot"></div>
+      </div>
+      <div class="ddTabPane siteOnly" data-tab="site">
+        <table id="digDevSiteTable"></table>
+        <div class="qRow devCsvOnly"><button type="button" id="digDevSiteImport">📂 sites.csv を 読み込む</button><input type="file" id="digDevSiteFile" accept=".csv,text/csv" hidden><button type="button" id="digDevSiteRevert">↩ 遺構を もとに 戻す</button></div>
+      </div>
+      <div class="ddTabPane siteOnly" data-tab="panel">
+        <div id="digDevPanelNote"></div>
+        <table id="digDevPanelTable"></table>
+        <datalist id="digDevPanelImgs"></datalist>
+        <div class="qRow"><button type="button" id="digDevPanelAdd">＋ パネルを 足す</button><button type="button" id="digDevPanelAuto">📋 自動の 2まいを 表に 入れる</button></div>
+        <div class="qRow devCsvOnly"><button type="button" id="digDevPanelImport">📂 panels.csv を 読み込む</button><input type="file" id="digDevPanelFile" accept=".csv,text/csv" hidden><button type="button" id="digDevPanelRevert">↩ パネルを もとに 戻す</button></div>
+      </div>
+    </details>
+    <details class="ddSec" data-s="4"><summary>④ 文と 見た目 <small>タイトル・カード・色</small><b class="ddBadge"></b></summary>
+      <p class="ddLead">タイトル・カードの 名称・出典・色などの 文字と 見た目を きめます。<button type="button" class="ddQ" data-q="4">？</button></p>
+      <div class="ddHelp" data-q="4" hidden>ふりがなは {漢字|よみ} で 付けます。● は CSV の 値から 直した 項目で、↺ で その 項目だけ 戻せます。🔄 の 付いた 項目は、ページを 読み込み直すと 画面に 出ます。</div>
+      <div class="cfGrid" id="ddCf4"></div>
+      <div class="ddLookBar"><b>👁 見え方</b><button type="button" class="ddMini ddLookBig" id="ddLookBig">🔍 大きく</button></div>
+      <div class="ddLook" id="ddLook"></div>
+      <div class="qRow" id="ddReloadRow" hidden><button type="button" id="ddReload">🔄 読み込み直して 反映する</button></div>
+    </details>
+    <details class="ddSec" data-s="5"><summary>⑤ 確かめて 書き出す<b class="ddBadge"></b></summary>
+      <p class="ddLead">直した 値を CSV に 書き出します。書き出した ファイルを index.html と 同じ 場所の ファイルと 置きかえると、次から その 内容に なります。<button type="button" class="ddQ" data-q="5">？</button></p>
+      <div class="ddHelp" data-q="5" hidden>直した 値は この端末に 保存して、ふつうの モードでも 使います（CSV が 変わったら 使いません）。上の 帯の ↶ で 1つ 戻し、⟲ で この端末で 直した 値を ぜんぶ けせます。<span class="devProjOnly">つくっている遺跡の 書き出しは、🏗 新しい遺跡を つくる の ⑥で します。</span></div>
+      <div id="ddCheck" class="ddInfo"></div>
+      <div class="qRow devCsvOnly"><button type="button" data-ex="dig">⬇ dig_spots.csv</button><button type="button" data-ex="cfg">⬇ app_config.csv</button><button type="button" data-ex="sites" class="siteOnly">⬇ sites.csv</button><button type="button" data-ex="panels" class="siteOnly">⬇ panels.csv</button></div>
+      <div class="qRow"><button type="button" id="digDevImport">📂 出土品の CSV を 読み込む</button><input type="file" id="digDevFile" accept=".csv,text/csv" hidden><button type="button" id="digDevRevert" class="devCsvOnly">↩ dig_spots.csv の 値に 戻す</button></div>
+      <div class="ddSub">🧹 リセット</div>
+      <div class="qRow"><button type="button" id="ddViewReset">🧹 パネルの 表示を 初めに 戻す</button></div>
+    </details>
     <div id="digDevStatus"></div>
-    <div class="qRow"><button type="button" id="digDevExport">⬇ CSVを書き出す</button><button type="button" id="digDevImport">📂 CSVを読み込む</button><input type="file" id="digDevFile" accept=".csv,text/csv" hidden></div>
-    <div class="qRow" id="digDevRevertRow"><button type="button" id="digDevRevert">↩ dig_spots.csv の値に戻す</button></div>
     <div class="qRow"><button type="button" id="digDevClose">閉じる</button></div>
   </div>
 </div>
@@ -616,10 +658,15 @@ document.body.classList.add("loading","preloading");</script>
       <div class="qRow"><button type="button" id="projSitePick">📂 遺構モデルを 足す（いくつでも えらべます）</button></div>
       <table id="projSiteTable" class="projTable"></table>
       <div id="projSiteInfo" class="projInfo"></div>
-      <div class="projField"><label for="projRotNum">遺構 ぜんたいの むき（度。上から 見て 左回りが ＋。むきを 変えると 遺構と 出土品の 場所が いっしょに まわります）</label>
-        <div class="projRange"><input type="range" id="projRot" min="-180" max="180" step="1"><input type="number" id="projRotNum" min="-180" max="180" step="1"></div></div>
-      <div class="projField"><label for="projYOff">遺構の 高さの 微調整（m）</label><input type="number" id="projYOff" step="0.05"></div>
-      <div class="qRow"><button type="button" id="projSiteApply" disabled>🔄 むき・高さを 反映する（読み込み直す）</button></div>
+      <div class="ddSub">むきと 高さ <small>（直すと すぐ 反映します）</small></div>
+      <p class="ddLead">遺構面（掘った 後の 遺構の 中の 地面）を ゲームの 地面（0m）に します。横からの 絵で 線を 上下に ドラッグしても 直せます。<button type="button" class="ddQ" data-q="p1">？</button></p>
+      <div class="ddHelp" data-q="p1" hidden>高さは どれも 遺構面が 0m です。どの 倍率でも 遺構面が ゲームの 地面に なり、遺構面の まわりで 大きく なります。<br>・遺構 ぜんたいの むき：上から 見て 左回りが ＋。出土品の 地点・光る範囲・遺構の 場所・遺跡全体の 説明パネルも いっしょに まわります。<br>・遺構の 上下：遺構モデルの y=0（モデルの 基準）を 遺構面から 何m の 所に 置くか（遺構モデル上の m）。空なら 自動で、いちばん 広い 平らな 面を 遺構面に します。「📏」も 同じ 方法で 探して 入れます。<br>・出土品が うかぶ 高さ：遺構面から 何m に うかぶか（ゲームの m。倍率を 変えても 同じ。VR・AR では 25cm 下）。見学の 球・名前の 札・説明パネルも いっしょに 動きます。<br>出土品の 地点ごとの 高さは、③の 開発パネルで 直します（遺構面からの 差）。</div>
+      <div class="cfGrid" id="projCf1"></div>
+      <div class="qRow ddTools siteOnly"><button type="button" id="projSurf">📏 遺構面を 線に 合わせる</button><button type="button" id="projSurfAuto">自動に する</button></div>
+      <canvas id="projTop" class="ddTop siteOnly" width="480" height="480"></canvas>
+      <div class="ddHvBar siteOnly"><div class="seg ddHvDir"><button type="button" data-v="z">下から 見る</button><button type="button" data-v="x">右から 見る</button></div><button type="button" class="ddMini ddHvBig">🔍 大きく</button></div>
+      <canvas id="projHv" class="ddHv siteOnly" width="960" height="400"></canvas>
+      <div id="projHvInfo" class="ddInfo"></div>
     </div>
     <div class="projPane" data-s="2">
       <p class="qNote">出土品モデル（GLB。色の 画像は 1枚だけ 中に 入れた もの）を 1〜30個 足します。足した 出土品は 遺構の まん中あたりに 並べるので、③で 場所を きめてください。「📍 モデルの ない 地点」は、掘ると 範囲が 光る 地点です（説明パネルで 示したい 場所に。③で 範囲を 描きます）。</p>
@@ -632,8 +679,10 @@ document.body.classList.add("loading","preloading");</script>
       <div id="projSpotSum" class="projInfo"></div>
     </div>
     <div class="projPane" data-s="4">
-      <p class="qNote">アプリの 設定です（書き出すと app_config.csv に なります）。「保存して 反映する」で 読み込み直して 画面に 出します。</p>
-      <div id="projCfgForm"></div>
+      <p class="qNote">アプリの 設定です（書き出すと app_config.csv に なります）。直すと すぐ 保存します。🔄 の 付いた 項目は「🔄 読み込み直して 反映する」で 画面に 出ます。● は はじめの 値から 直した 項目で、↺ で 戻せます。</p>
+      <div class="cfGrid" id="projCfgForm"></div>
+      <div class="ddLookBar"><b>👁 見え方</b><button type="button" class="ddMini ddLookBig">🔍 大きく</button></div>
+      <div class="ddLook" id="projLook"></div>
       <div class="projField"><label>ほんかくはっくつ の 遺跡全体の 説明パネル（画像。遺構の 両はしに 自動で 2まい。なくても よい。③の 開発パネルで 好きな 場所・むきに 何まいでも 置くと、こちらは 使いません）</label>
         <div class="qRow"><span id="projSiteOvName" class="projFile"></span><button type="button" id="projSiteOvPick">🖼 えらぶ</button><button type="button" id="projSiteOvClear">はずす</button></div></div>
       <div class="projField"><label>トロッコの 遺跡全体の 説明パネル（画像。コースの 左右に 自動で 2まい。なくても よい。③の 開発パネルで パネルを 置くと、こちらは 使いません）</label>
@@ -646,7 +695,7 @@ document.body.classList.add("loading","preloading");</script>
         <p class="qNote">ファイル名は ②・③に 出ている 名前の まま 置いてください。そのサーバーが ほかの サイトからの 読み込みを みとめている（CORS）必要が あります。</p>
       </div>
       <p class="qNote">トロッコの コース（遺構の 大きさ・むき・コースの 形・スピード）は、トロッコの 画面の「🛠 コースを きめる」で 決めると、書き出す 時に 入ります。</p>
-      <div class="qRow"><button type="button" id="projCfgSave">💾 保存して 反映する（読み込み直す）</button></div>
+      <div class="qRow" id="projReloadRow" hidden><button type="button" id="projCfgSave">🔄 読み込み直して 反映する</button></div>
     </div>
     <div class="projPane" data-s="5">
       <div id="projCheck" class="projInfo"></div>
@@ -885,7 +934,7 @@ document.body.classList.add("loading","preloading");</script>
         <p class="k"><b>↺ 設定を もとに もどす</b>：ほんかくはっくつ・ARで あそぶ<span class="trlOnly">・トロッコ</span>の設定と、会場設定・床の高さ合わせを、はじめの値に戻します（たしかめてから 読み込み直します）。記録・図鑑・カード・ぬりえ・保存したデータは そのままです。</p>
         <p class="k"><b>📄 ライセンス・権利</b>：「🛠 会場の方へ」の 下の ボタンで、使っている 部品（ライブラリ）・データ・音の 権利と ライセンスを 見られます。</p>
         <p class="k siteOnly"><b>サイトモデル（遺跡）の大きさ</b>：1〜5倍（はじめは スマホ・PC＝3倍／ヘッドセット＝1倍）。<b>透過率</b>（0〜90%）。透過率の下の「プレイヤーのまわりを透過しない半径」（0〜3m）で、足もとの円の中だけ透過しないようにできます（外側の約20cmで だんだん透けます。0＝使わない）。その下の切り替えで <b>👣 足もと</b>／<b>👀 視線の先</b> をえらぶと、円の中心を 見ている所にもできます（「プレイヤーの視線の先のまわりを透過しない半径」。歩いたり 視線を動かしたりすると 円がついていきます）。</p>
-        <p class="k"><b>🧪 開発モード</b>：アドレスの 後ろに <b>?dev=1</b> を 付けて 開くと、メイン画面の いちばん下に 出ます（変えた 内容は この端末だけ）。<b>🛠 開発パネル</b>で 出土品の発掘場所（遺跡を真上から見た地図）と カードの名前・説明を直して dig_spots.csv として書き出せます（直した 値は この端末に 保存し、ふつうの モードでも 使います）。<b>🏗 新しい遺跡を つくる</b>で、遺構・出土品の モデルを 入れて 場所・名前・設定を きめ、アプリ一式を zip で 書き出せます。</p>
+        <p class="k"><b>🧪 開発モード</b>：アドレスの 後ろに <b>?dev=1</b> を 付けて 開くと、メイン画面の いちばん下に 出ます（変えた 内容は この端末だけ）。<b>🛠 開発パネル</b>は ①遺構モデル（むき）②高さ（横から 見た 絵で 遺構の 上下・出土品が うかぶ 高さ。高さは どれも 遺構面＝ゲームの 地面が 0m）③地図で 置く（出土品の 地点・遺構・遺跡全体の 説明パネル）④文と 見た目 ⑤書き出す の 段に 分かれています。直した 値は この端末に 保存し、ふつうの モードでも 使います（上の 帯の ↶ ↷ で 1つずつ 戻す・やり直す、⟲ で ぜんぶ けす、⬇ で 書き出す）。<b>🏗 新しい遺跡を つくる</b>で、遺構・出土品の モデルを 入れて 場所・名前・設定を きめ、アプリ一式を zip で 書き出せます。</p>
         <p class="k"><b>このアプリの設定</b>：タイトル・遺跡の名前・カードの名称・遺構モデル・出土品モデルや説明の画像の場所などは、index.html と同じ場所の <b>app_config.csv</b> に書きます（いまの値は 会場設定の いちばん下に出ます）。新しい遺跡にする時は、app_config.csv と dig_spots.csv を書きかえます。遺構モデルを書かない時は、VR・ARで ほんかくはっくつを出しません。</p>
         <p class="k siteOnly"><b>ワールドの広さ</b>（遺跡を読めなかったとき）：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
         <p class="siteOnly">広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
@@ -1030,8 +1079,8 @@ document.body.classList.add("loading","preloading");</script>
     #appCfgTable td.def{ color:#8f86ad; }
     #appCfgTable td.err{ color:#ffb4b4; }
     /* 遺構が無い時（app_config.csv の siteUrl が空・読めない時） */
-    body.noSite #siteSizeOpt, body.noSite #siteAlphaOpt, body.noSite #digDevMap, body.noSite #digDevGround,
-    body.noSite #digDev .siteOnly, body.noSite #digDevTable tr:not(.sub) > :nth-child(n+3):nth-child(-n+5),
+    body.noSite #siteSizeOpt, body.noSite #siteAlphaOpt, body.noSite #digDevMap,
+    body.noSite #digDev .siteOnly, body.noSite #proj .siteOnly,
     body.noSite .trlOnly{ display:none !important; }   /* おまけ（トロッコ）に かかわる物は 一切 出さない */
     body.noSite #digSection, body.noSite #recoMini, body.noSite #worldSizeOpt,
     body.noSite #help section:not(.hKeep), body.noSite #help .siteOnly{ display:none !important; }
@@ -1049,35 +1098,108 @@ document.body.classList.add("loading","preloading");</script>
     #storeMsg{ font-size:13px; color:#ffe9a8; min-height:1.4em; margin-top:6px; }
     #storeUsage{ font-size:11px; color:#aaa0cc; margin-top:2px; }
     body.loading #menu #openStore, body.preloading #menu #openStore, body.loading #menu #openLic, body.preloading #menu #openLic{ pointer-events:auto !important; cursor:pointer !important; opacity:1 !important; filter:none !important; }
-    #digDevMap{ display:block; width:min(100%,520px); aspect-ratio:1; margin:6px auto; border-radius:10px; border:1px solid #5e8a72; touch-action:none; cursor:crosshair; }
-    #digDevTable, #digDevSiteTable, #digDevPanelTable{ width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
-    #digDevTable th, #digDevTable td, #digDevSiteTable th, #digDevSiteTable td, #digDevPanelTable th, #digDevPanelTable td{ padding:3px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:center; }
-    #digDevTable input, #digDevSiteTable input, #digDevPanelTable input, #digDevPanelTable select{ width:84px; padding:4px; border-radius:6px; border:1px solid #5e8a72; background:#10201a; color:#fff; font-size:13px; }
-    #digDevTable input.tx, #digDevSiteTable input.tx, #digDevPanelTable input.tx{ width:100%; box-sizing:border-box; text-align:left; }
+    #digDevMap{ display:block; width:min(100%,560px); aspect-ratio:1; margin:6px auto; border-radius:10px; border:1px solid #5e8a72; touch-action:none; cursor:crosshair; }
+    #digDevSiteTable, #digDevPanelTable{ width:100%; border-collapse:collapse; font-size:13px; margin-top:6px; }
+    #digDevSiteTable th, #digDevSiteTable td, #digDevPanelTable th, #digDevPanelTable td{ padding:3px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:center; }
+    #digDevSiteTable input, #digDevPanelTable input, #digDevPanelTable select{ width:84px; padding:4px; border-radius:6px; border:1px solid #5e8a72; background:#10201a; color:#fff; font-size:13px; }
+    #digDevSiteTable input.tx, #digDevPanelTable input.tx{ width:100%; box-sizing:border-box; text-align:left; }
+    #digDevSiteTable input.chg, #digDevPanelTable input.chg, #digDevPanelTable select.chg{ border-color:#ffd86a; box-shadow:0 0 0 1px #ffd86a inset; }
     #digDevPanelTable select{ width:auto; flex:0 0 auto; }
-    #digDevPanelTable button.del{ padding:3px 8px; font-size:13px; }
+    #digDev #digDevPanelTable button.del{ flex:0 0 auto; padding:3px 8px; font-size:13px; }
     #digDevPanelNote{ font-size:12px; color:#d8d0f0; text-align:left; margin-top:4px; }
-    #digDevTable tr[data-i]:not(.sub) td, #digDevSiteTable tr[data-i]:not(.sub) td, #digDevPanelTable tr[data-i]:not(.sub) td{ border-bottom:0; padding-bottom:1px; }
+    #digDevSiteTable tr[data-i]:not(.sub) td, #digDevPanelTable tr[data-i]:not(.sub) td{ border-bottom:0; padding-bottom:1px; }
     #digDevSiteTable small{ color:#aaa0cc; word-break:break-all; }
-    #digDev .ddSub{ margin:10px 0 0; font-weight:bold; color:#ffe9a8; font-size:14px; text-align:left; }
-    #digDev .ddSub small{ font-weight:normal; color:#d8d0f0; }
-    #digDevTable button.cv{ padding:4px 8px; border-radius:8px; border:1px solid #ffd86a; background:#3a2e10; color:#fff; font-size:16px; cursor:pointer; }
-    #digDevTable button.cv:disabled{ opacity:.55; cursor:default; }
-    @media (max-width:560px){   /* スマホ：表が 横に はみ出さないように、x・y・z を細くして 名前の欄を広く */
-      #digDevTable, #digDevSiteTable, #digDevPanelTable{ font-size:12px; } #digDevTable th, #digDevTable td, #digDevSiteTable th, #digDevSiteTable td, #digDevPanelTable th, #digDevPanelTable td{ padding:3px 2px; }
-      #digDevTable input:not(.tx), #digDevSiteTable input:not(.tx), #digDevPanelTable input:not(.tx){ width:48px; box-sizing:border-box; padding:4px 3px; font-size:12px; }
-      #digDevTable button.cv{ padding:3px 5px; font-size:15px; } }
+    #digDev .ddSub{ margin:12px 0 0; font-weight:bold; color:#ffe9a8; font-size:14px; text-align:left; }
+    @media (max-width:560px){
+      #digDevSiteTable, #digDevPanelTable{ font-size:12px; } #digDevSiteTable th, #digDevSiteTable td, #digDevPanelTable th, #digDevPanelTable td{ padding:3px 2px; }
+      #digDevSiteTable input:not(.tx), #digDevPanelTable input:not(.tx){ width:48px; box-sizing:border-box; padding:4px 3px; font-size:12px; } }
     #digDevCardView{ position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.78); cursor:pointer; }
     #digDevCardView img{ max-width:92vw; max-height:92vh; border-radius:12px; }
-    #digDevGround{ font-size:11px; color:#aaa0cc; margin-top:4px; }
-    #digDevStatus{ font-size:12px; color:#ffe9a8; min-height:1.3em; margin-top:6px; }
+    #digDevStatus{ font-size:12px; color:#ffe9a8; min-height:1.3em; margin-top:6px; white-space:pre-wrap; }
     .ddExtra{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .ddExtra input.tx{ flex:1 1 200px; width:auto !important; }
-    .ddAreaL{ flex:0 0 auto; font-size:12px; color:#ffd86a; }
     .ddImg{ flex:1 1 160px; font-size:11px; color:#cfc4ee; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    #digDev .ddExtra button{ flex:0 0 auto; padding:5px 8px; font-size:12px; }
-    body.devProj #digDevRevertRow{ display:none; }
-    .devProjOnly{ display:none; } body.devProj .devProjOnly{ display:inline; } body.devProj .devCsvOnly{ display:none; }
+    #digDev .ddExtra button, #proj .ddExtra button{ flex:0 0 auto; padding:5px 8px; font-size:12px; }
+    body.devProj #digDevRevert{ display:none; }
+    .devProjOnly{ display:none; } body.devProj .devProjOnly{ display:inline; } body.devProj .devCsvOnly{ display:none !important; }
+    /* 開発パネル：段・上の 帯・入力欄（± と ●・↺）・横からの 絵・見え方 */
+    #ddBox{ width:min(960px,96vw); }
+    #ddBar{ position:sticky; top:-18px; z-index:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin:-4px -6px 8px; padding:6px 8px; border-radius:10px; background:#3a2e10; border:1px solid #ffd86a; color:#ffe9a8; font-size:12px; font-weight:700; }
+    #ddBar[hidden]{ display:none; }
+    .ddBarB{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+    #ddBarEx{ display:flex; gap:4px; }
+    #digDev .ddIc, #digDev #ddBarEx button{ flex:0 0 auto; min-width:34px; padding:5px 8px; font-size:13px; border-radius:8px; }
+    #digDev .ddIc:disabled{ opacity:.4; cursor:default; }
+    .ddSteps{ display:flex; gap:4px; margin:4px 0 8px; }
+    #digDev .ddSteps button{ flex:1; padding:6px 2px; font-size:11px; line-height:1.3; border-radius:8px; }
+    #digDev .ddSteps button.chg::after{ content:" ●"; color:#ffd86a; }
+    details.ddSec{ border:1px solid rgba(160,220,190,.28); border-radius:12px; margin:8px 0; background:rgba(255,255,255,.03); }
+    details.ddSec > summary{ cursor:pointer; padding:9px 12px; font-weight:800; color:#bff5d2; font-size:15px; list-style:none; }
+    details.ddSec > summary::-webkit-details-marker{ display:none; }
+    details.ddSec > summary::before{ content:"▸ "; color:#9fe0b8; } details.ddSec[open] > summary::before{ content:"▾ "; }
+    details.ddSec > summary small{ font-weight:400; color:#cfc4ee; font-size:12px; margin-left:6px; }
+    .ddBadge{ margin-left:6px; color:#ffd86a; font-size:12px; }
+    details.ddSec > :not(summary){ margin-left:12px; margin-right:12px; max-width:calc(100% - 24px); box-sizing:border-box; }
+    details.ddSec > :last-child{ margin-bottom:12px; }
+    .ddLead{ font-size:12px; line-height:1.6; color:#d8d0f0; margin:0 0 6px; }
+    #digDev .ddQ, #proj .ddQ{ flex:0 0 auto; display:inline-block; width:22px; height:22px; padding:0; margin-left:4px; border-radius:50%; font-size:12px; line-height:20px; vertical-align:middle; }
+    .ddHelp{ font-size:12px; line-height:1.7; color:#e6defa; background:rgba(0,0,0,.25); border-radius:8px; padding:8px 10px; margin:0 0 8px; }
+    .ddInfo{ font-size:12px; line-height:1.6; color:#cfc4ee; margin:4px 0 0; }
+    .ddInfo:empty{ display:none; }
+    .cfGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px 14px; margin:6px 0; }
+    .cfRow{ min-width:0; } .cfRow.wide{ grid-column:1/-1; }
+    .cfL{ display:flex; align-items:center; gap:4px; font-size:12px; color:#cfc4ee; margin-bottom:3px; line-height:1.4; }
+    .cfL span{ flex:0 1 auto; }
+    .cfDot{ display:none; color:#ffd86a; font-size:11px; }
+    #digDev .cfRv, #proj .cfRv{ display:none; flex:0 0 auto; padding:0 6px; height:20px; font-size:12px; line-height:18px; border-radius:6px; }
+    .cfRow.chg .cfDot{ display:inline; } .cfRow.chg .cfRv{ display:inline-block; }
+    .cfIn{ display:flex; align-items:center; gap:4px; }
+    .cfIn input, .cfIn textarea{ flex:1 1 auto; min-width:0; padding:6px 8px; border-radius:8px; border:1px solid #5e8a72; background:#10201a; color:#fff; font-size:14px; font-family:inherit; }
+    .cfIn textarea{ resize:vertical; line-height:1.5; overflow:hidden; }
+    .cfRow.chg .cfIn input, .cfRow.chg .cfIn textarea{ border-color:#ffd86a; }
+    .cfIn input[type=color]{ flex:0 0 46px; height:32px; padding:2px; }
+    .cfU{ flex:0 0 auto; font-size:12px; color:#aaa0cc; }
+    #digDev .pm, #proj .pm{ flex:0 0 auto; width:34px; height:32px; padding:0; font-size:17px; line-height:30px; border-radius:8px; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    .cfMemo{ font-size:11px; color:#8f86ad; margin-top:2px; }
+    .cfRuby{ font-size:14px; color:#fff; margin-top:4px; line-height:2; }
+    .cfRuby:empty{ display:none; }
+    .cfRuby rt{ font-size:9px; color:#ffe9a8; }
+    .ddStepSel{ display:flex; align-items:center; gap:6px; font-size:12px; color:#cfc4ee; margin:4px 0; }
+    .ddStepSel .seg{ width:auto; }
+    .ddStepSel .seg button{ padding:7px 10px; white-space:nowrap; font-size:12px; }
+    #digDev .ddMini, #proj .ddMini{ flex:0 0 auto; padding:5px 10px; font-size:13px; border-radius:8px; }
+    .ddTools{ flex-wrap:wrap; }
+    .ddHvBar, .ddLookBar{ display:flex; align-items:center; gap:8px; margin:8px 0 4px; flex-wrap:wrap; }
+    .ddHvBar .seg{ width:auto; flex:1 1 220px; }
+    .ddLookBar b{ font-size:13px; color:#ffe9a8; }
+    canvas.ddHv{ display:block; width:100%; border-radius:10px; border:1px solid #5e8a72; touch-action:none; cursor:ns-resize; background:#141c22; }
+    canvas.ddTop{ display:block; width:min(100%,360px); aspect-ratio:1; margin:6px auto; border-radius:10px; border:1px solid #5e8a72; }
+    .ddMapBar{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:6px 0 0; font-size:12px; color:#cfc4ee; }
+    .ddMapBar label{ display:inline-flex; align-items:center; gap:3px; cursor:pointer; }
+    .ddZoom{ display:inline-flex; gap:4px; }
+    .ddAlpha input{ width:90px; }
+    #ddTab{ margin:6px 0 2px; }
+    .ddTabPane{ display:none; } .ddTabPane.on{ display:block; }
+    .ddNav{ display:flex; align-items:center; gap:6px; margin:6px 0; }
+    .ddNav select{ flex:1 1 auto; min-width:0; padding:7px 8px; border-radius:8px; border:1px solid #5e8a72; background:#10201a; color:#fff; font-size:14px; }
+    .ddPhoneTabs{ display:none; margin:0 0 6px; }
+    #ddSpot{ display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+    .ddCol{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .ddG{ display:flex; flex-direction:column; gap:8px; }
+    .ddG .cfGrid{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); margin:0; }
+    .ddGT{ font-size:12px; font-weight:800; color:#ffe9a8; }
+    .ddCard{ display:flex; gap:8px; align-items:flex-start; }
+    .ddCard img{ width:120px; border-radius:8px; cursor:zoom-in; background:#000; }
+    .ddCard.big img{ width:min(100%,360px); }
+    canvas.ddMiniHv{ display:block; width:100%; border-radius:8px; border:1px solid #5e8a72; touch-action:none; cursor:ns-resize; background:#141c22; }
+    @media (max-width:560px){
+      #ddSpot{ grid-template-columns:1fr; } .ddPhoneTabs{ display:flex; }
+      #ddSpot[data-t="a"] .ddG:not([data-g="a"]), #ddSpot[data-t="b"] .ddG:not([data-g="b"]), #ddSpot[data-t="c"] .ddG:not([data-g="c"]), #ddSpot[data-t="d"] .ddG:not([data-g="d"]){ display:none; }
+      .cfGrid{ grid-template-columns:1fr; } }
+    .ddLook{ border-radius:12px; border:1px solid #5e8a72; background:radial-gradient(ellipse at top,#2a1c4a,#0b0716); padding:14px 10px; text-align:center; overflow:hidden; }
+    .ddLook .lkIn{ zoom:.6; } .ddLook.big .lkIn{ zoom:1; }
+    .ddLook .kicker, .ddLook .title, .ddLook .subtitle{ margin-left:auto; margin-right:auto; }
+    .ddLook .lkCard{ margin-top:10px; } .ddLook .lkCard img{ width:200px; border-radius:10px; } .ddLook .lkCard small{ display:block; font-size:12px; color:#cfc4ee; margin-top:4px; }
     /* 開発モード（?dev=1）・新しい遺跡づくり */
     #devFoot{ display:none; width:100%; margin-top:18px; padding-top:12px; border-top:1px dashed rgba(255,216,106,.45); }
     body.dev #devFoot{ display:block; }
@@ -1100,9 +1222,6 @@ document.body.classList.add("loading","preloading");</script>
     .projField > label{ display:block; font-size:12px; color:#cfc4ee; margin-bottom:4px; line-height:1.5; }
     .projField input[type=text], .projField input[type=url], .projField input[type=number], .projField textarea{ width:100%; box-sizing:border-box; padding:6px 8px; border-radius:8px; border:1px solid #5e8a72; background:#10201a; color:#fff; font:inherit; font-size:13px; }
     .projField textarea{ min-height:64px; resize:vertical; }
-    .projRange{ display:flex; gap:8px; align-items:center; }
-    .projRange input[type=range]{ flex:1; }
-    .projRange input[type=number]{ width:80px !important; flex:0 0 auto; }
     .projInfo{ font-size:12px; line-height:1.7; margin:8px 0; }
     .projInfo:empty{ display:none; }
     .projInfo .ng, .projTable .ng{ color:#ffb4b4; }
@@ -1727,7 +1846,6 @@ function worldScaleXR(){ return (typeof renderer!=="undefined" && renderer.xr.is
 /* ===================================================== * 定数 * ===================================================== */
 // ワールド単位＝メートル（XR local-floor基準）。プレイヤーは等身大なので全て実寸で扱う。
 const GROUND_Y      = 0;
-let   FIELD_R       = 18;                 // 発掘フィールド半径（m）※発掘場所に合わせ後で拡張
 let   WORLD_X       = 10;                // カスタムワールド（サイト非表示時）の広さX（m）既定10
 let   WORLD_Z       = 10;                // 同 Z（m）既定10
 let   SITE_X        = 5, SITE_Z = 5;     // サイトモデル表示時の幅×奥行（読み込み時に計測）
@@ -1886,8 +2004,9 @@ const APP_CFG_DEF={
     modelsCsv:"",                  // models.csv（説明文・関連URL・遺構の行）。空なら 使わない（説明・関連URLは dig_spots.csv の desc・url、遺構は siteDesc・siteLink）
     digSpotsCsv:"dig_spots.csv",   // 出土品の いちらん
     sitePrefix:"遺構",             // models.csv で 遺構の行とみなす 名前の頭
-    siteYOffset:"0",               // 遺構の高さの微調整（m）
+    siteY:"",                      // 遺構の 上下（m）：遺構モデルの y=0 を 遺構面（ゲームの 地面）から 何m の 所に 置くか。空なら 自動（いちばん 広い 平らな 面を 遺構面に する）
     siteRotation:"-90",            // 遺構の むき（度。上から 見て 左回りが ＋）
+    artifactHeight:"0.95",         // 出土品が うかぶ 高さ（遺構面から m。VR・AR では 25cm 下）。見学の 球・名前の 札・説明パネルも この 高さに 合わせる
     siteDesc:"",                   // 遺構の 説明（モデルを みよう で 出す。models.csv に 遺構の 行が ある時は そちら）
     siteLink:"",                   // 遺構の 関連URL
     digSpotFallbackScale:"3",      // 遺構を読めない時の 発掘場所の倍率
@@ -1917,7 +2036,10 @@ const APP_CFG_DEF={
     trolleySpeedCoaster:"1.5",     // COASTER の はじめの スピード
 };
 const APP_CFG=Object.assign({}, APP_CFG_DEF);
-let APP_CFG_ERR="", APP_CFG_TXT="";   // 読めなかった理由（空＝読めた）／読めた 文字（トロッコの「コースを きめる」で 書き出す時に 使う）
+let APP_CFG_ERR="", APP_CFG_TXT="";
+// 高さの 書き方：前の 版（app_config.csv に siteY の 行が ない／つくっている遺跡の hv が 2 より 前）は、dig_spots.csv・panels.csv の y が 遺構モデルの y。遺構を 読んだ 時に 遺構面からの 差に 直す（hgtConvert）
+//   off＝前の 版の siteYOffset（遺構の 高さの 微調整）。自動の 遺構の 上下に 足して siteY に する
+const HGT={ old:false, off:0, has:false };   // 読めなかった理由（空＝読めた）／読めた 文字（トロッコの「コースを きめる」で 書き出す時に 使う）
 // 開発モードの「つくっている遺跡」：app_config.csv・dig_spots.csv・モデル・画像を 読まずに、この端末（IndexedDB）に 入れた ものを 使う
 //   cfg＝app_config.csv の 項目（siteUrl などの ファイルは 入れた ファイルの 名前）／rows＝dig_spots.csv の 行／files＝入れた ファイル（名前 → blob・URL・しらべた 結果）
 const APP_FILES=["index.html","lib/README.txt","lib/meshoptimizer/LICENSE.md","lib/meshoptimizer/meshopt_simplifier.js","lib/model-viewer/LICENSE","lib/model-viewer/model-viewer.min.js","lib/three/LICENSE","lib/three/build/three.module.js","lib/three/examples/jsm/controls/OrbitControls.js","lib/three/examples/jsm/exporters/GLTFExporter.js","lib/three/examples/jsm/loaders/GLTFLoader.js","lib/three/examples/jsm/misc/RollerCoaster.js","lib/three/examples/jsm/utils/BufferGeometryUtils.js","lib/three/examples/jsm/utils/TextureUtils.js","lib/three/examples/jsm/webxr/ARButton.js","lib/three/examples/jsm/webxr/VRButton.js","sw.js"];   // この一式の ファイル（build.js が 入れる。新しい遺跡の 一式を 書き出す時に 使う）
@@ -1933,7 +2055,7 @@ async function projTx(store, mode, fn){
 async function projRead(){   // → { cfg, out, rows, files }（まだ 無い時は 空）
     let meta=null, files=[];
     try{ meta=await projTx("meta", "readonly", st=>st.get("p")); files=await projTx("files", "readonly", st=>st.getAll()); }catch(e){ console.warn("[開発モード] つくっている遺跡を 読めません", e); }
-    const P={ cfg:Object.assign({}, meta && meta.cfg), out:Object.assign({ mode:"same", siteUrl:"", artifactBase:"" }, meta && meta.out), rows:(meta && Array.isArray(meta.rows)) ? meta.rows : [], files:new Map() };
+    const P={ cfg:Object.assign({}, meta && meta.cfg), out:Object.assign({ mode:"same", siteUrl:"", artifactBase:"" }, meta && meta.out), rows:(meta && Array.isArray(meta.rows)) ? meta.rows : [], files:new Map(), hv:meta ? (meta.hv|0) : 2 };
     P.sites=(meta && Array.isArray(meta.sites)) ? meta.sites : P.cfg.siteUrl ? [{ url:P.cfg.siteUrl, desc:P.cfg.siteDesc, link:P.cfg.siteLink }] : [];   // 遺構（前の 版で つくった 遺跡は siteUrl の 1つ）
     P.panels=(meta && Array.isArray(meta.panels)) ? meta.panels : [];   // 遺跡全体の 説明パネル（空なら 自動の 2まい）
     for(const k of ["siteUrl", "siteDesc", "siteLink"]) delete P.cfg[k];
@@ -1943,9 +2065,10 @@ async function projRead(){   // → { cfg, out, rows, files }（まだ 無い時
 const PROJ = DEV_PROJECT ? await projRead() : null;
 function projUrl(name){ const f=PROJ && PROJ.files.get(String(name||"").trim()); return f ? f.url : ""; }
 function projSaveMeta(){ if(!PROJ) return Promise.resolve();
-    return projTx("meta", "readwrite", st=>st.put({ cfg:PROJ.cfg, out:PROJ.out, rows:PROJ.rows, sites:PROJ.sites, panels:PROJ.panels, t:Date.now() }, "p")).catch(e=>console.warn("[開発モード] 保存できません", e)); }
+    return projTx("meta", "readwrite", st=>st.put({ cfg:PROJ.cfg, out:PROJ.out, rows:PROJ.rows, sites:PROJ.sites, panels:PROJ.panels, hv:PROJ.hv, t:Date.now() }, "p")).catch(e=>console.warn("[開発モード] 保存できません", e)); }
 if(PROJ){ for(const [k, v] of Object.entries(PROJ.cfg)) if(k in APP_CFG_DEF && String(v==null ? "" : v).trim()!=="") APP_CFG[k]=String(v).trim();
-    APP_CFG.digSpotsCsv=APP_CFG_DEF.digSpotsCsv; APP_CFG.modelsCsv=""; }
+    APP_CFG.digSpotsCsv=APP_CFG_DEF.digSpotsCsv; APP_CFG.modelsCsv="";
+    HGT.old=PROJ.hv<2; HGT.off=parseFloat(PROJ.cfg.siteYOffset)||0; }
 async function cfgFetchText(file){   // 設定の CSV：つながる時は ネットの最新、つながらない時は 端末に保存したもの（「出土品モデル・CSV・画像」と同じ保存場所）→ { txt（読めない時は null）, err }
     const url=new URL(file, location.href).href;
     let txt=null, err="", c=null;
@@ -1966,10 +2089,21 @@ if(!PROJ){
         const t=csvParse(txt), h=(t[0]||[]).map(v=>v.trim().toLowerCase());
         const keys=new Map(Object.keys(APP_CFG_DEF).map(k=>[k.toLowerCase(), k]));
         if(h[0]!=="key" || h[1]!=="value") APP_CFG_ERR="1行目を key,value,memo にしてください";
-        else t.slice(1).forEach(r=>{ const k=keys.get(String(r[0]||"").trim().toLowerCase()), v=String(r[1]==null?"":r[1]).trim(); if(k && v!=="") APP_CFG[k]=v; });
+        else t.slice(1).forEach(r=>{ const k0=String(r[0]||"").trim().toLowerCase(), k=keys.get(k0), v=String(r[1]==null?"":r[1]).trim();
+            if(k0==="sitey") HGT.has=true; if(k0==="siteyoffset") HGT.off=parseFloat(v)||0;
+            if(k && v!=="") APP_CFG[k]=v; });
     }
     if(APP_CFG_ERR){ Object.assign(APP_CFG, APP_CFG_DEF); console.warn("[設定] "+APP_CONFIG_FILE+" を読めませんでした", APP_CFG_ERR); }
+    else HGT.old=!HGT.has;
 }
+// 開発パネルで 直した 設定（app_config.csv の 値）：この端末に 保存して ふつうの モードでも 使う（app_config.csv が 変わったら 使わない）。つくっている遺跡は その遺跡に 保存する
+//   APP_CFG_FILE＝● の くらべる 元（app_config.csv の 値。書いていない 項目と つくっている遺跡は 既定の 値）
+const CFG_EDIT_KEY="cfg_edit_v1";
+const APP_CFG_FILE=Object.assign({}, PROJ ? APP_CFG_DEF : APP_CFG);
+const CFG_SRC={ base:hash64(APP_CFG_TXT||""), edited:false };
+if(!PROJ) try{ const e=JSON.parse(LS.getItem(CFG_EDIT_KEY)||"null");
+    if(e && e.base===CFG_SRC.base && e.vals && typeof e.vals==="object"){ for(const k in e.vals) if(k in APP_CFG_DEF){ APP_CFG[k]=String(e.vals[k]==null ? "" : e.vals[k]); CFG_SRC.edited=true; } }
+    else if(e) LS.removeItem(CFG_EDIT_KEY); }catch(_){ }
 function appUrl(v){ if(PROJ && v) return projUrl(v); try{ return v ? new URL(v, location.href).href : ""; }catch(_){ return ""; } }   // index.html からの場所か URL → URL（つくっている遺跡は 入れた ファイル）
 function appDir(v){ let u=""; try{ u=new URL(v||"./", location.href).href; }catch(_){ } return u.endsWith("/") ? u : u+"/"; }
 // 遺構モデル（1つ以上）：sites.csv（app_config.csv の sitesCsv）の 行。sitesCsv が 空なら siteUrl の 1つだけ
@@ -1999,7 +2133,7 @@ function sitesFromCsv(txt){   // → 1〜SITE_MAX 個（形が 違う 時は Err
     }).sort((a, b)=>a.no-b.no).map(e=>e.s);
 }
 function sitesCsvOf(list){ return SITES_COLS.join(",")+"\r\n"+list.map((s, i)=>[i+1, s.name, s.url, s.x, s.y, s.z, s.rot, s.scale, s.desc, s.link].map(csvCell).join(",")).join("\r\n")+"\r\n"; }
-const SITES_SRC={ file:"", err:"", base:"", saved:[], edited:false, failed:0 };   // file＝読んだ sites.csv／err＝読めなかった 理由／saved＝sites.csv（または siteUrl）の 値／base＝その 目印／edited＝開発パネルで 直した 値を 使っている／failed＝読めなかった モデルの 数
+const SITES_SRC={ file:"", err:"", base:"", saved:[], edited:false, failed:0, csv0:"" };   // file＝読んだ sites.csv／err＝読めなかった 理由／saved＝sites.csv（または siteUrl）の 値／base＝その 目印／edited＝開発パネルで 直した 値を 使っている／failed＝読めなかった モデルの 数
 let SITES=[];
 if(PROJ) SITES=PROJ.sites.map(siteNorm).filter(s=>s.url).slice(0, SITE_MAX);
 else {
@@ -2010,7 +2144,7 @@ else {
         if(SITES_SRC.err) console.warn("[設定] "+APP_CFG.sitesCsv+" を読めませんでした", SITES_SRC.err);
     }
     if(!SITES_SRC.file && APP_CFG.siteUrl){ SITES=[siteNorm({ url:APP_CFG.siteUrl, desc:APP_CFG.siteDesc, link:APP_CFG.siteLink })]; SITES_SRC.base=hash64(["siteUrl", APP_CFG.siteUrl, APP_CFG.siteDesc, APP_CFG.siteLink].join("|")); }
-    SITES_SRC.saved=SITES.map(s=>Object.assign({}, s));
+    SITES_SRC.saved=SITES.map(s=>Object.assign({}, s)); SITES_SRC.csv0=sitesCsvOf(SITES_SRC.saved);
     if(SITES_SRC.base) try{ const e=JSON.parse(LS.getItem(SITES_EDIT_KEY)||"null");
         if(e && e.base===SITES_SRC.base && Array.isArray(e.sites) && e.sites.length){ SITES=e.sites.map(siteNorm).filter(s=>s.url).slice(0, SITE_MAX); SITES_SRC.edited=true; }
         else if(e) LS.removeItem(SITES_EDIT_KEY); }catch(_){ }
@@ -2022,7 +2156,7 @@ else {
 const PANELS_COLS=["no","image","x","y","z","rotation","tilt","size","show"];
 const PANEL_MAX=20;   // 遺跡全体の 説明パネルの 数の 上限
 const PANEL_SHOW=["both","game","trolley"];
-const PANELS_EDIT_KEY="panels_edit_v1";
+const PANELS_EDIT_KEY="panels_edit_v2", PANELS_EDIT_OLD="panels_edit_v1";   // v1＝前の 版の 高さ（y が 遺構モデルの y）
 function panelNorm(p){   // → { image, x, y（null＝地面から 少し 上）, z, rot（-180〜180）, tilt（-90〜90）, size（null＝自動）, show }
     const n=(v, d)=>{ if(v==null || v==="") return d; v=parseFloat(v); return isFinite(v) ? v : d; }, r3=v=>+(+v).toFixed(3);
     let rot=n(p.rot, 0)%360; if(rot>180) rot-=360; if(rot<=-180) rot+=360;
@@ -2045,7 +2179,7 @@ function panelsFromCsv(txt){   // → 0〜PANEL_MAX まい（形が 違う 時�
     }).sort((a, b)=>a.no-b.no).map(e=>e.p);
 }
 function panelsCsvOf(list){ return PANELS_COLS.join(",")+"\r\n"+list.map((p, i)=>[i+1, p.image, p.x, p.y==null ? "" : p.y, p.z, p.rot, p.tilt, p.size==null ? "" : p.size, p.show].map(csvCell).join(",")).join("\r\n")+"\r\n"; }
-const PANELS_SRC={ file:"", err:"", base:"", saved:[], edited:false };   // file＝読んだ panels.csv／err＝読めなかった 理由／saved＝panels.csv の 値／base＝その 目印／edited＝開発パネルで 直した 値を 使っている
+const PANELS_SRC={ file:"", err:"", base:"", saved:[], edited:false, oldEdit:false, csv0:"" };   // file＝読んだ panels.csv／err＝読めなかった 理由／saved＝panels.csv の 値／base＝その 目印／edited＝開発パネルで 直した 値を 使っている
 let PANELS=[];
 if(PROJ) PANELS=PROJ.panels.map(panelNorm).slice(0, PANEL_MAX);
 else {
@@ -2056,10 +2190,11 @@ else {
         if(PANELS_SRC.err) console.warn("[設定] "+APP_CFG.panelsCsv+" を読めませんでした", PANELS_SRC.err);
     }
     if(!PANELS_SRC.file) PANELS_SRC.base=hash64(["auto", APP_CFG.overviewImage, APP_CFG.trolleyOverviewImage].join("|"));
-    PANELS_SRC.saved=PANELS.map(p=>Object.assign({}, p));
-    try{ const e=JSON.parse(LS.getItem(PANELS_EDIT_KEY)||"null");
-        if(e && e.base===PANELS_SRC.base && Array.isArray(e.panels)){ PANELS=e.panels.map(panelNorm).slice(0, PANEL_MAX); PANELS_SRC.edited=true; }
-        else if(e) LS.removeItem(PANELS_EDIT_KEY); }catch(_){ }
+    PANELS_SRC.saved=PANELS.map(p=>Object.assign({}, p)); PANELS_SRC.csv0=panelsCsvOf(PANELS_SRC.saved);
+    PANELS_SRC.fromFile=true;
+    for(const key of [PANELS_EDIT_KEY, PANELS_EDIT_OLD]) try{ const e=JSON.parse(LS.getItem(key)||"null"); if(!e) continue;
+        if(e.base===PANELS_SRC.base && Array.isArray(e.panels) && !PANELS_SRC.edited){ PANELS=e.panels.map(panelNorm).slice(0, PANEL_MAX); PANELS_SRC.edited=true; PANELS_SRC.fromFile=false; PANELS_SRC.oldEdit=key===PANELS_EDIT_OLD; }
+        else if(e.base!==PANELS_SRC.base) LS.removeItem(key); }catch(_){ }
 }
 function panelsListMode(){ return !!PANELS_SRC.file || PANELS.length>0; }   // いちらんの パネルを 使う（false＝自動の 2まい）
 let panelsVer=0;   // パネルを 直すたびに ふやす（トロッコが 作り直す 目印）
@@ -2126,8 +2261,6 @@ const AREA_GLOW={
     line:   0.9,    // ふちの 線の こさ
     rise:   1000,   // 掘ってから 壁が 立ち上がるまで（ミリ秒）
     pulse:  2000 }; // 明るく・暗く の 1回の 長さ（ミリ秒）
-const ARTIFACT_POP_Y= 0.95;              // 出土品が落ち着く高さ（少し低め。パネルもこれに追従）
-function popY(){ return ARTIFACT_POP_Y; }   // 発掘済みの落ち着き高さ（VR/AR/PC共通）
 function artDropY(){ return (typeof renderer!=="undefined" && renderer.xr && worldScaleXR()) ? 0.25 : 0; }   // VR/AR：出土品・名称パネル・オーラ光球を 25cm 下げて 置く
 const GROUND_BELOW_EYE = 1.5;            // 目線から地面までの距離（高さの基準。安定判定にも使用）
 function applyXRHeight(){ if(typeof camera==="undefined"||typeof stage==="undefined") return 0;
@@ -2218,8 +2351,7 @@ function applyWorldParams(){
     DIG_REACH_BASE = BASE_DIG_REACH;                       // ③：倍率/広さで縮小しない（小さくても厳しくならない）＝最適値で固定
     DIG_REACH  = DIG_REACH_BASE;   // ③黄色距離：VR/AR・スマホ・PC 共通（1.0倍）
 }
-const SITE_Y_OFFSET = parseFloat(APP_CFG.siteYOffset)||0;   // サイトの高さ微調整(m)
-const SITE_ROT = isFinite(parseFloat(APP_CFG.siteRotation)) ? parseFloat(APP_CFG.siteRotation) : -90;   // 遺構の むき（度。上から 見て 左回りが ＋）
+let SITE_ROT = isFinite(parseFloat(APP_CFG.siteRotation)) ? parseFloat(APP_CFG.siteRotation) : -90;   // 遺構の むき（度。上から 見て 左回りが ＋。開発パネルで 変えると すぐ 使う）
 const IMG_BASE   = appDir(APP_CFG.artifactBase);   // 出土品モデル・models.csv の場所（末尾は /）
 const PANEL_BASE = APP_CFG.panelBase ? appDir(APP_CFG.panelBase) : IMG_BASE;   // 説明パネルの画像の場所
 const DIG_FALLBACK_SCALE = parseFloat(APP_CFG.digSpotFallbackScale)||3;   // 遺構を読めない時：発掘場所（x・z）をワールド座標へ変換する倍率
@@ -2244,12 +2376,13 @@ if(!HAS_SITE && /[?&]trolley=/.test(location.search)) trlUrlClear();   // 遺構
 let trlOn=false, trlApi=null;   // トロッコの 画面を 出している／トロッコの 操作（準備が できたら）
 document.getElementById("trlOpenBtn").onclick=()=>trlOpen();
 document.getElementById("trlBack").onclick=()=>trlClose();
-{   // app_config.csv の文字を 画面へ（data-cfg の所）
+function appCfgPaint(){   // app_config.csv の 文字を 画面へ（data-cfg の 所・タイトル）。開発パネルで 直した 時も
     const siteOf=APP_CFG.siteName ? APP_CFG.siteName+"の" : "";
     document.querySelectorAll("[data-cfg]").forEach(e=>{ const k=e.dataset.cfg; e.textContent=(k==="siteOf") ? siteOf : (APP_CFG[k]||""); });
     document.title=APP_CFG.title;
-    [["appTitle","title"],["appKicker","kicker"],["appSubtitle","subtitle"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e){ e.textContent=APP_CFG[k]; if(!APP_CFG[k]) e.style.display="none"; } });
+    [["appTitle","title"],["appKicker","kicker"],["appSubtitle","subtitle"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e){ e.textContent=APP_CFG[k]; e.style.display=APP_CFG[k] ? "" : "none"; } });
 }
+appCfgPaint();
 function appCfgTable(){   // 会場設定の いちばん下：いまの値（空の時は 使っている値）
     const t=document.getElementById("appCfgTable"); if(!t) return; t.textContent="";
     const eff={ siteUrl:"VR・ARで ほんかくはっくつ・おまけ（トロッコ）を 出さない", sitesCsv:"siteUrl の 遺構 1つだけ", panelsCsv:"overviewImage・trolleyOverviewImage の 自動の 2まい", artifactBase:IMG_BASE, panelBase:PANEL_BASE, modelsCsv:"使わない（dig_spots.csv の desc・url を 使う）", siteRotation:"-90", siteDesc:"説明なし", siteLink:"リンクなし", overviewImage:"出さない", trolleyOverviewImage:"出さない", dataCredit:"「出典は 未設定」と 出す", dataLicense:"「利用条件は 提供元の 定めに したがいます」と 出す" };
@@ -2525,7 +2658,8 @@ function venueSave(){
 //     空なら 範囲なし（モデルの ない 地点は 半径 AREA_GLOW.r の 円）
 //   色は番号で決まる（artColor）。読めない時は、出土品を出さない
 const DIG_COLS=["no","name","model","x","y","z","image","card","desc","url","area"];
-const DIG={ rows:[], saved:null, ok:false, err:"", base:"", edited:false };   // saved＝dig_spots.csv の 行／base＝その 中身の 目印／edited＝開発パネルで 直した 値を 使っている
+const DIG={ rows:[], saved:null, ok:false, err:"", base:"", edited:false, src:"", csv0:"" };   // saved＝dig_spots.csv の 行／base＝その 中身の 目印／edited＝開発パネルで 直した 値を 使っている
+//   src＝今の 行の 元（file＝dig_spots.csv／v2＝この端末で 直した 値／v1＝前の 版で 直した 値／proj＝つくっている遺跡）／csv0＝dig_spots.csv を 読んだ ままの 書き出し（書き出していない 変更の 目印）
 let _mvArtMemo=null;
 const ART_ORIG=[];    // [x,y,z]（dig_spots.csv の行の数だけ）
 const ART_DY=[];      // 発掘場所の高さ：ゲームの地面からの上下（m。y が空の時は 0）
@@ -2600,21 +2734,21 @@ function applyDigRows(rows){
     if(ARTPOS.length>rows.length) ARTPOS.length=rows.length;
     const G=gameCards(); if(G && G.artReset) G.artReset();   // 作った出土品カードは、次に使う時に 中身を確かめて作り直す
 }
-const DIG_EDIT_KEY="dig_edit_v1";   // 開発パネルで 直した 出土品（この端末。dig_spots.csv の 中身が 変わったら 使わない）
+const DIG_EDIT_KEY="dig_edit_v2", DIG_EDIT_OLD="dig_edit_v1";   // 開発パネルで 直した 出土品（この端末。dig_spots.csv の 中身が 変わったら 使わない）。v1＝前の 版の 高さ（y が 遺構モデルの y）
 async function loadDigSpots(){
     try{
         let rows;
-        if(PROJ){ if(!PROJ.rows.length) throw new Error("出土品が ありません"); rows=digRowsFromCsv(digCsvOf(PROJ.rows)); }
+        if(PROJ){ if(!PROJ.rows.length) throw new Error("出土品が ありません"); rows=digRowsFromCsv(digCsvOf(PROJ.rows)); DIG.src="proj"; }
         else {
             const r=await assetFetch(DIG_SPOTS_FILE); if(!r.ok) throw new Error("読めません（"+r.status+"）");
-            const txt=await r.text(); rows=digRowsFromCsv(txt); DIG.base=hash64(txt); DIG.saved=rows;
-            try{ const e=JSON.parse(LS.getItem(DIG_EDIT_KEY)||"null");
-                if(e && e.base===DIG.base && Array.isArray(e.rows) && e.rows.length){ rows=digRowsFromCsv(digCsvOf(e.rows)); DIG.edited=true; }
-                else if(e) LS.removeItem(DIG_EDIT_KEY);   // dig_spots.csv が 新しく なった
+            const txt=await r.text(); rows=digRowsFromCsv(txt); DIG.base=hash64(txt); DIG.saved=rows; DIG.csv0=digCsvOf(rows); DIG.src="file";
+            for(const key of [DIG_EDIT_KEY, DIG_EDIT_OLD]) try{ const e=JSON.parse(LS.getItem(key)||"null"); if(!e) continue;
+                if(e.base===DIG.base && Array.isArray(e.rows) && e.rows.length && !DIG.edited){ rows=digRowsFromCsv(digCsvOf(e.rows)); DIG.edited=true; DIG.src=key===DIG_EDIT_OLD ? "v1" : "v2"; }
+                else if(e.base!==DIG.base) LS.removeItem(key);   // dig_spots.csv が 新しく なった
             }catch(_){ }
         }
         applyDigRows(rows); DIG.ok=true;
-        if(_sitePhs) applyDigSpots();   // 遺構が先に読めていた時：発掘場所を置き直す
+        if(_sitePhs){ hgtConvert(); applyDigSpots(); }   // 遺構が先に読めていた時：発掘場所を置き直す
     }catch(e){
         DIG.err=(e && e.message) || String(e);
         console.warn("[出土品] "+DIG_SPOTS_FILE+" を読めませんでした", e);
@@ -2637,12 +2771,11 @@ function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$
 function digSpotName(i){ const r=DIG.rows[i]; return (r && rubyPlain(r.name)) || ("No."+(i+1)); }
 function digCsvOf(rows){ return DIG_COLS.join(",")+"\r\n"+rows.map((r,i)=>DIG_COLS.map(k=>csvCell(k==="no" ? i+1 : (k==="y" && r.y==null) ? "" : r[k])).join(",")).join("\r\n")+"\r\n"; }
 function digSpotsCsv(){ return digCsvOf(digRowsNow()); }
-function digPhsPlace(){   // 遺構の中の目印を dig_spots.csv の位置へ（y は遺構モデルの高さ＝遺構モデルを上下させた分を足す）
+function digPhsPlace(){   // 遺構の中の目印を dig_spots.csv の位置へ（y は 遺構面からの 差。空なら 遺構面）
     if(!_sitePhs) return;
     while(_sitePhs.length<ART_ORIG.length){ const o=new THREE.Object3D(); world.add(o); _sitePhs.push(o); }   // 目印の数を 出土品の数に合わせる
     while(_sitePhs.length>ART_ORIG.length) world.remove(_sitePhs.pop());
-    const oy=siteRoot ? siteRoot.position.y : 0;
-    _sitePhs.forEach((o,i)=>{ const p=ART_ORIG[i]; o.position.set(p[0], (p[1]==null ? 0 : p[1])+oy, p[2]); o.updateMatrixWorld(true); });
+    _sitePhs.forEach((o,i)=>{ const p=ART_ORIG[i]; o.position.set(p[0], p[1]==null ? 0 : p[1], p[2]); o.updateMatrixWorld(true); });
 }
 function artPosFromPhs(){   // 発掘場所（遺構の中の目印）→ ゲームの場所（ARTPOS）と高さ（ART_DY）
     if(!_sitePhs) return;
@@ -2652,147 +2785,586 @@ function artPosFromPhs(){   // 発掘場所（遺構の中の目印）→ ゲー
         ART_DY[i]=(ART_ORIG[i][1]==null) ? 0 : stage.worldToLocal(wp.clone()).y-GROUND_Y; });
     ARTPOS.length=_sitePhs.length;
 }
-function digGroundY(){ return world.scale.y ? (GROUND_Y-world.position.y)/world.scale.y-(siteRoot ? siteRoot.position.y : 0) : 0; }   // ゲームの地面の高さ（遺構モデル上の y）
+function digGroundY(){ return siteRoot ? -siteRoot.position.y : 0; }   // 遺構面（ゲームの 地面）の 高さ（遺構モデルの y。トロッコは 遺構モデルの y で 置く）
 function applyDigSpots(){
     if(_sitePhs){ if(!GAME.active) rescaleSite(); else artPosFromPhs(); }
     digDevPins(); requestTitleDraw(800);
 }
 
-// ===== 開発パネル：出土品の発掘場所（地図と数値）と カードの名前・説明を直し、CSV に書き出す =====
-//   遺構の絵（地図の背景）は、開いた時に1回だけ作る（同じ倍率なら作り直さない）
-const DIGDEV={ open:false, snap:null, snapKey:"", M:new THREE.Matrix4(), Mi:new THREE.Matrix4(), view:null, drag:-1, pins:null, back:false,
+// ===== 開発パネル：① 遺構モデル ② 高さ ③ 地図で 置く（地点・遺構・パネル）④ 文と 見た目 ⑤ 確かめて 書き出す =====
+//   遺構の 絵（地図の 背景・横からの 絵）は 開いた 時に 撮る（同じ 倍率・置き方なら 撮り直さない。地図を 大きく した 時は その 範囲を 撮り直す）
+const DIGDEV={ open:false, base:null, zsnap:null, snapKey:"", M:new THREE.Matrix4(), Mi:new THREE.Matrix4(), view:null, zv:null, curV:null, drag:-1, pins:null, back:false,
+    sel:0,       // えらんでいる 地点
     site:null,   // 遺構を 動かしている：{ i, kind:"move"|"rot", はじめの 場所・むき }
     panel:null,  // 遺跡全体の 説明パネルを 動かしている：{ i, kind:"move"|"rot", はじめの 場所 }
     tool:null,   // 光る 範囲を 描いている：{ i, kind:"circle"|"poly", pts:[[x,z]…], r, cur:[x,z] }
-    vtx:null };  // 範囲を 直している：{ i, k（多角形の 角の 番号。-1＝円の 半径） }
+    vtx:null,    // 範囲を 直している：{ i, k（多角形の 角の 番号。-1＝円の 半径） }
+    pan:null,    // 地図を 動かしている：{ x, y, cx, cz }
+    ptrs:new Map(), pinch:null, zt:0 };
+// 開発パネルの 表示（開いている 段・タブ・地図・刻み・絵の 大きさ）：この端末に 保存。⑤の 🧹 で 初めに 戻す（CSV の 値は 変わらない）
+const DD_VIEW_KEY="dd_view_v1";
+const DD_VIEW_DEF={ open:{ 1:false, 2:true, 3:true, 4:false, 5:false }, tab:"spot", ly:{ area:true, panel:true, site:true, grid:true }, alpha:100, step:1, hvDir:"z", hvBig:false, cardBig:false, lookBig:false, spTab:"a" };
+function ddViewLoad(){
+    const d=JSON.parse(JSON.stringify(DD_VIEW_DEF)); let v=null;
+    try{ v=JSON.parse(LS.getItem(DD_VIEW_KEY)||"null"); }catch(_){ v=null; }
+    if(v && typeof v==="object") for(const k in d) if(k in v) d[k]=(d[k] && typeof d[k]==="object") ? Object.assign(d[k], v[k]) : v[k];
+    return d;
+}
+let DDV=ddViewLoad();
+function ddViewSave(){ try{ LS.setItem(DD_VIEW_KEY, JSON.stringify(DDV)); }catch(_){ } }
+
+// ---- 入力欄（ラベル・●・↺・±）：開発パネルと 新しい遺跡づくりで 使う ----
+//   o={ label, unit, memo, type:"num"|"text"|"area"|"color"|"url", step:[細かく, ふつう, 大きく], min, max, ph（文字 か 関数）, empty（数で 空を みとめる）, emptyVal（空の 時に ± を 押した 時の 元の 値）,
+//       get()→いまの 値, set(v, fin)（fin＝false：± を 押している 間）, base()→くらべる 元の 値（undefined＝● を 付けない）, wide, reload（読み込み直すと 画面に 出る） }
+const PM_HOLD=500, PM_REP=110;   // ± を 押し続けた 時：くり返し 始めるまで・くり返しの 間（ms）
+const DD_STEP_N=["細かく", "ふつう", "大きく"];
+function cfNorm(v){ return v==null ? "" : String(v); }
+function cfStep(o){ return Array.isArray(o.step) ? o.step[Math.max(0, Math.min(2, DDV.step|0))] : (o.step||1); }
+function cfClamp(o, v){ if(o.min!=null) v=Math.max(o.min, v); if(o.max!=null) v=Math.min(o.max, v); return +(+v).toFixed(4); }
+function pmInit(btn, fn){   // ± ボタン：押すと 1回、押し続けると くり返す（はなすと 確定）。キーボードの Enter・Space でも 1回
+    let t=0, iv=0;
+    const stop=()=>{ clearTimeout(t); clearInterval(iv); t=iv=0; if(btn._on){ btn._on=false; fn(false, true); } };
+    btn.addEventListener("pointerdown", e=>{ if(e.button || btn._on) return; e.preventDefault(); try{ btn.setPointerCapture(e.pointerId); }catch(_){ }
+        btn._on=true; fn(true, false); t=setTimeout(()=>{ iv=setInterval(()=>fn(true, false), PM_REP); }, PM_HOLD); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev=>btn.addEventListener(ev, stop));
+    btn.addEventListener("click", e=>{ if(e.detail===0){ fn(true, false); fn(false, true); } });   // キーボード（ポインターの click は pointerdown で もう 進めた）
+    btn.addEventListener("contextmenu", e=>e.preventDefault());
+}
+function growFit(ta){ ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }   // 文が ぜんぶ 見える 高さ
+function growInit(ta){ ta.addEventListener("input", ()=>growFit(ta)); if(window.ResizeObserver) new ResizeObserver(()=>{ if(ta.offsetWidth) growFit(ta); }).observe(ta); }
+function rubyHtml(s){ return projEsc(String(s||"")).replace(/\{([^|{}]+)\|([^{}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>"); }   // {漢字|よみ} → ふりがな
+function cfField(o){
+    const row=document.createElement("div"); row.className="cfRow"+(o.wide ? " wide" : "");
+    const lb=document.createElement("label"), ls=document.createElement("span"), dot=document.createElement("b"), rv=document.createElement("button");
+    lb.className="cfL"; ls.textContent=o.label+(o.reload ? " 🔄" : ""); dot.className="cfDot"; dot.textContent="●"; dot.title="CSV の 値から 直しました";
+    rv.type="button"; rv.className="cfRv"; rv.textContent="↺"; rv.title="この 項目だけ CSV の 値に 戻す";
+    lb.append(ls, dot, rv);
+    const box=document.createElement("div"); box.className="cfIn";
+    const inp=document.createElement(o.type==="area" ? "textarea" : "input");
+    if(o.type==="area"){ inp.rows=2; growInit(inp); }
+    else { inp.type=o.type==="num" ? "text" : (o.type||"text"); if(o.type==="num"){ inp.inputMode="decimal"; inp.style.textAlign="right"; } }
+    inp.spellcheck=false;
+    const after=fin=>{ if(o.after) o.after(fin); if(fin){ cfPaintAll(); ddDirty(); } else row._paint(); };
+    if(o.type==="num"){
+        const mk=d=>{ const b=document.createElement("button"); b.type="button"; b.className="pm"; b.textContent=d<0 ? "−" : "＋"; b.title=d<0 ? "へらす（押し続けると 続けて）" : "ふやす（押し続けると 続けて）";
+            pmInit(b, (step, fin)=>{
+                if(step){ if(!b._marked){ undoMark(); b._marked=true; }
+                    const cur=o.get(), from=cur==null ? (o.emptyVal ? o.emptyVal() : 0) : +cur;
+                    o.set(cfClamp(o, from+d*cfStep(o)), false); after(false); }
+                if(fin){ b._marked=false; o.set(o.get(), true); after(true); } });
+            return b; };
+        box.append(mk(-1), inp, mk(1));
+    } else box.append(inp);
+    if(o.unit){ const u=document.createElement("span"); u.className="cfU"; u.textContent=o.unit; box.append(u); }
+    row.append(lb, box);
+    if(o.memo){ const m=document.createElement("div"); m.className="cfMemo"; m.textContent=o.memo; row.append(m); }
+    let rb=null; if(o.ruby){ rb=document.createElement("div"); rb.className="cfRuby"; row.append(rb); }
+    inp.addEventListener("change", ()=>{
+        const s=inp.value.trim(); let v;
+        if(o.type==="num"){ if(s===""){ if(!o.empty){ row._paint(); return; } v=null; } else { v=parseFloat(s); if(!isFinite(v)){ row._paint(); return; } v=cfClamp(o, v); } }
+        else v=s;
+        if(cfNorm(v)===cfNorm(o.get())){ row._paint(); return; }
+        undoMark(); o.set(v, true); after(true); });
+    if(o.ruby) inp.addEventListener("input", ()=>{ rb.innerHTML=rubyHtml(inp.value); });
+    rv.addEventListener("click", ()=>{ const b=o.base && o.base(); if(b===undefined) return; undoMark(); o.set(o.type==="num" && b!=="" && b!=null ? +b : (o.type==="num" ? null : b), true); after(true); });
+    row._paint=()=>{
+        if(document.activeElement!==inp){ const v=o.get(); inp.value=cfNorm(v); if(o.type==="area") growFit(inp); }
+        inp.placeholder=typeof o.ph==="function" ? o.ph() : (o.ph||"");
+        const b=o.base ? o.base() : undefined;
+        row.classList.toggle("chg", b!==undefined && cfNorm(o.type==="num" && b!=="" && b!=null ? +b : b)!==cfNorm(o.get()));
+        if(rb) rb.innerHTML=rubyHtml(o.get());
+        inp.disabled=!!(o.off && o.off());
+        box.querySelectorAll(".pm").forEach(p=>{ p.disabled=inp.disabled; });
+    };
+    row._paint(); return row;
+}
+function cfPaintAll(){ document.querySelectorAll(".cfRow").forEach(r=>{ if(r._paint) r._paint(); }); }
+function ddStepSel(){   // ± の 刻み（細かく・ふつう・大きく）
+    const w=document.createElement("div"); w.className="ddStepSel"; w.innerHTML="<span>± の 刻み</span>";
+    const sg=document.createElement("div"); sg.className="seg ddStepSeg";
+    DD_STEP_N.forEach((n, i)=>{ const b=document.createElement("button"); b.type="button"; b.dataset.v=String(i); b.textContent=n; sg.append(b); });
+    sg.addEventListener("click", e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; DDV.step=+b.dataset.v; ddViewSave(); ddStepPaint(); });
+    w.append(sg); return w;
+}
+function ddStepPaint(){ document.querySelectorAll(".ddStepSeg button").forEach(b=>b.classList.toggle("on", +b.dataset.v===(DDV.step|0))); }
+
+// ---- 設定の 項目（① むき ② 高さ）。CSV の 値（● の 元）は app_config.csv。つくっている遺跡は ● を 付けない ----
+function cfgBase(k){ return PROJ ? undefined : cfNorm(APP_CFG_FILE[k]); }
+function cfgSet(k, v, fin){ APP_CFG[k]=cfNorm(v); if(fin) cfgSaveEdits([k]); }
+function setSiteY(v, fin){   // 遺構の 上下（null＝自動）
+    cfgSet("siteY", v==null ? "" : +(+v).toFixed(3), fin);
+    if(_sitePhs && !GAME.active) rescaleSite();
+    hvDrawAll(); requestTitleDraw(600);
+}
+function setSiteRot(nr, fin){   // 遺構 ぜんたいの むき：出土品・光る範囲・遺構の 場所・パネルも いっしょに まわす（遺構の 上の 同じ 所に のこる）
+    nr=Math.max(-180, Math.min(180, Math.round(+nr||0)));
+    if(nr!==SITE_ROT){
+        const a=THREE.MathUtils.degToRad(nr-SITE_ROT), c=Math.cos(a), s=Math.sin(a), r3=v=>+(+v).toFixed(3), T=(x, z)=>[r3(x*c+z*s), r3(-x*s+z*c)];
+        ART_ORIG.forEach((p, i)=>{ const q=T(p[0], p[2]); p[0]=q[0]; p[2]=q[1];
+            const row=DIG.rows[i]; if(!row || !row.area) return; let ar=null; try{ ar=digAreaParse(row.area); }catch(_){ ar=null; }
+            if(ar && ar.type==="poly"){ ar.pts=ar.pts.map(q=>T(q[0], q[1])); row.area=digAreaStr(ar); } });
+        SITES.forEach(S=>{ const q=T(S.x, S.z); S.x=q[0]; S.z=q[1]; });
+        PANELS.forEach(P=>{ const q=T(P.x, P.z); Object.assign(P, panelNorm(Object.assign({}, P, { x:q[0], z:q[1], rot:P.rot+nr-SITE_ROT }))); });
+        SITE_ROT=nr; APP_CFG.siteRotation=String(nr);
+        sitePlaceParts(); if(DIGDEV.open) digDevDraw(); ddTopDrawAll();
+    }
+    if(fin){ cfgSaveEdits(["siteRotation"]); digSaveEdits(); sitesSaveEdits(); panelsSaveEdits(); panelsVer++; siteLayoutApply(false); }
+}
+const CF_SITE_ROT={ label:"遺構 ぜんたいの むき", unit:"度", type:"num", step:[1, 5, 15], min:-180, max:180, memo:"上から 見て 左回りが ＋。出土品・光る範囲・パネルも いっしょに まわります",
+    get:()=>SITE_ROT, set:(v, fin)=>setSiteRot(v, fin), base:()=>cfgBase("siteRotation"), off:()=>!siteRoot };
+const CF_SITE_Y={ label:"遺構の 上下（モデルの y=0 の 高さ）", unit:"m", type:"num", empty:true, step:[0.01, 0.05, 0.25], memo:"遺構面から（遺構モデル上の m）。空なら 自動",
+    ph:()=>siteRoot ? "自動 "+siteYAuto() : "", get:()=>siteYCfg(), emptyVal:()=>siteYNow(), set:(v, fin)=>setSiteY(v, fin), base:()=>cfgBase("siteY"), off:()=>!siteRoot };
+const CF_POP={ label:"出土品が うかぶ 高さ", unit:"m", type:"num", step:[0.01, 0.05, 0.1], min:0, max:5, memo:"遺構面から（ゲームの m。倍率を 変えても 同じ。VR・AR は 25cm 下）",
+    get:()=>artPopY(), set:(v, fin)=>{ cfgSet("artifactHeight", v, fin); hvDrawAll(); }, base:()=>cfgBase("artifactHeight") };
+function ddSurfFit(){   // 📏 遺構面を 線に 合わせる：いちばん 広い 平らな 面を 探して 遺構の 上下に 入れる
+    if(!siteRoot) return; const s=siteSurfaceY(); if(s==null){ digDevStatus("遺構面を 見つけられませんでした（数字で 入れてください）"); projStatus("遺構面を 見つけられませんでした（数字で 入れてください）"); return; }
+    undoMark(); setSiteY(-s, true); HV.snaps={}; cfPaintAll(); ddDirty(); hvDrawAll();
+    const t="📏 遺構モデルの y="+s+" の 面を 遺構面（ゲームの 地面）に しました（遺構の 上下 "+(-s)+"m）"; digDevStatus(t); if(PROJ) projStatus(t);
+}
+function ddSurfAuto(){ if(!siteRoot || siteYCfg()==null) return; undoMark(); setSiteY(null, true); HV.snaps={}; cfPaintAll(); ddDirty(); hvDrawAll(); digDevStatus("遺構の 上下を 自動（"+siteYAuto()+"m）に しました"); }
+
+// ---- ↶ ↷：直す 前の 状態を おぼえる（地点・遺構・パネル・設定。ページを 開いている 間だけ）----
+const UNDO={ st:[], re:[] };
+const UNDO_CFG=["siteY", "artifactHeight", "siteRotation", "title", "kicker", "subtitle", "siteName", "cardLabel", "dataCredit", "dataLicense", "dataUrl", "areaColor", "sphereColorModel", "sphereColorArea", "overviewImage", "overviewSize", "trolleyOverviewImage"];
+function undoSnap(){ return JSON.stringify({ rows:digRowsNow(), sites:SITES, panels:PANELS, cfg:Object.fromEntries(UNDO_CFG.map(k=>[k, cfNorm(APP_CFG[k])])) }); }
+function undoMark(){ const s=undoSnap(); if(UNDO.st[UNDO.st.length-1]!==s){ UNDO.st.push(s); if(UNDO.st.length>80) UNDO.st.shift(); } UNDO.re.length=0; ddBarPaint(); }
+function undoGo(d){
+    const A=d<0 ? UNDO.st : UNDO.re, B=d<0 ? UNDO.re : UNDO.st, cur=undoSnap();
+    let s=null; while(A.length){ s=A.pop(); if(s!==cur) break; s=null; }
+    if(!s){ ddBarPaint(); return; }
+    B.push(cur); ddApplySnap(JSON.parse(s)); digDevStatus(d<0 ? "↶ 1つ 戻しました" : "↷ やり直しました");
+}
+function ddApplySnap(S){
+    const rot=parseFloat(S.cfg.siteRotation);
+    Object.assign(APP_CFG, S.cfg); SITE_ROT=isFinite(rot) ? rot : -90; CARD_LABEL.artifact=APP_CFG.cardLabel; cfgSaveEdits(Object.keys(S.cfg)); appCfgPaint();
+    S.sites.forEach((s, i)=>{ if(SITES[i]) Object.assign(SITES[i], siteNorm(s)); }); sitesSaveEdits();
+    PANELS=S.panels.map(panelNorm).slice(0, PANEL_MAX); panelsSaveEdits(); panelsVer++;
+    if(S.rows.length===DIG.rows.length && S.rows.every((r, i)=>r.model===DIG.rows[i].model)){
+        S.rows.forEach((r, i)=>{ ART_ORIG[i]=[r.x, r.y, r.z]; Object.assign(DIG.rows[i], r); });
+        _mvArtMemo=null; const G=gameCards(); if(G && G.artReset) G.artReset(); refreshDexHTML(); digSaveEdits();
+    } else digDevApplyRows(S.rows, false);
+    HV.snaps={}; siteLayoutApply(false); ddLookPaint();
+}
+
+// ---- 上の 帯：書き出していない 変更（ファイルごと）と ↶ ↷ ⟲ ⬇ ----
+const DD_EXPORTED_KEY="dd_exported_v1";   // 書き出した 中身の 目印（ファイルごと。もとの CSV が 変わったら 使わない）
+function ddExported(){ try{ return JSON.parse(LS.getItem(DD_EXPORTED_KEY)||"{}")||{}; }catch(_){ return {}; } }
+function ddFiles(){   // 書き出す ファイル：{ id, name, now()（いまの 中身）, orig（読んだ 時の 中身）, src（もとの CSV の 目印）, show }
+    const L=[{ id:"dig", name:DIG_SPOTS_FILE.split("/").pop(), now:()=>DIG.rows.length ? digSpotsCsv() : "", orig:DIG.csv0, src:DIG.base, show:!!DIG.saved },
+        { id:"cfg", name:APP_CONFIG_FILE.split("/").pop(), now:()=>cfgCsvBuild(true), orig:cfgCsvBuild(false), src:CFG_SRC.base, show:!APP_CFG_ERR }];
+    if(HAS_SITE){ L.push({ id:"sites", name:(SITES_SRC.file || "sites.csv").split("/").pop(), now:()=>sitesCsvOf(SITES), orig:SITES_SRC.csv0, src:SITES_SRC.base, show:SITES.length>0 });
+        L.push({ id:"panels", name:(PANELS_SRC.file || "panels.csv").split("/").pop(), now:()=>panelsCsvOf(PANELS), orig:PANELS_SRC.csv0, src:PANELS_SRC.base, show:true }); }
+    return L;
+}
+function ddDirtyList(){   // 書き出していない ファイル
+    if(PROJ) return [];
+    const ex=ddExported();
+    return ddFiles().filter(f=>{ if(!f.show) return false; const h=hash64(f.now()), e=ex[f.id];
+        return e && e.src===f.src ? e.h!==h : h!==hash64(f.orig||""); });
+}
+function ddExport(id){   // ⬇ その ファイルを 書き出す
+    const f=ddFiles().find(x=>x.id===id); if(!f) return;
+    if(id==="dig" && !DIG.rows.length){ digDevStatus("書き出す 出土品が ありません（CSV を 読み込んでください）"); return; }
+    const txt=f.now(), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+txt], { type:"text/csv" })); a.download=f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+    const ex=ddExported(); ex[id]={ src:f.src, h:hash64(txt) }; try{ LS.setItem(DD_EXPORTED_KEY, JSON.stringify(ex)); }catch(_){ }
+    const how={ dig:"index.html と 同じ 場所の "+DIG_SPOTS_FILE+" と 置きかえると、次から この 内容に なります",
+        cfg:"index.html と 同じ 場所の "+APP_CONFIG_FILE+" と 置きかえると、次から この 内容に なります",
+        sites:SITES_SRC.file ? "index.html と 同じ 場所の "+SITES_SRC.file+" と 置きかえると、次から この 内容に なります" : "index.html と 同じ 場所に 置いて、"+APP_CONFIG_FILE+" の sitesCsv に "+f.name+" と 書くと 使います（siteUrl は 使わなく なります）",
+        panels:PANELS_SRC.file ? "index.html と 同じ 場所の "+PANELS_SRC.file+" と 置きかえると、次から この 内容に なります" : "index.html と 同じ 場所に 置いて、"+APP_CONFIG_FILE+" の panelsCsv に "+f.name+" と 書くと 使います" }[id];
+    digDevStatus("⬇ "+f.name+" を 書き出しました。"+how); ddDirty();
+}
+const DD_SEC_FILES={ 1:["sites"], 2:["cfg"], 3:["dig", "sites", "panels"], 4:["cfg"], 5:[] };
+function ddDirty(){ ddBarPaint(); ddCheckPaint(); }
+function ddBarPaint(){
+    const bar=document.getElementById("ddBar"); if(!bar) return;
+    const L=ddDirtyList(), u=document.getElementById("ddUndo"), r=document.getElementById("ddRedo"), ex=document.getElementById("ddBarEx"), t=document.getElementById("ddBarT");
+    u.disabled=!UNDO.st.length; r.disabled=!UNDO.re.length;
+    const NM={ dig:"地点", cfg:"設定", sites:"遺構", panels:"パネル" };
+    t.textContent=L.length ? "書き出していない 変更："+L.map(f=>NM[f.id]).join("・") : PROJ ? "つくっている遺跡（直すと すぐ 保存）" : "変更は 書き出し 済み";
+    ex.innerHTML=""; L.forEach(f=>{ const b=document.createElement("button"); b.type="button"; b.textContent="⬇"+NM[f.id]; b.title=f.name+" を 書き出す"; b.onclick=()=>ddExport(f.id); ex.append(b); });
+    document.getElementById("ddRevertAll").disabled=!ddAnyEdits();
+    bar.hidden=!(L.length || UNDO.st.length || UNDO.re.length);
+    const ids=new Set(L.map(f=>f.id));
+    document.querySelectorAll("#ddSteps button[data-s]").forEach(b=>{ const s=+b.dataset.s, on=DD_SEC_FILES[s].some(id=>ids.has(id)) && ddSecChanged(s); b.classList.toggle("chg", on);
+        const bd=document.querySelector('details.ddSec[data-s="'+s+'"] .ddBadge'); if(bd) bd.textContent=on ? "● 書き出していない 変更" : ""; });
+}
+function ddSecChanged(s){   // その 段で 直した 物が ある（書き出した 物とは くらべない。帯の ⬇ と あわせて 使う）
+    const cf=ks=>ks.some(k=>cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]));
+    if(s===1) return cf(["siteRotation"]) || sitesCsvOf(SITES)!==SITES_SRC.csv0;
+    if(s===2) return cf(["siteY", "artifactHeight"]) || HGT.old;
+    if(s===3) return (DIG.saved && digSpotsCsv()!==DIG.csv0) || sitesCsvOf(SITES)!==SITES_SRC.csv0 || panelsCsvOf(PANELS)!==PANELS_SRC.csv0;
+    if(s===4) return cf(UNDO_CFG.slice(3));
+    return false;
+}
+function ddAnyEdits(){ return !PROJ && (DIG.edited || SITES_SRC.edited || PANELS_SRC.edited || CFG_SRC.edited); }
+function ddRevertAll(){   // ⟲ この端末で 直した 値を ぜんぶ けして、CSV の 値に 戻す（読み込み直す）
+    if(PROJ || !ddAnyEdits()) return;
+    const L=ddDirtyList(), NM={ dig:"地点", cfg:"設定", sites:"遺構", panels:"パネル" };
+    if(!confirm("この端末で 直した 値（地点・遺構・パネル・設定）を ぜんぶ けして、CSV の 値に 戻しますか？"+(L.length ? "\n\n書き出していない 変更（"+L.map(f=>NM[f.id]).join("・")+"）も なくなります。" : "")+"\n\nページを 読み込み直します。")) return;
+    [DIG_EDIT_KEY, DIG_EDIT_OLD, SITES_EDIT_KEY, PANELS_EDIT_KEY, PANELS_EDIT_OLD, CFG_EDIT_KEY, DD_EXPORTED_KEY].forEach(k=>{ try{ LS.removeItem(k); }catch(_){ } });
+    try{ sessionStorage.setItem(DIGDEV_REOPEN, "1"); }catch(_){ } location.reload();
+}
+// app_config.csv の 中身：行の 順・メモは そのまま、値は いまの 値。ファイルに 無い 項目は 直した 時だけ 足す（前の 版の siteYOffset は けす。遺構の 上下 siteY は 数で 書く）
+const CFG_MEMO={ siteY:"遺構の 上下（m）：遺構モデルの y=0 を 遺構面（掘った 後の 遺構の 中の 地面＝ゲームの 地面）から 何m の 所に 置くか（遺構モデル上の m）。空なら 自動（いちばん 広い 平らな 面を 遺構面に する）",
+    artifactHeight:"出土品が うかぶ 高さ（遺構面から m。ゲームの m で 倍率を 変えても 同じ。VR・AR では 25cm 下）。見学の 球・名前の 札・説明パネルも この 高さに 合わせる" };
+function cfgCsvBuild(now){
+    const t=(APP_CFG_ERR ? [] : csvParse(APP_CFG_TXT||"")).filter(r=>r.some(v=>String(v==null ? "" : v).trim()!==""));
+    const keys=new Map(Object.keys(APP_CFG_DEF).map(k=>[k.toLowerCase(), k])), seen=new Set(), out=[t.length ? t[0] : ["key", "value", "memo"]];
+    const val=(k, raw, added)=>{
+        if(k==="siteY" && !cfNorm(APP_CFG.siteY) && (added || HGT.old) && siteRoot) return String(siteYNow());
+        return cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]) ? cfNorm(APP_CFG[k]) : raw; };
+    t.slice(1).forEach(r=>{ const k0=String(r[0]||"").trim().toLowerCase(), k=keys.get(k0);
+        if(now && k0==="siteyoffset") return;
+        if(k){ seen.add(k); out.push([r[0], now ? val(k, cfNorm(r[1]), false) : cfNorm(r[1]), cfNorm(r[2])]); } else out.push([r[0], cfNorm(r[1]), cfNorm(r[2])]); });
+    if(now) Object.keys(APP_CFG_DEF).forEach(k=>{ if(seen.has(k)) return;
+        if((k==="siteY" && HGT.old && siteRoot && !cfNorm(APP_CFG.siteY)) || cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k])) out.push([k, val(k, cfNorm(APP_CFG_FILE[k]), true), CFG_MEMO[k] || ""]); });
+    return out.map(r=>r.map(v=>csvCell(v==null ? "" : v)).join(",")).join("\r\n")+"\r\n";
+}
+
+// ---- 地図（③）：遺構を 真上から 撮った 絵・1m の 線・遺構の 枠・パネル・光る 範囲・地点 ----
 function digDevSnapKey(){ return siteRoot ? ("site|"+siteMode+"|"+siteLayoutVer) : "none"; }   // 遺構の 絵の 目印（倍率・遺構の 置き方）
+function digDevSnapAt(v){   // v（{ cx, cz, half }。world の 外の 座標）の 範囲を 真上から 撮る
+    const par=world.parent, vis=world.visible, sv=siteRoot.visible, sc=new THREE.Scene(); let cv=null;
+    try{
+        sc.add(world); world.visible=true; siteRoot.visible=true; sc.updateMatrixWorld(true);
+        const box=new THREE.Box3().setFromObject(siteRoot), sy=box.max.y-box.min.y;
+        const cam=new THREE.OrthographicCamera(-v.half, v.half, v.half, -v.half, 0.1, sy+2000);
+        cam.up.set(0,0,-1); cam.position.set(v.cx, box.max.y+1000, v.cz); cam.lookAt(v.cx, box.max.y, v.cz);
+        sc.background=new THREE.Color(0x1d2a1e);
+        cv=snapMain(sc, cam, 640);
+    }catch(e){ console.warn("[開発パネル] 遺構の絵を作れませんでした", e); }
+    finally{ par.add(world); world.visible=vis; siteRoot.visible=sv; world.updateMatrixWorld(true); }
+    return cv ? { cv, V:{ cx:v.cx, cz:v.cz, half:v.half } } : null;
+}
 function digDevSnapshot(){
     const key=digDevSnapKey();
     if(DIGDEV.view && DIGDEV.snapKey===key) return;
-    DIGDEV.snapKey=key; DIGDEV.snap=null; DIGDEV.view=null; DIGDEV.M.identity(); DIGDEV.Mi.identity();
+    const old=DIGDEV.view, oz=DIGDEV.zv;
+    DIGDEV.snapKey=key; DIGDEV.base=DIGDEV.zsnap=null; DIGDEV.view=null; DIGDEV.M.identity(); DIGDEV.Mi.identity();
     if(siteRoot){
-        const par=world.parent, vis=world.visible, sv=siteRoot.visible, S=640, pl=panelMapList();
-        const sc=new THREE.Scene();
+        const par=world.parent, sc=new THREE.Scene(), pl=panelMapList();
         try{
-            sc.add(world); world.visible=true; siteRoot.visible=true; sc.updateMatrixWorld(true);
+            sc.add(world); sc.updateMatrixWorld(true);
             const box=new THREE.Box3().setFromObject(siteRoot);
             DIGDEV.M.copy(world.matrix); DIGDEV.Mi.copy(world.matrix).invert();
-            const sz=box.getSize(new THREE.Vector3());
             ART_ORIG.forEach(p=>{ box.expandByPoint(new THREE.Vector3(p[0],0,p[2]).applyMatrix4(DIGDEV.M)); });
             pl.forEach(P=>panelEnds(P).forEach(q=>box.expandByPoint(new THREE.Vector3(q[0],0,q[1]).applyMatrix4(DIGDEV.M))));   // 遺跡全体の 説明パネルも 地図に 入れる
-            const half=Math.max(box.max.x-box.min.x, box.max.z-box.min.z)*0.55+0.5, cx=(box.min.x+box.max.x)/2, cz=(box.min.z+box.max.z)/2;
-            const cam=new THREE.OrthographicCamera(-half, half, half, -half, 0.1, sz.y+2000);
-            cam.up.set(0,0,-1); cam.position.set(cx, box.max.y+1000, cz); cam.lookAt(cx, box.max.y, cz);
-            sc.background=new THREE.Color(0x1d2a1e);
-            DIGDEV.snap=snapMain(sc, cam, S); DIGDEV.view={ cx, cz, half, site:[box.min.x, box.min.z, box.max.x, box.max.z] };
-        }catch(e){ console.warn("[開発パネル] 遺構の絵を作れませんでした", e); }
-        finally{ par.add(world); world.visible=vis; siteRoot.visible=sv; world.updateMatrixWorld(true); }
+            DIGDEV.view={ cx:(box.min.x+box.max.x)/2, cz:(box.min.z+box.max.z)/2, half:Math.max(box.max.x-box.min.x, box.max.z-box.min.z)*0.55+0.5, site:[box.min.x, box.min.z, box.max.x, box.max.z] };
+        }catch(e){ console.warn("[開発パネル] 遺構の 大きさを 測れませんでした", e); }
+        finally{ par.add(world); world.updateMatrixWorld(true); }
+        if(DIGDEV.view) DIGDEV.base=digDevSnapAt(DIGDEV.view);
     }
     if(!DIGDEV.view){   // 遺構が無い時：遺構モデル上の位置を そのまま地図にする
         let m=4; ART_ORIG.forEach(p=>{ m=Math.max(m, Math.abs(p[0])+1, Math.abs(p[2])+1); });
         DIGDEV.view={ cx:0, cz:0, half:m };
     }
+    if(oz && old && Math.abs(old.half-DIGDEV.view.half)<1e-6){ DIGDEV.zv=oz; ddZoomSnap(); }   // 遺構を 動かした だけ：大きく した まま
+    else DIGDEV.zv=null;
 }
 // ゲームの WebGL で 絵を撮る（新しい WebGL を作らない＝遺構の大きな画像を もう1つの WebGL に読み直さない。iPhone・iPad のメモリ対策）
-//   大きめ（1024）に撮って縮める（ふちを なめらかに）。sRGB の入れ物に撮るので、色は画面と同じ
-function snapMain(sc, cam, S){
-    const R=1024, rt=new THREE.WebGLRenderTarget(R, R, { colorSpace:THREE.SRGBColorSpace }), buf=new Uint8Array(R*R*4), prev=renderer.getRenderTarget();
-    try{ renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, R, R, buf); }
+//   大きめ（長い 辺 1024）に撮って縮める（ふちを なめらかに）。sRGB の入れ物に撮るので、色は画面と同じ
+function snapMain(sc, cam, S, SH){
+    SH=SH||S;
+    const R=1024, RH=Math.max(16, Math.round(R*SH/S)), rt=new THREE.WebGLRenderTarget(R, RH, { colorSpace:THREE.SRGBColorSpace }), buf=new Uint8Array(R*RH*4), prev=renderer.getRenderTarget();
+    try{ renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, R, RH, buf); }
     finally{ renderer.setRenderTarget(prev); rt.dispose(); }
-    const big=document.createElement("canvas"); big.width=big.height=R;
-    const img=new ImageData(R, R), row=R*4;
-    for(let y=0;y<R;y++) img.data.set(buf.subarray((R-1-y)*row, (R-y)*row), y*row);   // 上下を もどす
+    const big=document.createElement("canvas"); big.width=R; big.height=RH;
+    const img=new ImageData(R, RH), row=R*4;
+    for(let y=0;y<RH;y++) img.data.set(buf.subarray((RH-1-y)*row, (RH-y)*row), y*row);   // 上下を もどす
     big.getContext("2d").putImageData(img, 0, 0);
-    const cv=document.createElement("canvas"); cv.width=cv.height=S;
-    const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(big, 0, 0, S, S); big.width=big.height=0;
+    const cv=document.createElement("canvas"); cv.width=S; cv.height=SH;
+    const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(big, 0, 0, S, SH); big.width=big.height=0;
     return cv;
 }
-function digDevToMap(x, z, W){ const v=new THREE.Vector3(x,0,z).applyMatrix4(DIGDEV.M), V=DIGDEV.view; return [ (v.x-(V.cx-V.half))/(2*V.half)*W, (v.z-(V.cz-V.half))/(2*V.half)*W ]; }
-function digDevFromMap(px, py, W){ const V=DIGDEV.view, v=new THREE.Vector3(V.cx-V.half+px/W*2*V.half, 0, V.cz-V.half+py/W*2*V.half).applyMatrix4(DIGDEV.Mi); return [ Math.round(v.x*100)/100, Math.round(v.z*100)/100 ]; }
-function digDevDraw(){
-    const cv=document.getElementById("digDevMap"); if(!cv || !DIGDEV.view) return;
-    const g=cv.getContext("2d"), W=cv.width;
+function ddV(){ return DIGDEV.curV || DIGDEV.zv || DIGDEV.view; }   // いま 描いている 地図の 範囲
+function digDevToMap(x, z, W){ const v=new THREE.Vector3(x,0,z).applyMatrix4(DIGDEV.M), V=ddV(); return [ (v.x-(V.cx-V.half))/(2*V.half)*W, (v.z-(V.cz-V.half))/(2*V.half)*W ]; }
+function digDevFromMap(px, py, W){ const V=ddV(), v=new THREE.Vector3(V.cx-V.half+px/W*2*V.half, 0, V.cz-V.half+py/W*2*V.half).applyMatrix4(DIGDEV.Mi); return [ Math.round(v.x*100)/100, Math.round(v.z*100)/100 ]; }
+function ddSnapDraw(g, W, V){   // 撮った 絵を いまの 範囲に 合わせて 描く（大きく した 時は その 範囲を 撮った 絵が あれば そちら）
+    const z=DIGDEV.zsnap, S=(z && V!==DIGDEV.view && Math.abs(z.V.half-V.half)<V.half*0.02 && Math.abs(z.V.cx-V.cx)<V.half*0.02 && Math.abs(z.V.cz-V.cz)<V.half*0.02) ? z : DIGDEV.base;
+    if(!S) return; const k=S.V.half/V.half;
+    g.globalAlpha=Math.max(0, Math.min(1, (DDV.alpha==null ? 100 : DDV.alpha)/100));
+    g.drawImage(S.cv, (S.V.cx-S.V.half-(V.cx-V.half))/(2*V.half)*W, (S.V.cz-S.V.half-(V.cz-V.half))/(2*V.half)*W, W*k, W*k); g.globalAlpha=1;
+}
+function digDevDraw(cvArg, Varg, mini){
+    const cv=cvArg || document.getElementById("digDevMap"); if(!cv || !DIGDEV.view) return;
+    const V=Varg || DIGDEV.zv || DIGDEV.view, o=DIGDEV.curV; DIGDEV.curV=V;
+    try{
+    const g=cv.getContext("2d"), W=cv.width, LY=mini ? { area:true, panel:true, site:true, grid:true } : DDV.ly;
     g.fillStyle="#1d2a1e"; g.fillRect(0,0,W,W);
-    if(DIGDEV.snap) g.drawImage(DIGDEV.snap,0,0,W,W);
-    g.strokeStyle="rgba(255,255,255,.18)"; g.lineWidth=1;   // 1m ごとの線（遺構モデル上）
-    { const a=digDevFromMap(0,0,W), b=digDevFromMap(W,W,W);
+    ddSnapDraw(g, W, V);
+    if(LY.grid){ g.strokeStyle="rgba(255,255,255,.18)"; g.lineWidth=1;   // 1m ごとの線（遺構モデル上）
+      const a=digDevFromMap(0,0,W), b=digDevFromMap(W,W,W);
       const x0=Math.floor(Math.min(a[0],b[0]))-2, x1=Math.ceil(Math.max(a[0],b[0]))+2, z0=Math.floor(Math.min(a[1],b[1]))-2, z1=Math.ceil(Math.max(a[1],b[1]))+2;
+      if(x1-x0<400 && z1-z0<400){
       for(let x=x0;x<=x1;x++){ const p=digDevToMap(x,z0,W), q=digDevToMap(x,z1,W); g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); g.stroke(); }
-      for(let z=z0;z<=z1;z++){ const p=digDevToMap(x0,z,W), q=digDevToMap(x1,z,W); g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); g.stroke(); } }
-    if(siteRoot){ digDevSiteDraw(g, W); digDevPanelDraw(g, W); }   // 遺構モデルの 枠・遺跡全体の 説明パネル
-    ART_ORIG.forEach((p,i)=>{   // 光る 範囲（線が 点線＝area が 空で、モデルの ない 地点の 円）
+      for(let z=z0;z<=z1;z++){ const p=digDevToMap(x0,z,W), q=digDevToMap(x1,z,W); g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(q[0],q[1]); g.stroke(); } } }
+    if(siteRoot){ if(LY.site) digDevSiteDraw(g, W, mini); if(LY.panel && !mini) digDevPanelDraw(g, W); }   // 遺構モデルの 枠・遺跡全体の 説明パネル
+    if(LY.area) ART_ORIG.forEach((p,i)=>{   // 光る 範囲（線が 点線＝area が 空で、モデルの ない 地点の 円）
         const T=DIGDEV.tool; if(T && T.i===i) return;
         const ol=digAreaOutline(i); if(!ol) return; const col="#"+artColor(i).toString(16).padStart(6,"0"), row=DIG.rows[i]||{};
         g.beginPath(); ol.forEach((q,k)=>{ const m=digDevToMap(q[0],q[1],W); if(k) g.lineTo(m[0],m[1]); else g.moveTo(m[0],m[1]); }); g.closePath();
-        g.globalAlpha=0.2; g.fillStyle=col; g.fill(); g.globalAlpha=1; g.setLineDash(row.area ? [] : [6,5]); g.lineWidth=2.5; g.strokeStyle=col; g.stroke(); g.setLineDash([]);
-        const a=digArea(i); if(!row.area || !a) return;
+        g.globalAlpha=0.2; g.fillStyle=col; g.fill(); g.globalAlpha=1; g.setLineDash(row.area ? [] : [6,5]); g.lineWidth=mini ? 1.5 : 2.5; g.strokeStyle=col; g.stroke(); g.setLineDash([]);
+        const a=digArea(i); if(mini || !row.area || !a) return;
         const hs=a.type==="poly" ? a.pts : [[p[0]+a.r, p[2]]];   // 動かせる 点：多角形の 角／円の 東の はし（半径）
         hs.forEach(q=>{ const m=digDevToMap(q[0],q[1],W); g.fillStyle="#fff"; g.strokeStyle="#1a1208"; g.lineWidth=1.5; g.fillRect(m[0]-5,m[1]-5,10,10); g.strokeRect(m[0]-5,m[1]-5,10,10); }); });
-    { const T=DIGDEV.tool; if(T){ const col="#"+artColor(T.i).toString(16).padStart(6,"0"), p=ART_ORIG[T.i];   // 描いている 範囲
+    { const T=DIGDEV.tool; if(T && !mini){ const col="#"+artColor(T.i).toString(16).padStart(6,"0"), p=ART_ORIG[T.i];   // 描いている 範囲
         g.lineWidth=3; g.strokeStyle=col; g.fillStyle=col; g.setLineDash([]);
         if(T.kind==="circle" && T.r>0){ const c=digDevToMap(p[0],p[2],W), e=digDevToMap(p[0]+T.r,p[2],W); g.beginPath(); g.arc(c[0],c[1],Math.hypot(e[0]-c[0],e[1]-c[1]),0,Math.PI*2);
             g.globalAlpha=0.2; g.fill(); g.globalAlpha=1; g.stroke(); g.font="bold 15px sans-serif"; g.textAlign="left"; g.textBaseline="bottom"; g.fillStyle="#fff"; g.fillText("半径 "+T.r.toFixed(2)+"m", e[0]+6, e[1]-4); }
         if(T.kind==="poly" && T.pts.length){ g.beginPath(); T.pts.forEach((q,k)=>{ const m=digDevToMap(q[0],q[1],W); if(k) g.lineTo(m[0],m[1]); else g.moveTo(m[0],m[1]); });
             if(T.cur){ const m=digDevToMap(T.cur[0],T.cur[1],W); g.lineTo(m[0],m[1]); } g.stroke();
             T.pts.forEach((q,k)=>{ const m=digDevToMap(q[0],q[1],W); g.beginPath(); g.arc(m[0],m[1],k ? 5 : 9,0,Math.PI*2); g.fillStyle=k ? "#fff" : col; g.fill(); g.lineWidth=2; g.strokeStyle="#1a1208"; g.stroke(); }); } } }
+    const R=mini ? 9 : 15;
     ART_ORIG.forEach((p,i)=>{
-        const [x,y]=digDevToMap(p[0],p[2],W), col="#"+artColor(i).toString(16).padStart(6,"0");
-        g.beginPath(); g.arc(x,y,15,0,Math.PI*2); g.fillStyle=col; g.fill();
+        const [x,y]=digDevToMap(p[0],p[2],W), col="#"+artColor(i).toString(16).padStart(6,"0"), on=!mini && (DIGDEV.drag===i || (DDV.tab==="spot" && DIGDEV.sel===i));
+        if(on){ g.beginPath(); g.arc(x,y,R+6,0,Math.PI*2); g.lineWidth=3; g.strokeStyle="#fff"; g.stroke(); }
+        g.beginPath(); g.arc(x,y,R,0,Math.PI*2); g.fillStyle=col; g.fill();
         g.lineWidth=DIGDEV.drag===i?4:2; g.strokeStyle=DIGDEV.drag===i?"#fff":"#1a1208"; g.stroke();
-        g.fillStyle="#1a1208"; g.font="bold 16px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(i+1),x,y+1);
+        g.fillStyle="#1a1208"; g.font="bold "+(mini ? 11 : 16)+"px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(i+1),x,y+1);
     });
+    }finally{ DIGDEV.curV=o; }
 }
-function digDevTable(){
-    const t=document.getElementById("digDevTable"); if(!t) return;
-    if(!t.childElementCount){
-        t.innerHTML="<tr><th>No.</th><th>名前</th><th>x</th><th>y（高さ）</th><th>z</th><th>カード</th></tr>";
-        ART_ORIG.forEach((p,i)=>{
-            const tr=document.createElement("tr"), tr2=document.createElement("tr"), sub=[tr2]; tr.dataset.i=tr2.dataset.i=i; tr2.className="sub";
-            tr.innerHTML='<td rowspan="'+(PROJ ? 4 : 3)+'">'+(i+1)+'</td><td><input type="text" class="tx" data-f="name" placeholder="{漢字|よみ}"></td><td><input type="number" step="0.05" data-k="0"></td><td><input type="number" step="0.01" data-k="1" placeholder="地面"></td><td><input type="number" step="0.05" data-k="2"></td><td rowspan="'+(PROJ ? 4 : 3)+'"><button type="button" class="cv">🎴</button></td>';
-            tr2.innerHTML='<td colspan="4"><input type="text" class="tx" data-f="desc" placeholder="説明（カードの文字。{漢字|よみ} で ふりがな）"></td>';
-            const trA=document.createElement("tr"); trA.dataset.i=i; trA.className="sub"; sub.push(trA);   // 掘ると 光る 範囲
-            trA.innerHTML='<td colspan="4"><div class="ddExtra ddArea"><span class="ddAreaL">✨ 光る範囲</span><input type="text" class="tx" data-f="area" placeholder="なし（circle 半径／poly x z x z …）"><button type="button" class="siteOnly" data-t="circle">⭕ 円を 描く</button><button type="button" class="siteOnly" data-t="poly">⬠ 多角形を 描く</button><button type="button" data-t="none">✕</button></div></td>';
-            trA.querySelectorAll("button[data-t]").forEach(b=>b.addEventListener("click", ()=>digDevAreaTool(i, b.dataset.t)));
-            if(PROJ){   // つくっている遺跡：関連URL・説明パネルの 画像も
-                const tr3=document.createElement("tr"); tr3.dataset.i=i; tr3.className="sub"; sub.push(tr3);
-                tr3.innerHTML='<td colspan="4"><div class="ddExtra"><input type="url" class="tx" data-f="url" placeholder="関連URL（モデルを みよう）"><span class="ddImg"></span><button type="button" class="ddImgPick">🖼 えらぶ</button><button type="button" class="ddImgAuto">自動</button></div></td>';
-                tr3.querySelector(".ddImgPick").addEventListener("click", ()=>projPickFile("image/png,image/jpeg,image/webp", false, async fs=>{
-                    const n=await projAddFile(fs[0], "panel"); if(!n) return; const row=DIG.rows[i]; if(!row) return; row.image=n; ART_IMGS[i]=panelUrl(n); digSaveEdits(); digDevTable(); }));
-                tr3.querySelector(".ddImgAuto").addEventListener("click", ()=>{ const row=DIG.rows[i]; if(!row || !row.image) return; row.image=""; ART_IMGS[i]=""; digSaveEdits(); projGcFiles(); digDevTable(); });
-            }
-            [tr,...sub].forEach(r=>r.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
-                if(inp.dataset.f==="area"){ let a=null; try{ a=digAreaParse(inp.value); }catch(e){ digDevStatus("No."+(i+1)+" の 光る範囲を 読めません："+e.message); inp.value=(DIG.rows[i]||{}).area||""; return; }
-                    digDevSetArea(i, a); return; }
-                if(inp.dataset.f){ const row=DIG.rows[i]; if(!row) return; row[inp.dataset.f]=inp.value.trim(); _mvArtMemo=null;
-                    if(inp.dataset.f!=="url"){ const G=gameCards(); if(G && G.artReset) G.artReset(); refreshDexHTML(); }
-                    digSaveEdits(); return; }
-                const k=+inp.dataset.k, s=inp.value.trim(), v=parseFloat(s);
-                if(k===1 && s===""){ ART_ORIG[i][1]=null; }
-                else { if(!isFinite(v)) return; ART_ORIG[i][k]=Math.round(v*1000)/1000; }
-                applyDigSpots(); digDevDraw(); digSaveEdits(); digDevAreaCards(i); })));
-            tr.querySelector(".cv").addEventListener("click", ()=>{ if(digDevCardReady(i)) digDevCard(i); });
-            t.appendChild(tr); sub.forEach(r=>t.appendChild(r));
-        });
+function ddTopDrawAll(){ ["ddTop1", "projTop"].forEach(id=>{ const c=document.getElementById(id); if(c && c.offsetParent) digDevDraw(c, DIGDEV.view, true); }); }   // ①の 小さな 地図（全体）
+// 地図を 大きく・動かす（ホイール・2本指・＋－・何も ない 所を ドラッグ）。止まったら その 範囲を 撮り直す
+function ddZoomTo(k, px, py){
+    const B=DIGDEV.view; if(!B) return; const V=DIGDEV.zv || B, W=640;
+    const half=Math.max(B.half/40, Math.min(B.half, V.half/k));
+    const fx=V.cx-V.half+px/W*2*V.half, fz=V.cz-V.half+py/W*2*V.half;   // ゆびの 下の 場所を 動かさない
+    const cx=fx-(px/W*2-1)*half, cz=fz-(py/W*2-1)*half;
+    DIGDEV.zv=half>=B.half*0.999 ? null : { cx, cz, half };
+    digDevDraw(); ddZoomLater();
+}
+function ddZoomLater(){ clearTimeout(DIGDEV.zt); DIGDEV.zt=setTimeout(ddZoomSnap, 250); }
+function ddZoomSnap(){ const z=DIGDEV.zv; if(!z || !siteRoot || !DIGDEV.open) return; DIGDEV.zsnap=digDevSnapAt(z); digDevDraw(); }
+// ---- ② 横から 見た 絵：遺構面（0m）・遺構の 基準・出土品が うかぶ 高さ・地点。線と ▲ を 上下に ドラッグで 直す ----
+//   絵の 高さは 遺構モデル上の m（原寸。遺構面が 0）。出土品が うかぶ 高さは ゲームの m なので、いまの 倍率で わって 描く
+//   dir："z"＝下から 見る（よこ＝x）／"x"＝右から 見る（よこ＝-z）
+const HV={ snaps:{} };
+function hvKey(dir, W, H){ return [siteLayoutVer, siteMode, dir, W, H].join("|"); }
+function hvSnap(dir, W, H){   // 横から 撮る（遺構の 上下を 変えた 時は 絵を ずらして 描き、はなした 時に 撮り直す）
+    const key=hvKey(dir, W, H); if(HV.snaps[key]) return HV.snaps[key];
+    const par=world.parent, vis=world.visible, sv=siteRoot.visible, sc=new THREE.Scene(); let out=null;
+    try{
+        sc.add(world); world.visible=true; siteRoot.visible=true; sc.updateMatrixWorld(true);
+        const fit=world.scale.x||1, wp=world.position, b=new THREE.Box3().setFromObject(siteRoot);
+        const L=v=>({ x:(v.x-wp.x)/fit, y:(v.y-wp.y)/fit, z:(v.z-wp.z)/fit }), a=L(b.min), c=L(b.max);
+        let h0=dir==="z" ? a.x : -c.z, h1=dir==="z" ? c.x : -a.z, y0=Math.min(a.y, -0.3), y1=Math.max(c.y, artPopY()/fit+0.4, 0.6);
+        ART_ORIG.forEach(p=>{ const h=dir==="z" ? p[0] : -p[2], y=p[1]||0; h0=Math.min(h0, h-0.5); h1=Math.max(h1, h+0.5); y0=Math.min(y0, y-0.2); y1=Math.max(y1, y+artPopY()/fit+0.4); });
+        const mh=(h1-h0)*0.04+0.3, mv=(y1-y0)*0.08+0.15; h0-=mh; h1+=mh; y0-=mv; y1+=mv;
+        const s=Math.min(W/(h1-h0), H/(y1-y0)), hc=(h0+h1)/2, yc=(y0+y1)/2, hw=W/s/2, hh=H/s/2;
+        const cam=new THREE.OrthographicCamera(-hw*fit, hw*fit, hh*fit, -hh*fit, 0.1, 4000);
+        const cy=wp.y+yc*fit;
+        if(dir==="z"){ cam.position.set(wp.x+hc*fit, cy, b.max.z+1000); cam.lookAt(wp.x+hc*fit, cy, b.max.z); }
+        else { cam.position.set(b.max.x+1000, cy, wp.z-hc*fit); cam.lookAt(b.max.x, cy, wp.z-hc*fit); }
+        sc.background=new THREE.Color(0x141c22);
+        out={ cv:snapMain(sc, cam, W, H), s, hc, yc, sy:siteRoot.position.y, W, H };
+    }catch(e){ console.warn("[開発パネル] 横からの 絵を 作れませんでした", e); }
+    finally{ par.add(world); world.visible=vis; siteRoot.visible=sv; world.updateMatrixWorld(true); }
+    if(out) HV.snaps[key]=out;
+    return out;
+}
+function hvMap(S){ return { to:(h, y)=>[S.W/2+(h-S.hc)*S.s, S.H/2-(y-S.yc)*S.s], fy:py=>S.yc+(S.H/2-py)/S.s }; }
+function hvSurfAt(x, z){   // その 場所の 遺構の 地面の 高さ（遺構面から。遺構モデル上の m。遺構が 無い 所は null）
+    const hm=siteHeightMap(); if(!hm || !siteRoot) return null;
+    const y=hmAt(hm, x-siteRoot.position.x, z-siteRoot.position.z); return y>-Infinity ? +(y+siteRoot.position.y).toFixed(3) : null;
+}
+function hvLines(){   // 横からの 絵の 線：{ y, col, dash, label, key（ドラッグで 直す 項目） }
+    const k=siteMode||1, p=artPopY(), sy=siteYNow(), auto=siteYCfg()==null;
+    return [{ y:0, col:"#ffb347", w:3, label:"遺構面（ゲームの 地面）0m" },
+        { y:sy, col:"#c8c8c8", w:1.5, dash:[6, 5], label:"遺構の 基準（モデルの y=0）"+fmtM(sy)+(auto ? "（自動）" : ""), key:"siteY" },
+        { y:p/k, col:"#5fe0ff", w:2, label:"出土品が うかぶ 高さ "+fmtM(p)+(k!==1 ? "（"+k+"倍）" : ""), key:"pop" },
+        { y:(p-0.25)/k, col:"#5fe0ff", w:1.2, dash:[4, 4], label:"VR・AR "+fmtM(p-0.25) }];
+}
+function fmtM(v){ return (Math.round(v*1000)/1000)+"m"; }
+function hvDraw(cv){
+    if(!cv || !cv.offsetParent) return; const g=cv.getContext("2d"), W=cv.width, H=cv.height;
+    g.fillStyle="#141c22"; g.fillRect(0, 0, W, H);
+    if(!siteRoot){ g.fillStyle="#cfc4ee"; g.font="16px sans-serif"; g.textAlign="center"; g.fillText("遺構が ありません", W/2, H/2); return; }
+    const S=hvSnap(DDV.hvDir, W, H); if(!S) return; const M=hvMap(S), k=siteMode||1, p=artPopY();
+    g.drawImage(S.cv, 0, (S.sy-siteRoot.position.y)*-S.s, W, H);   // 遺構の 上下を 動かしている 間は 絵を ずらす
+    { const st=S.s>200 ? 0.1 : S.s>60 ? 0.5 : 1, a=M.fy(H), b=M.fy(0);   // 左の 目もり（遺構面から m）
+      g.font="11px sans-serif"; g.textAlign="left"; g.textBaseline="middle";
+      for(let y=Math.ceil(a/st)*st; y<=b; y+=st){ const py=M.to(0, y)[1]; g.strokeStyle="rgba(255,255,255,.10)"; g.lineWidth=1; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke();
+        g.fillStyle="rgba(255,255,255,.55)"; g.fillText((Math.round(y*100)/100)+"", 4, py-7); } }
+    const D=HV.drag;
+    const used=[];   // 名前を 書いた 場所（近い 線は 名前を 左に よせて 重ねない）
+    hvLines().forEach(L=>{ const py=M.to(0, L.y)[1], on=D && D.key===L.key;
+        g.setLineDash(L.dash||[]); g.lineWidth=on ? L.w+2 : L.w; g.strokeStyle=L.col; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke(); g.setLineDash([]);
+        const t=L.label+(L.key ? " ↕" : ""); g.font="bold 13px sans-serif"; g.textBaseline="bottom"; const tw=g.measureText(t).width;
+        const left=used.some(u=>!u.left && Math.abs(u.y-py)<18), x=left ? 44 : W-tw-10; used.push({ y:py, left });
+        g.textAlign="left"; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(x-4, py-18, tw+8, 16); g.fillStyle=L.col; g.fillText(t, x, py-3); });
+    ART_ORIG.forEach((q, i)=>{ const h=DDV.hvDir==="z" ? q[0] : -q[2], y=q[1]||0, [x, py]=M.to(h, y), pz=M.to(h, y+p/k)[1], col="#"+artColor(i).toString(16).padStart(6, "0"), on=DIGDEV.sel===i;
+        const su=hvSurfAt(q[0], q[2]); if(su!=null){ const ps=M.to(h, su)[1]; g.strokeStyle="#c08a4a"; g.lineWidth=3; g.beginPath(); g.moveTo(x-9, ps); g.lineTo(x+9, ps); g.stroke(); }   // 真下の 遺構の 地面
+        g.setLineDash([3, 3]); g.strokeStyle=col; g.lineWidth=1.2; g.beginPath(); g.moveTo(x, py); g.lineTo(x, pz); g.stroke(); g.setLineDash([]);
+        g.beginPath(); g.arc(x, pz, on ? 8 : 6, 0, Math.PI*2); g.fillStyle=col; g.globalAlpha=0.75; g.fill(); g.globalAlpha=1;
+        g.beginPath(); g.moveTo(x, py-1); g.lineTo(x-8, py+12); g.lineTo(x+8, py+12); g.closePath(); g.fillStyle=col; g.fill(); g.lineWidth=on ? 3 : 1.5; g.strokeStyle=on ? "#fff" : "#1a1208"; g.stroke();
+        g.fillStyle="#fff"; g.font="bold 11px sans-serif"; g.textAlign="center"; g.textBaseline="top"; g.fillText(String(i+1), x, py+14); });
+}
+function hvDrawAll(){ document.querySelectorAll("canvas.ddHv").forEach(hvDraw); ddMiniDraw(); hvInfo(); }
+function hvInfo(){
+    const t=!siteRoot ? "" : "いまの 倍率 "+(siteMode||1)+"倍（メイン画面の 遺構の 大きさ）。絵の 高さは 遺構モデル上の m（原寸）で、遺構面が 0m です。茶色の 線は 地点の 真下の 遺構の 地面です。";
+    ["ddHvInfo", "projHvInfo"].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=t; });
+}
+function hvEvents(cv){   // 線（遺構の 基準・うかぶ 高さ）と 地点の ▲ を 上下に ドラッグ。▲ を 押すと その 地点を えらぶ
+    const at=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*cv.width, (e.clientY-r.top)/r.height*cv.height]; };
+    cv.addEventListener("pointerdown", e=>{
+        if(!siteRoot) return; const S=hvSnap(DDV.hvDir, cv.width, cv.height); if(!S) return; const M=hvMap(S), [x, y]=at(e);
+        let hit=null, bd=14*14;
+        ART_ORIG.forEach((q, i)=>{ const [px, py]=M.to(DDV.hvDir==="z" ? q[0] : -q[2], q[1]||0), d=(px-x)**2+(py+6-y)**2; if(d<bd){ bd=d; hit={ key:"spot", i }; } });
+        if(!hit){ let bl=9; hvLines().forEach(L=>{ if(!L.key) return; const d=Math.abs(M.to(0, L.y)[1]-y); if(d<bl){ bl=d; hit={ key:L.key }; } }); }
+        if(!hit) return;
+        e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){ }
+        HV.drag=Object.assign(hit, { y0:y, moved:false, M }); });
+    cv.addEventListener("pointermove", e=>{
+        const D=HV.drag; if(!D) return; const [, y]=at(e);
+        if(!D.moved){ if(Math.abs(y-D.y0)<4) return; D.moved=true; undoMark(); }
+        const v=+D.M.fy(y).toFixed(3), k=siteMode||1;
+        if(D.key==="siteY") setSiteY(v, false);
+        else if(D.key==="pop") cfgSet("artifactHeight", Math.max(0, Math.min(5, +(v*k).toFixed(3))), false);
+        else if(D.key==="spot" && ART_ORIG[D.i]){ ART_ORIG[D.i][1]=Math.abs(v)<0.005 ? 0 : +v.toFixed(2); applyDigSpots(); }
+        hvDrawAll(); cfPaintAll(); });
+    const up=()=>{ const D=HV.drag; if(!D) return; HV.drag=null;
+        if(!D.moved){ if(D.key==="spot") ddSelect(D.i, true); hvDrawAll(); return; }
+        if(D.key==="siteY"){ setSiteY(siteYCfg(), true); HV.snaps={}; }
+        else if(D.key==="pop") cfgSaveEdits(["artifactHeight"]);
+        else if(D.key==="spot"){ digSaveEdits(); digDevAreaCards(D.i); ddSelect(D.i, true); }
+        hvDrawAll(); cfPaintAll(); ddDirty(); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+}
+function hvSegPaint(){ document.querySelectorAll(".ddHvDir").forEach(sg=>sg.querySelectorAll("button[data-v]").forEach(b=>b.classList.toggle("on", b.dataset.v===DDV.hvDir)));
+    document.querySelectorAll("canvas.ddHv").forEach(c=>{ const h=DDV.hvBig ? 640 : 400; if(c.height!==h) c.height=h; });
+    document.querySelectorAll(".ddHvBig").forEach(b=>{ b.textContent=DDV.hvBig ? "🔍 小さく" : "🔍 大きく"; }); }
+
+// ---- ③ 地点の 入力欄：一覧で えらんだ 地点だけを 出す（◀ ▶ で 切りかえ。スマホは タブ）----
+function ddSelect(i, keepTab){
+    const n=DIG.rows.length; if(!n) return; DIGDEV.sel=((i%n)+n)%n;
+    if(!keepTab && DDV.tab!=="spot"){ DDV.tab="spot"; ddViewSave(); ddTabPaint(); }
+    ddSpotPaint(); digDevDraw(); hvDrawAll();
+}
+function ddRow(){ return DIG.rows[DIGDEV.sel]; }
+function ddSaved(){ return (!PROJ && DIG.saved && DIG.saved.length===DIG.rows.length) ? DIG.saved[DIGDEV.sel] : null; }
+function ddRowSet(f, v){   // 地点の 文字（名前・説明・関連URL）を 直した
+    const row=ddRow(); if(!row) return; row[f]=v; _mvArtMemo=null;
+    if(f!=="url"){ const G=gameCards(); if(G && G.artReset) G.artReset(); refreshDexHTML(); ddCardLater(); }
+    digSaveEdits(); ddSpotSel();
+}
+function ddPosSet(k, v, fin){   // 地点の 場所（k：0＝x・1＝y（null＝遺構面）・2＝z）
+    const p=ART_ORIG[DIGDEV.sel]; if(!p) return;
+    p[k]=v==null ? (k===1 ? null : p[k]) : Math.round(v*1000)/1000;
+    applyDigSpots(); digDevDraw(); hvDrawAll();
+    if(fin){ digSaveEdits(); digDevAreaCards(DIGDEV.sel); }
+}
+const DD_SP_FIELDS=()=>{ const sv=k=>()=>{ const s=ddSaved(); return s ? (k==="y" ? cfNorm(s.y) : cfNorm(s[k])) : undefined; };
+    return {
+    name:{ label:"名前", type:"text", ruby:true, ph:"{漢字|よみ} で ふりがな", get:()=>(ddRow()||{}).name||"", set:v=>ddRowSet("name", v), base:sv("name"), wide:true },
+    x:{ label:"x（東西）", unit:"m", type:"num", step:[0.01, 0.05, 0.25], get:()=>ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][0] : null, set:(v, f)=>ddPosSet(0, v, f), base:sv("x") },
+    z:{ label:"z（南北）", unit:"m", type:"num", step:[0.01, 0.05, 0.25], get:()=>ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][2] : null, set:(v, f)=>ddPosSet(2, v, f), base:sv("z") },
+    y:{ label:"y（遺構面からの 高さ）", unit:"m", type:"num", empty:true, step:[0.01, 0.05, 0.25], ph:"空＝遺構面（0）", memo:"遺構モデル上の m。ゲームの 中では 倍率を かけた 高さ",
+        get:()=>ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][1] : null, emptyVal:()=>0, set:(v, f)=>ddPosSet(1, v, f), base:sv("y"), wide:true },
+    area:{ label:"✨ 光る範囲", type:"text", ph:"なし（circle 半径／poly x z x z …）", get:()=>(ddRow()||{}).area||"", wide:true, base:sv("area"),
+        set:v=>{ let a=null; try{ a=digAreaParse(v); }catch(e){ digDevStatus("No."+(DIGDEV.sel+1)+" の 光る範囲を 読めません："+e.message); return; } digDevSetArea(DIGDEV.sel, a); } },
+    desc:{ label:"説明（カードの 文字）", type:"area", ruby:true, ph:"{漢字|よみ} で ふりがな", get:()=>(ddRow()||{}).desc||"", set:v=>ddRowSet("desc", v), base:sv("desc"), wide:true },
+    url:{ label:"関連URL（モデルを みよう）", type:"url", get:()=>(ddRow()||{}).url||"", set:v=>ddRowSet("url", v), wide:true } }; };
+function ddSpotSel(){   // ◀ ▶ の あいだの いちらん
+    const s=document.getElementById("ddSpotSel"); if(!s) return;
+    const opts=DIG.rows.map((r, i)=>"No."+(i+1)+"　"+(rubyPlain(r.name)||"（名前なし）")+(r.model ? "" : "　📍"));
+    if(s.options.length!==opts.length) s.innerHTML=opts.map((t, i)=>'<option value="'+i+'">'+projEsc(t)+"</option>").join("");
+    else opts.forEach((t, i)=>{ if(s.options[i].text!==t) s.options[i].text=t; });
+    s.value=String(DIGDEV.sel);
+}
+function ddSpotBuild(){
+    const box=document.getElementById("ddSpot"); if(!box) return;
+    box.innerHTML=""; box.dataset.t=DDV.spTab||"a";
+    const F=DD_SP_FIELDS(), grp=(g, title)=>{ const d=document.createElement("div"); d.className="ddG"; d.dataset.g=g; if(title){ const t=document.createElement("div"); t.className="ddGT"; t.textContent=title; d.append(t); } return d; };
+    const colL=document.createElement("div"), colR=document.createElement("div"); colL.className=colR.className="ddCol";
+    const gA=grp("a", "名前と カード"), gB=grp("b", "位置と 高さ"), gC=grp("c", "光る範囲"), gD=grp("d", "説明");
+    gA.append(cfField(F.name));
+    const card=document.createElement("div"); card.className="ddCard"+(DDV.cardBig ? " big" : ""); card.innerHTML='<img alt="カード" id="ddCardImg"><button type="button" class="ddMini" id="ddCardBig"></button>';
+    gA.append(card);
+    gB.classList.add("siteOnly"); gB.append(ddStepSel());
+    const gr=document.createElement("div"); gr.className="cfGrid"; gr.append(cfField(F.x), cfField(F.z)); gB.append(gr, cfField(F.y));
+    const sb=document.createElement("div"); sb.className="qRow ddTools siteOnly"; sb.innerHTML='<button type="button" class="ddMini" id="ddToSurf">⤓ 真下の 遺構の 地面に 合わせる</button><button type="button" class="ddMini" id="ddToZero">遺構面（空）に する</button>';
+    const mini=document.createElement("canvas"); mini.className="ddMiniHv siteOnly"; mini.id="ddMiniHv"; mini.width=600; mini.height=220;
+    gB.append(sb, mini);
+    gC.append(cfField(F.area));
+    const at=document.createElement("div"); at.className="ddExtra"; at.innerHTML='<button type="button" class="siteOnly" data-t="circle">⭕ 円を 描く</button><button type="button" class="siteOnly" data-t="poly">⬠ 多角形を 描く</button><button type="button" data-t="none">✕ なし</button>';
+    at.querySelectorAll("button[data-t]").forEach(b=>b.addEventListener("click", ()=>digDevAreaTool(DIGDEV.sel, b.dataset.t))); gC.append(at);
+    gD.append(cfField(F.desc));
+    if(PROJ){ gD.append(cfField(F.url));   // つくっている遺跡：関連URL・説明パネルの 画像も
+        const im=document.createElement("div"); im.className="ddExtra"; im.innerHTML='<span class="ddImg" id="ddImgName"></span><button type="button" id="ddImgPick">🖼 えらぶ</button><button type="button" id="ddImgAuto">自動</button>';
+        gD.append(im);
+        im.querySelector("#ddImgPick").addEventListener("click", ()=>projPickFile("image/png,image/jpeg,image/webp", false, async fs=>{
+            const i=DIGDEV.sel, n=await projAddFile(fs[0], "panel"); if(!n) return; const row=DIG.rows[i]; if(!row) return; undoMark(); row.image=n; ART_IMGS[i]=panelUrl(n); digSaveEdits(); ddSpotPaint(); }));
+        im.querySelector("#ddImgAuto").addEventListener("click", ()=>{ const i=DIGDEV.sel, row=DIG.rows[i]; if(!row || !row.image) return; undoMark(); row.image=""; ART_IMGS[i]=""; digSaveEdits(); projGcFiles(); ddSpotPaint(); });
     }
-    t.querySelectorAll("tr[data-i]").forEach(tr=>{ const i=+tr.dataset.i, row=DIG.rows[i]||{};
-        tr.querySelectorAll("input").forEach(inp=>{ if(document.activeElement===inp) return;
-            if(inp.dataset.f){ inp.value=row[inp.dataset.f]||""; return; }
-            const v=ART_ORIG[i][+inp.dataset.k]; inp.value=(v==null) ? "" : v; });
-        const im=tr.querySelector(".ddImg"); if(im) im.textContent=row.image ? "🖼 "+row.image : "🖼 自動（名前と説明から 作る）"; });
-    digDevCardBtns();
-    const gy=document.getElementById("digDevGround"); if(gy) gy.textContent=siteRoot ? ("いまの大きさでの ゲームの地面の高さ：y = "+(Math.round(digGroundY()*1000)/1000)) : "";
+    colL.append(gB, gC); colR.append(gA, gD); box.append(colL, colR);
+    card.querySelector("img").addEventListener("click", ()=>digDevCard(DIGDEV.sel));
+    card.querySelector("#ddCardBig").addEventListener("click", ()=>{ DDV.cardBig=!DDV.cardBig; ddViewSave(); card.classList.toggle("big", DDV.cardBig); ddCardPaint(); });
+    sb.querySelector("#ddToSurf").addEventListener("click", ()=>{ const p=ART_ORIG[DIGDEV.sel]; if(!p) return; const su=hvSurfAt(p[0], p[2]);
+        if(su==null){ digDevStatus("この 地点の 真下に 遺構が ありません"); return; } undoMark(); ddPosSet(1, su, true); cfPaintAll(); ddDirty(); digDevStatus("No."+(DIGDEV.sel+1)+" の 高さを 真下の 遺構の 地面（"+fmtM(su)+"）に しました"); });
+    sb.querySelector("#ddToZero").addEventListener("click", ()=>{ const p=ART_ORIG[DIGDEV.sel]; if(!p || p[1]==null) return; undoMark(); ddPosSet(1, null, true); cfPaintAll(); ddDirty(); });
+    ddMiniEvents(mini);
+    box._n=DIG.rows.length; box._proj=!!PROJ;
 }
-function digDevAreaCards(i){ if(!artHasModel(i)){ const G=gameCards(); if(G && G.artReset) G.artReset(); } }   // モデルの ない 地点の カードは 場所・範囲で 決まる
+function ddSpotPaint(){
+    const box=document.getElementById("ddSpot"); if(!box) return;
+    const n=DIG.rows.length;
+    if(!n){ box.innerHTML='<p class="qNote">'+(PROJ ? "出土品が ありません。🏗 新しい遺跡を つくる の ②で 足してください" : "出土品の いちらんが ありません（⑤で CSV を 読み込んでください）")+"</p>"; box._n=0; ddSpotSel(); return; }
+    if(DIGDEV.sel>=n) DIGDEV.sel=n-1;
+    if(box._n!==n || box._proj!==!!PROJ || !box.querySelector(".cfRow")) ddSpotBuild();
+    ddSpotSel(); ddStepPaint(); box.querySelectorAll(".cfRow").forEach(r=>r._paint && r._paint());
+    const row=ddRow()||{}, im=document.getElementById("ddImgName"); if(im) im.textContent=row.image ? "🖼 "+row.image : "🖼 説明パネル：自動（名前と 説明から 作る）";
+    const z=document.getElementById("ddToZero"); if(z) z.disabled=ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][1]==null : true;
+    ddCardPaint(); ddMiniDraw();
+}
+let _ddCardT=0;
+function ddCardLater(){ clearTimeout(_ddCardT); _ddCardT=setTimeout(ddCardPaint, 400); }
+function ddCardPaint(){
+    const im=document.getElementById("ddCardImg"), b=document.getElementById("ddCardBig"); if(b) b.textContent=DDV.cardBig ? "🔍 小さく" : "🔍 大きく";
+    if(!im || !DIG.rows.length) return; setCardImg(im, "artifact", DIGDEV.sel); ddLookPaint();
+}
+window.addEventListener("cardmade", ()=>{ if(DIGDEV.open || PRJ.open) ddCardPaint(); });
+function ddMiniDraw(){   // 地点の 入力欄の 小さな 横からの 絵：その 地点の まわり ±3m の 遺構の 地面（茶色）・遺構面・地点の ▲（上下に ドラッグ）
+    const cv=document.getElementById("ddMiniHv"); if(!cv || !cv.offsetParent) return;
+    const g=cv.getContext("2d"), W=cv.width, H=cv.height, p=ART_ORIG[DIGDEV.sel]; g.fillStyle="#141c22"; g.fillRect(0, 0, W, H);
+    if(!p || !siteRoot) return;
+    const k=siteMode||1, pop=artPopY()/k, y=p[1]||0, R=3, hz=DDV.hvDir==="z";
+    const xs=[]; for(let i=0;i<=120;i++){ const t=-R+2*R*i/120, su=hz ? hvSurfAt(p[0]+t, p[2]) : hvSurfAt(p[0], p[2]-t); xs.push([t, su]); }
+    const ys=xs.map(q=>q[1]).filter(v=>v!=null); let y0=Math.min(0, y, ...ys)-0.25, y1=Math.max(0, y+pop, ...ys)+0.3;
+    const s=Math.min(W/(2*R), H/(y1-y0)), yc=(y0+y1)/2, to=(t, v)=>[W/2+t*s, H/2-(v-yc)*s];
+    cv._m={ fy:py=>yc+(H/2-py)/s, py:()=>to(0, p[1]||0)[1] };
+    g.beginPath(); let pen=false; xs.forEach(([t, v])=>{ if(v==null){ pen=false; return; } const [x, py]=to(t, v); if(pen) g.lineTo(x, py); else g.moveTo(x, py); pen=true; });
+    g.strokeStyle="#c08a4a"; g.lineWidth=3; g.stroke();
+    [[0, "#ffb347", [], "遺構面 0m"], [pop, "#5fe0ff", [5, 4], "うかぶ 高さ"]].forEach(([v, c, d, l])=>{ const py=to(0, v)[1]; g.setLineDash(d); g.strokeStyle=c; g.lineWidth=2; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke(); g.setLineDash([]);
+        g.fillStyle=c; g.font="bold 12px sans-serif"; g.textAlign="right"; g.textBaseline="bottom"; g.fillText(l, W-4, py-2); });
+    const col="#"+artColor(DIGDEV.sel).toString(16).padStart(6, "0"), [x, py]=to(0, y), pz=to(0, y+pop)[1];
+    g.setLineDash([3, 3]); g.strokeStyle=col; g.beginPath(); g.moveTo(x, py); g.lineTo(x, pz); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(x, pz, 8, 0, Math.PI*2); g.fillStyle=col; g.globalAlpha=0.75; g.fill(); g.globalAlpha=1;
+    g.beginPath(); g.moveTo(x, py-1); g.lineTo(x-10, py+15); g.lineTo(x+10, py+15); g.closePath(); g.fillStyle=col; g.fill(); g.lineWidth=2.5; g.strokeStyle="#fff"; g.stroke();
+    g.fillStyle="#fff"; g.font="bold 12px sans-serif"; g.textAlign="left"; g.textBaseline="top"; g.fillText("No."+(DIGDEV.sel+1)+"　y "+fmtM(y)+"　↕ ドラッグで 高さ", 6, 6);
+    g.fillStyle="rgba(255,255,255,.5)"; g.fillText((hz ? "下から（よこ＝x）" : "右から（よこ＝-z）")+" ±"+R+"m", 6, 24);
+}
+function ddMiniEvents(cv){
+    let D=null; const at=e=>{ const r=cv.getBoundingClientRect(); return (e.clientY-r.top)/r.height*cv.height; };
+    cv.addEventListener("pointerdown", e=>{ if(!cv._m || !ART_ORIG[DIGDEV.sel]) return; const y=at(e); if(Math.abs(y-cv._m.py()-7)>22) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){ } D={ m:cv._m, moved:false, y0:y }; });
+    cv.addEventListener("pointermove", e=>{ if(!D) return; const y=at(e); if(!D.moved){ if(Math.abs(y-D.y0)<3) return; D.moved=true; undoMark(); }
+        const v=+D.m.fy(y-7).toFixed(2); ART_ORIG[DIGDEV.sel][1]=Math.abs(v)<0.005 ? 0 : v; applyDigSpots(); hvDrawAll(); cfPaintAll(); });
+    const up=()=>{ if(!D) return; const m=D.moved; D=null; if(m){ digSaveEdits(); digDevAreaCards(DIGDEV.sel); ddMiniDraw(); ddDirty(); cfPaintAll(); } };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+}
+function digDevAreaCards(i){ if(!artHasModel(i)){ const G=gameCards(); if(G && G.artReset) G.artReset(); ddCardLater(); } }   // モデルの ない 地点の カードは 場所・範囲で 決まる
 function digDevSetArea(i, a){   // 光る 範囲を 決めた（null＝なし）
     const row=DIG.rows[i]; if(!row) return;
-    row.area=digAreaStr(a); _mvArtMemo=null; digSaveEdits(); digDevAreaCards(i); digDevRefresh();
+    const s=digAreaStr(a); if(s!==(row.area||"")) undoMark();
+    row.area=s; _mvArtMemo=null; digSaveEdits(); digDevAreaCards(i); digDevRefresh();
     digDevStatus("No."+(i+1)+" の 光る範囲："+(row.area || (row.model ? "なし" : "なし（モデルの ない 地点なので 半径 "+AREA_GLOW.r+"m の 円）")));
 }
 function digDevAreaTool(i, t){   // ⭕ 円／⬠ 多角形を 地図に 描く・✕ なし
     if(t==="none"){ DIGDEV.tool=null; digDevSetArea(i, null); return; }
     if(!DIGDEV.view){ digDevStatus("地図が ないので 描けません（数字で 書いてください）"); return; }
     DIGDEV.tool={ i, kind:t, pts:[], r:0, cur:null }; digDevDraw();
-    document.getElementById("digDevMap").scrollIntoView({ block:"nearest" });
+    document.getElementById("digDevMap").scrollIntoView({ block:"nearest", behavior:"smooth" });
     digDevStatus("No."+(i+1)+"："+(t==="circle" ? "地図を ドラッグして、番号から 外へ 半径を きめます" : "地図を クリックして 角を 置きます。さいしょの 角（大きい 点）を おすと 閉じます")+"（Esc で やめる）");
 }
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && DIGDEV.open && DIGDEV.tool){ DIGDEV.tool=null; digDevDraw(); digDevStatus("描くのを やめました"); } });
@@ -2810,24 +3382,18 @@ function digDevApplyRows(rows, revert){   // 開発パネルで CSV を読み込
     if(revert) digForgetEdits(); else digSaveEdits();
     if(DIGDEV.pins){ DIGDEV.open=false; digDevPins(); DIGDEV.open=true; }   // 目印を 数に合わせて作り直す
     applyDigSpots();
-    const t=document.getElementById("digDevTable"); if(t) t.innerHTML="";
+    const b=document.getElementById("ddSpot"); if(b) b._n=-1;
     refreshDexHTML(); digDevRefresh();
     return loadArtModels();
 }
-function digDevCardReady(i){ const G=gameCards(); return !!ART_CARDS[i] || !!(G && G.fresh("art", String(i), CARD_LABEL.artifact)); }   // カードが できている（画像のカード／作ったカード）
-function digDevCardBtns(){   // 🎴：できたカードを見る／⏳：作っている（押せない。名前・説明・モデルを変えると すぐ 1枚ずつ作り直す）
-    document.querySelectorAll("#digDevTable tr[data-i]:not(.sub)").forEach(tr=>{ const b=tr.querySelector("button.cv"); if(!b) return;
-        const ok=digDevCardReady(+tr.dataset.i); b.disabled=!ok; b.textContent=ok ? "🎴" : "⏳"; b.title=ok ? "カードを見る" : "カードを作っています"; });
-}
-window.addEventListener("cardmade", ()=>{ if(DIGDEV.open) digDevCardBtns(); });
 function digDevCard(i){   // 開発パネル：その出土品の カードを 大きく見る（押すと閉じる）
     const w=document.createElement("div"); w.id="digDevCardView";
     const im=document.createElement("img"); w.appendChild(im); setCardImg(im, "artifact", i);
     w.addEventListener("click", ()=>w.remove()); document.body.appendChild(w);
 }
 function digDevStatus(t){ const s=document.getElementById("digDevStatus"); if(s) s.textContent=t||""; }
-function digDevRefresh(){ digDevSiteTable(); digDevPanelTable(); digDevTable(); digDevDraw(); }
-// ---- 開発パネル：遺構モデルの 置き方（地図の 枠。🏯 を ドラッグで 動かす・● を ドラッグで まわす・数字で 直す）----
+function digDevRefresh(){ if(!DIGDEV.open && !PRJ.open) return; digDevSiteTable(); digDevPanelTable(); ddSpotPaint(); digDevDraw(); ddTopDrawAll(); hvDrawAll(); cfPaintAll(); ddDirty(); }
+// ---- ③ 遺構モデル（地図の 点線の 枠。🏯 を ドラッグで 動かす・● を ドラッグで まわす・数字で 直す）----
 function siteFoot(i){   // 遺構 i の 枠：4つの 角・まん中（遺構モデル上の [x,z]）と モデルの 前（-Z）の むき
     const w=SITE_PARTS[i], s=SITES[i]; if(!w || !s || !w.userData.box) return null;
     const [a, b, c, d]=w.userData.box, th=THREE.MathUtils.degToRad(SITE_ROT+s.rot), co=Math.cos(th), si=Math.sin(th);
@@ -2841,10 +3407,11 @@ function siteHandles(i, W){   // 地図の 上の 🏯（動かす）と ●（�
     return { f, c:[m[0]-dx*(L+22), m[1]-dy*(L+22)], r:[m[0]+dx*(L+22), m[1]+dy*(L+22)], eb:[m[0]-dx*L, m[1]-dy*L], ef:[m[0]+dx*L, m[1]+dy*L] };   // eb・ef：枠の はし
 }
 function siteRotOf(th){ let r=Math.round(THREE.MathUtils.radToDeg(th)-SITE_ROT)%360; if(r>180) r-=360; if(r<=-180) r+=360; return r; }   // モデルの むき（ラジアン）→ sites.csv の rotation（度）
-function digDevSiteDraw(g, W){
+function digDevSiteDraw(g, W, mini){   // 遺構の 枠（mini：小さな 地図。枠だけ）
     SITES.forEach((s, i)=>{ const H=siteHandles(i, W); if(!H) return; const on=DIGDEV.site && DIGDEV.site.i===i;
         g.beginPath(); H.f.pts.forEach((q, k)=>{ const m=digDevToMap(q[0], q[1], W); if(k) g.lineTo(m[0], m[1]); else g.moveTo(m[0], m[1]); }); g.closePath();
         g.setLineDash([9, 6]); g.lineWidth=on ? 3 : 2; g.strokeStyle=on ? "#fff" : "rgba(255,233,168,.85)"; g.stroke(); g.setLineDash([]);
+        if(mini) return;
         g.beginPath(); g.moveTo(H.c[0], H.c[1]); g.lineTo(H.eb[0], H.eb[1]); g.moveTo(H.ef[0], H.ef[1]); g.lineTo(H.r[0], H.r[1]); g.lineWidth=2; g.strokeStyle="rgba(255,233,168,.85)"; g.stroke();
         g.beginPath(); g.arc(H.r[0], H.r[1], 9, 0, Math.PI*2); g.fillStyle="#ffe9a8"; g.fill(); g.lineWidth=2; g.strokeStyle="#1a1208"; g.stroke();
         g.fillStyle=on ? "#5a4512" : "#2a2010"; g.strokeStyle="#ffe9a8"; g.lineWidth=2; g.beginPath(); g.rect(H.c[0]-22, H.c[1]-14, 44, 28); g.fill(); g.stroke();
@@ -2867,14 +3434,15 @@ function digDevSiteMove(v){   // ドラッグ中：3D の 遺構も すぐ 動�
     else { const a=Math.atan2(-(v[0]-D.ctr[0]), -(v[1]-D.ctr[1])); s.rot=siteRotOf(D.th0+a-D.a0);
         const th=THREE.MathUtils.degToRad(SITE_ROT+s.rot), co=Math.cos(th), si=Math.sin(th), lx=D.lc[0]*s.scale, lz=D.lc[1]*s.scale;
         s.x=r3(D.ctr[0]-(lx*co+lz*si)); s.z=r3(D.ctr[1]-(-lx*si+lz*co)); }   // まん中を 動かさずに まわす
-    sitePlaceParts(); digDevSiteTable(); digDevDraw();
+    sitePlaceParts(); digDevSiteTable(); digDevDraw(); hvDrawAll();
 }
 function siteLayoutApply(save){   // 遺構を 動かした：置き直して、高さ・発掘場所・地図の 絵を 合わせ直す
     sitePlaceParts(); siteLayoutVer++; _siteHMFor=null;
     if(_sitePhs){ if(!GAME.active) rescaleSite(); else artPosFromPhs(); }
     if(save) sitesSaveEdits();
     if(ART_ORIG.some((_, i)=>!artHasModel(i))){ const G=gameCards(); if(G && G.artReset) G.artReset(); }   // モデルの ない 地点の カードは 遺構の 絵を 使う
-    if(DIGDEV.open){ digDevSnapshot(); digDevRefresh(); digDevPins(); }
+    if(DIGDEV.open || PRJ.open){ digDevSnapshot(); digDevRefresh(); }
+    if(DIGDEV.open) digDevPins();
     requestTitleDraw(800);
 }
 function sitesSaveEdits(){   // 遺構の 置き方を 直した：つくっている遺跡なら その遺跡に、ほかは この端末に 保存（ふつうの モードでも 使う）
@@ -2889,6 +3457,7 @@ function sitesUse(list, revert){   // 読み込んだ／もとに 戻した 遺�
     list.forEach((s, i)=>Object.assign(SITES[i], s)); siteLayoutApply(false); return true;
 }
 const DIGDEV_REOPEN=CACHE_PREFIX+"digDevReopen";   // 遺構の モデルが 変わって 読み込み直した あと 開発パネルを 開く（sessionStorage）
+// ---- ③ 遺構の 表（● は sites.csv の 値から 直した 所）----
 function digDevSiteTable(){
     const t=document.getElementById("digDevSiteTable"); if(!t) return;
     if(t.childElementCount!==SITES.length*2+1){
@@ -2898,18 +3467,20 @@ function digDevSiteTable(){
             tr.innerHTML='<td rowspan="2">🏯'+(i+1)+'</td><td><input type="text" class="tx" data-f="name" placeholder="遺構 '+(i+1)+'"></td><td><input type="number" step="0.1" data-f="x"></td><td><input type="number" step="0.05" data-f="y"></td><td><input type="number" step="0.1" data-f="z"></td><td><input type="number" step="1" min="-180" max="180" data-f="rot"></td><td><input type="number" step="0.05" min="0.01" data-f="scale"></td>';
             tr2.innerHTML='<td colspan="6"><div class="ddExtra"><input type="text" class="tx" data-f="desc" placeholder="説明（モデルを みよう で 出す）"><input type="url" class="tx" data-f="link" placeholder="関連URL"></div><small></small></td>';
             [tr, tr2].forEach(r=>r.querySelectorAll("input").forEach(inp=>inp.addEventListener("change", ()=>{
-                const k=inp.dataset.f, S=SITES[i]; if(!S) return;
-                if(["name", "desc", "link"].includes(k)){ S[k]=inp.value.trim(); sitesSaveEdits(); return; }
+                const k=inp.dataset.f, S=SITES[i]; if(!S) return; undoMark();
+                if(["name", "desc", "link"].includes(k)){ S[k]=inp.value.trim(); sitesSaveEdits(); digDevSiteTable(); ddDirty(); return; }
                 const v=parseFloat(inp.value); if(!isFinite(v) || (k==="scale" && !(v>0))){ digDevSiteTable(); return; }
                 Object.assign(S, siteNorm(Object.assign({}, S, { [k]:v }))); siteLayoutApply(true); })));
             t.append(tr, tr2);
         });
     }
-    t.querySelectorAll("tr[data-i]").forEach(tr=>{ const S=SITES[+tr.dataset.i]; if(!S) return;
-        tr.querySelectorAll("input").forEach(inp=>{ if(document.activeElement!==inp) inp.value=S[inp.dataset.f]; });
-        const sm=tr.querySelector("small"); if(sm) sm.textContent="📦 "+S.url+(SITE_PARTS[+tr.dataset.i] ? "" : "（読めませんでした）"); });
+    const base=!PROJ && sitesSameModels(SITES_SRC.saved) ? SITES_SRC.saved : null;
+    t.querySelectorAll("tr[data-i]").forEach(tr=>{ const i=+tr.dataset.i, S=SITES[i]; if(!S) return;
+        tr.querySelectorAll("input").forEach(inp=>{ const f=inp.dataset.f; if(document.activeElement!==inp) inp.value=S[f];
+            inp.classList.toggle("chg", !!base && cfNorm(base[i][f])!==cfNorm(S[f])); });
+        const sm=tr.querySelector("small"); if(sm) sm.textContent="📦 "+S.url+(SITE_PARTS[i] ? "" : "（読めませんでした）"); });
 }
-// ---- 開発パネル：遺跡全体の 説明パネル（地図の 水色の 線。🖼 を ドラッグで 動かす・表側の ● を ドラッグで むきを 変える・数字で 直す）----
+// ---- ③ 遺跡全体の 説明パネル（地図の 水色の 線。🖼 を ドラッグで 動かす・表側の ● を ドラッグで むきを 変える・数字で 直す）----
 function panelMapList(){ return panelsListMode() ? PANELS : SITE_OV_IMG ? siteOvAuto() : []; }   // 地図に 出す パネル（自動の 2まいは うすく 出す。動かせない）
 function panelRatio(P){ const u=panelUrl(P.image), T=u && panelTex(u, ()=>{ if(DIGDEV.open) digDevDraw(); }); return T ? T.ratio : 1.4; }   // 画像の 横÷縦（まだ 読んでいない 時は 1.4）
 function panelEnds(P){   // パネルの 下の はしの 両はし（遺構モデル上の [x,z]）
@@ -2955,7 +3526,7 @@ function panelsSaveEdits(){   // パネルを 直した：つくっている遺�
     if(PROJ){ PROJ.panels=PANELS.map(p=>Object.assign({}, p)); projSaveMeta(); return; }
     try{ LS.setItem(PANELS_EDIT_KEY, JSON.stringify({ base:PANELS_SRC.base, panels:PANELS })); PANELS_SRC.edited=true; }catch(_){ }
 }
-function panelsApply(save){ panelsVer++; siteOvLayout(); if(save) panelsSaveEdits(); if(DIGDEV.open){ digDevPanelTable(); digDevDraw(); } }   // パネルを 直した：置き直す（トロッコは 次に 入った 時）
+function panelsApply(save){ panelsVer++; siteOvLayout(); if(save) panelsSaveEdits(); if(DIGDEV.open){ digDevPanelTable(); digDevDraw(); ddDirty(); } }   // パネルを 直した：置き直す（トロッコは 次に 入った 時）
 function panelsUse(list, revert){   // 読み込んだ／もとに 戻した パネル
     if(revert){ try{ LS.removeItem(PANELS_EDIT_KEY); }catch(_){ } PANELS_SRC.edited=false; }
     PANELS=list.map(panelNorm).slice(0, PANEL_MAX); panelsApply(!revert);
@@ -2969,7 +3540,7 @@ function digDevPanelTable(){
     const auto=!panelsListMode(), note=document.getElementById("digDevPanelNote"), ab=document.getElementById("digDevPanelAuto");
     if(note) note.textContent=auto ? (SITE_OV_IMG || OVERVIEW_IMG ? "いまは 自動の 2まい（"+APP_CONFIG_FILE+" の overviewImage・trolleyOverviewImage）を 出しています。「＋ パネルを 足す」か「📋 自動の 2まいを 表に 入れる」で、好きな 場所・むきに 何まいでも 置けます（置くと 自動の 2まいは 出しません）"
             : "いまは 出していません。「＋ パネルを 足す」で 好きな 場所・むきに 何まいでも 置けます")
-        : PANELS.length ? "x・y・z は パネルの まん中（y が 空なら 地面から 少し 上）。むきは 表が +z を 向くのが 0°（上から 見て 左回りが ＋）。かたむきは ＋で 上向き（見下ろす 人むけ）、−で 下向き（見上げる 人むけ）。高さが 空なら 遺構の 大きさから"
+        : PANELS.length ? "x・z は パネルの まん中（遺構モデル上の m）。y は パネルの まん中の 高さで、遺構面から（遺構モデル上の m。空なら 遺構の 大きさから）。むきは 表が +z を 向くのが 0°（上から 見て 左回りが ＋）。かたむきは ＋で 上向き（見下ろす 人むけ）、−で 下向き（見上げる 人むけ）。高さが 空なら 遺構の 大きさから"
         : (PANELS_SRC.file || "いちらん")+" に パネルが ないので、出していません";
     if(ab) ab.style.display=auto && SITE_OV_IMG ? "" : "none";
     const dl=document.getElementById("digDevPanelImgs"); if(dl) dl.innerHTML=panelImgChoices().map(n=>'<option value="'+projEsc(n)+'">').join("");
@@ -2977,149 +3548,260 @@ function digDevPanelTable(){
         t.innerHTML=PANELS.length ? "<tr><th>No.</th><th>x</th><th>y（高さ）</th><th>z</th><th>むき（度）</th><th>かたむき（度）</th><th>高さ（m）</th><th></th></tr>" : "";
         PANELS.forEach((P, i)=>{
             const tr=document.createElement("tr"), tr2=document.createElement("tr"); tr.dataset.i=tr2.dataset.i=i; tr2.className="sub";
-            tr.innerHTML='<td rowspan="2">🖼'+(i+1)+'</td><td><input type="number" step="0.1" data-f="x"></td><td><input type="number" step="0.05" data-f="y" placeholder="地面"></td><td><input type="number" step="0.1" data-f="z"></td>'
+            tr.innerHTML='<td rowspan="2">🖼'+(i+1)+'</td><td><input type="number" step="0.1" data-f="x"></td><td><input type="number" step="0.05" data-f="y" placeholder="自動"></td><td><input type="number" step="0.1" data-f="z"></td>'
                 +'<td><input type="number" step="5" data-f="rot"></td><td><input type="number" step="5" min="-90" max="90" data-f="tilt"></td><td><input type="number" step="0.1" min="0" data-f="size" placeholder="自動"></td><td><button type="button" class="del" title="けす">✕</button></td>';
             tr2.innerHTML='<td colspan="7"><div class="ddExtra"><input type="text" class="tx" data-f="image" list="digDevPanelImgs" placeholder="画像（panelBase からの 場所か URL）">'+(PROJ ? '<button type="button" class="ddImgPick">🖼 えらぶ</button>' : '')
                 +'<select data-f="show"><option value="both">両方に 出す</option><option value="game">ほんかくはっくつ だけ</option><option value="trolley">トロッコ だけ</option></select></div></td>';
             [tr, tr2].forEach(r=>r.querySelectorAll("input,select").forEach(inp=>inp.addEventListener("change", ()=>{
                 const k=inp.dataset.f, P=PANELS[i]; if(!P) return;
-                if(k==="image" || k==="show"){ P[k]=inp.value.trim(); Object.assign(P, panelNorm(P)); panelsApply(true); return; }
+                if(k==="image" || k==="show"){ undoMark(); P[k]=inp.value.trim(); Object.assign(P, panelNorm(P)); panelsApply(true); return; }
                 const v=inp.value.trim()==="" ? null : parseFloat(inp.value);
                 if((v==null && k!=="y" && k!=="size") || (v!=null && !isFinite(v))){ digDevPanelTable(); return; }
-                Object.assign(P, panelNorm(Object.assign({}, P, { [k]:v }))); panelsApply(true); })));
+                undoMark(); Object.assign(P, panelNorm(Object.assign({}, P, { [k]:v }))); panelsApply(true); })));
             tr.querySelector(".del").addEventListener("click", ()=>{ if(!confirm("🖼"+(i+1)+" の パネルを けしますか？")) return;
-                PANELS.splice(i, 1); panelsApply(true); if(PROJ) projGcFiles(); digDevStatus("🖼"+(i+1)+" を けしました"); });
+                undoMark(); PANELS.splice(i, 1); panelsApply(true); if(PROJ) projGcFiles(); digDevStatus("🖼"+(i+1)+" を けしました"); });
             const pk=tr2.querySelector(".ddImgPick");
             if(pk) pk.addEventListener("click", ()=>projPickFile("image/png,image/jpeg,image/webp", false, async fs=>{
-                const n=await projAddFile(fs[0], "panel"); if(!n || !PANELS[i]) return; PANELS[i].image=n; panelsApply(true); projGcFiles(); }));
+                const n=await projAddFile(fs[0], "panel"); if(!n || !PANELS[i]) return; undoMark(); PANELS[i].image=n; panelsApply(true); projGcFiles(); }));
             t.append(tr, tr2);
         });
     }
-    t.querySelectorAll("tr[data-i]").forEach(tr=>{ const P=PANELS[+tr.dataset.i]; if(!P) return;
-        tr.querySelectorAll("input,select").forEach(inp=>{ if(document.activeElement!==inp){ const v=P[inp.dataset.f]; inp.value=v==null ? "" : v; } }); });
+    const base=PROJ ? null : PANELS_SRC.saved;
+    t.querySelectorAll("tr[data-i]").forEach(tr=>{ const i=+tr.dataset.i, P=PANELS[i]; if(!P) return; const B=base && base[i];
+        tr.querySelectorAll("input,select").forEach(inp=>{ const f=inp.dataset.f, v=P[f]; if(document.activeElement!==inp) inp.value=v==null ? "" : v;
+            inp.classList.toggle("chg", !!base && (!B || cfNorm(B[f])!==cfNorm(v))); }); });
+}
+
+// ---- ④ 文と 見た目（app_config.csv の 項目）----
+const CFG_RELOAD=new Set(["areaColor", "overviewImage", "trolleyOverviewImage"]);   // 読み込み直すと 画面に 出る 項目
+const CFG_BOOT=Object.assign({}, APP_CFG);   // 読み込んだ 時の 値（読み込み直しが いるか くらべる）
+function cfgLive(k){   // ④ の 項目を 直した：すぐ 画面に 出せる 物は 出す
+    if(k==="cardLabel"){ CARD_LABEL.artifact=APP_CFG.cardLabel; const G=gameCards(); if(G && G.artReset) G.artReset(); ddCardLater(); }
+    if(k==="overviewSize") siteOvLayout();
+    appCfgPaint(); ddLookPaint();
+}
+function cfgReloadNeed(){ return [...CFG_RELOAD].some(k=>cfNorm(APP_CFG[k])!==cfNorm(CFG_BOOT[k])); }
+function cfgFields4(){
+    const L=PROJ_CFG_FIELDS.filter(([k])=>k in APP_CFG_DEF).map(([k, lb, type])=>[k, lb, type]);
+    if(!PROJ) L.push(["overviewImage", "ほんかくはっくつ の 遺跡全体の 説明パネルの 画像（panelBase からの 場所か URL。遺構の 両はしに 自動で 2まい）"], ["trolleyOverviewImage", "トロッコの 遺跡全体の 説明パネルの 画像（コースの 左右に 自動で 2まい）"]);
+    return L.map(([k, lb, type])=>({ label:lb, type:type==="url" ? "url" : "text", reload:CFG_RELOAD.has(k), ruby:k==="cardLabel" || k==="siteName",
+        memo:k.startsWith("sphereColor") ? "次に あそぶ 時から" : "", ph:cfNorm(APP_CFG_DEF[k]) ? "空なら "+APP_CFG_DEF[k] : "",
+        get:()=>cfNorm(APP_CFG[k]), set:v=>{ cfgSet(k, v, true); cfgLive(k); const r=document.getElementById(PROJ && PRJ.open ? "projReloadRow" : "ddReloadRow"); if(r) r.hidden=!cfgReloadNeed(); },
+        base:()=>PROJ ? cfNorm(APP_CFG_DEF[k]) : cfgBase(k), wide:/dataCredit|dataLicense|dataUrl|overviewImage|trolleyOverviewImage/.test(k) }));
+}
+function cfBuild(id, list){ const g=document.getElementById(id); if(!g) return; g.innerHTML=""; list.forEach(o=>g.append(o instanceof Node ? o : cfField(o))); }
+function ddLookPaint(){   // 👁 見え方：タイトルの 画面と、えらんでいる 地点の カード（小さく／大きく）
+    document.querySelectorAll(".ddLook").forEach(L=>{
+        if(!L.offsetParent) return;
+        L.classList.toggle("big", !!DDV.lookBig);
+        let inn=L.querySelector(".lkIn");
+        if(!inn){ inn=document.createElement("div"); inn.className="lkIn";
+            inn.innerHTML='<p class="kicker"></p><h1 class="title"></h1><p class="subtitle"></p>'+'<div class="lkCard"><img alt="カード"><small></small></div>'; L.append(inn); }
+        [["kicker", "kicker"], ["title", "title"], ["subtitle", "subtitle"]].forEach(([c, k])=>{ const e=inn.querySelector("."+c); e.textContent=APP_CFG[k]||""; e.style.display=APP_CFG[k] ? "" : "none"; });
+        const im=inn.querySelector(".lkCard img"), sm=inn.querySelector(".lkCard small");
+        if(DIG.rows.length){ const i=Math.min(DIGDEV.sel, DIG.rows.length-1); setCardImg(im, "artifact", i); im.style.display=""; sm.textContent="No."+(i+1)+" の カード（左上：「"+(rubyPlain(APP_CFG.cardLabel)||"")+"」。③で 地点を えらぶと かわります）"; }
+        else { im.style.display="none"; sm.textContent="出土品が ないので カードは ありません"; }
+    });
+    document.querySelectorAll(".ddLookBig").forEach(b=>{ b.textContent=DDV.lookBig ? "🔍 小さく" : "🔍 大きく"; });
+}
+// ---- ⑤ 確かめる ----
+function ddCheckPaint(){
+    const c=document.getElementById("ddCheck"); if(!c) return;
+    if(PROJ){ c.innerHTML="つくっている遺跡を 直しています（直すと すぐ 保存します）。書き出しは 🏗 新しい遺跡を つくる の ⑥で します。"; return; }
+    const L=ddDirtyList(), ids=new Set(L.map(f=>f.id)), out=[];
+    ddFiles().filter(f=>f.show).forEach(f=>{ const st=ids.has(f.id) ? '<b style="color:#ffd86a">● 書き出していない 変更が あります</b>' : (f.id==="dig" ? DIG.edited : f.id==="cfg" ? CFG_SRC.edited : f.id==="sites" ? SITES_SRC.edited : PANELS_SRC.edited) ? "書き出し 済み（この端末で 直した 値を 使っています）" : "CSV の 値の まま";
+        out.push("<li>"+projEsc(f.name)+"："+st+"</li>"); });
+    if(HGT.old && HAS_SITE) out.push('<li style="color:#ffd86a">前の 版の 高さ（ゲームの 地面からの y）を、遺構面からの 差に 直して 使っています。'+projEsc(APP_CONFIG_FILE)+"・"+projEsc(DIG_SPOTS_FILE.split("/").pop())+(panelsListMode() ? "・パネル" : "")+" を 書き出して 置きかえてください</li>");
+    const noName=DIG.rows.map((r, i)=>r.name ? 0 : i+1).filter(Boolean); if(noName.length) out.push("<li>名前の ない 地点：No."+noName.join("・")+"</li>");
+    c.innerHTML="<ul>"+out.join("")+"</ul>";
+}
+function ddViewReset(){   // 🧹 開発パネルの 表示（開いている 段・タブ・地図・刻み・絵の 大きさ）を 初めに 戻す
+    if(!confirm("開発パネルの 表示（開いている 段・タブ・地図の 大きさ と 表示する 物・± の 刻み・絵の 大きさ）を 初めに 戻しますか？\n\nCSV の 値と 直した 値は 変わりません。")) return;
+    DDV=JSON.parse(JSON.stringify(DD_VIEW_DEF)); ddViewSave(); DIGDEV.zv=null; DIGDEV.zsnap=null; HV.snaps={};
+    document.querySelectorAll(".ddHelp").forEach(h=>{ h.hidden=true; });
+    ddViewApply(); digDevStatus("🧹 表示を 初めに 戻しました");
+}
+function ddViewApply(){   // DDV を 画面へ
+    document.querySelectorAll("#digDev details.ddSec").forEach(d=>{ d.open=!!DDV.open[d.dataset.s]; });
+    ddTabPaint(); ddStepPaint(); hvSegPaint();
+    document.querySelectorAll("#digDev .ddMapBar input[data-ly]").forEach(c=>{ c.checked=DDV.ly[c.dataset.ly]!==false; });
+    const a=document.getElementById("ddAlpha"); if(a) a.value=String(DDV.alpha);
+    const sp=document.getElementById("ddSpot"); if(sp) sp.dataset.t=DDV.spTab||"a";
+    document.querySelectorAll("#ddSpTabs button[data-v]").forEach(b=>b.classList.toggle("on", b.dataset.v===(DDV.spTab||"a")));
+    const cd=document.querySelector("#ddSpot .ddCard"); if(cd) cd.classList.toggle("big", !!DDV.cardBig);
+    ddCardPaint(); digDevDraw(); ddTopDrawAll(); hvDrawAll(); ddLookPaint();
+}
+function ddTabPaint(){
+    document.querySelectorAll("#ddTab button[data-v]").forEach(b=>b.classList.toggle("on", b.dataset.v===DDV.tab));
+    document.querySelectorAll("#digDev .ddTabPane").forEach(p=>p.classList.toggle("on", p.dataset.tab===DDV.tab));
+}
+let _ddBuilt=false;
+function ddBuild(){   // 段の 入力欄を 作る（開くたびに 作り直す：つくっている遺跡と ふつうで 項目が ちがう）
+    cfBuild("ddCf1", [ddStepSel(), CF_SITE_ROT]);
+    cfBuild("ddCf2", [ddStepSel(), CF_SITE_Y, CF_POP]);
+    cfBuild("ddCf4", cfgFields4());
+    const sp=document.getElementById("ddSpot"); if(sp) sp._n=-1;
+    if(_ddBuilt) return; _ddBuilt=true;
+    hvEvents(document.getElementById("ddHv"));
 }
 function openDigDev(){
     const m=document.getElementById("digDev"); if(!m) return;
     DIGDEV.open=true; m.style.display="flex";
-    digDevSnapshot(); digDevRefresh(); digDevPins();
+    ddBuild(); digDevSnapshot(); ddViewApply(); digDevRefresh(); digDevPins();
+    const rr=document.getElementById("ddReloadRow"); if(rr) rr.hidden=!cfgReloadNeed();
     digDevStatus(PROJ ? (DIG.ok ? "つくっている遺跡を 直しています（直すと すぐ 保存します）" : "出土品が ありません。🏗 新しい遺跡を つくる で 出土品モデルを 足してください")
-        : !DIG.ok ? DIG_SPOTS_FILE+" を読めませんでした（"+DIG.err+"）。CSV を読み込んでください"
-        : DIG.edited ? "この端末で 直した 値を 使っています（ふつうの モードでも）。「↩ "+DIG_SPOTS_FILE+" の値に戻す」で 消えます" : "直すと この端末に 保存します（ふつうの モードでも 使います）");
+        : !DIG.ok ? DIG_SPOTS_FILE+" を読めませんでした（"+DIG.err+"）。⑤で CSV を読み込んでください"
+        : HGT.old && HAS_SITE ? "前の 版の 高さを 遺構面からの 差に 直しました。⑤で "+APP_CONFIG_FILE+" と "+DIG_SPOTS_FILE.split("/").pop()+" を 書き出してください"
+        : ddAnyEdits() ? "この端末で 直した 値を 使っています（ふつうの モードでも）。上の 帯の ⟲ で ぜんぶ けせます" : "直すと この端末に 保存します（ふつうの モードでも 使います）");
 }
-function closeDigDev(){ DIGDEV.open=false; DIGDEV.drag=-1; DIGDEV.tool=DIGDEV.vtx=DIGDEV.site=DIGDEV.panel=null; const m=document.getElementById("digDev"); if(m) m.style.display="none"; digDevPins(); requestTitleDraw(600); devNowPaint();
+function closeDigDev(){ DIGDEV.open=false; DIGDEV.drag=-1; DIGDEV.tool=DIGDEV.vtx=DIGDEV.site=DIGDEV.panel=DIGDEV.pan=DIGDEV.pinch=null; DIGDEV.ptrs.clear(); const m=document.getElementById("digDev"); if(m) m.style.display="none"; digDevPins(); requestTitleDraw(600); devNowPaint();
     if(DIGDEV.back){ DIGDEV.back=false; openProj(3); } }   // 新しい遺跡づくりの ③から 開いた 時は そこへ もどる
+function devSiteReady(){   // 遺構が 読めた：開いている 開発パネル・新しい遺跡づくりの 絵を 作る
+    HV.snaps={}; if(DIGDEV.open){ digDevSnapshot(); digDevRefresh(); digDevPins(); }
+    if(PRJ.open && PRJ.step===1) projRender();
+}
+// ---- ③ 地図の 操作：番号（地点）・範囲の 点・🖼・🏯 を ドラッグ。何も ない 所は 地図を 動かす。ホイール・2本指で 大きく ----
 {
     const cv=document.getElementById("digDevMap");
     const at=e=>{ const r=cv.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width*cv.width, (e.clientY-r.top)/r.height*cv.height ]; };
     if(cv){
-        const W=cv.width, r2=v=>+v.toFixed(2);
+        const W=cv.width, r2=v=>+v.toFixed(2), first=()=>{ if(!DIGDEV.moved){ DIGDEV.moved=true; undoMark(); } };
+        const pinchStart=()=>{ const P=[...DIGDEV.ptrs.values()]; if(P.length<2) return; const V=DIGDEV.zv || DIGDEV.view;
+            DIGDEV.drag=-1; DIGDEV.pan=null; DIGDEV.pinch={ d0:Math.hypot(P[0][0]-P[1][0], P[0][1]-P[1][1])||1, V0:Object.assign({}, V), m:[(P[0][0]+P[1][0])/2, (P[0][1]+P[1][1])/2] }; };
         cv.addEventListener("pointerdown", e=>{ if(!DIGDEV.view) return; const [x,y]=at(e), v=digDevFromMap(x,y,W), T=DIGDEV.tool;
+            DIGDEV.ptrs.set(e.pointerId, [x, y]); try{ cv.setPointerCapture(e.pointerId); }catch(_){ }
+            if(DIGDEV.ptrs.size>=2 && !T){ pinchStart(); e.preventDefault(); return; }
+            DIGDEV.moved=false;
             if(T){ e.preventDefault();
-                if(T.kind==="circle"){ const p=ART_ORIG[T.i]; T.r=r2(Math.max(0.1, Math.hypot(v[0]-p[0], v[1]-p[2]))); T.down=true; cv.setPointerCapture(e.pointerId); }
+                if(T.kind==="circle"){ const p=ART_ORIG[T.i]; T.r=r2(Math.max(0.1, Math.hypot(v[0]-p[0], v[1]-p[2]))); T.down=true; }
                 else { const f=T.pts[0] && digDevToMap(T.pts[0][0], T.pts[0][1], W);
                     if(f && T.pts.length>=3 && (f[0]-x)**2+(f[1]-y)**2<14*14){ const i=T.i, pts=T.pts; DIGDEV.tool=null; digDevSetArea(i, { type:"poly", pts }); return; }
                     T.pts.push(v); }
                 digDevDraw(); return; }
             let best=null, bd=12*12;   // 範囲の 点（多角形の 角・円の 半径）
-            DIG.rows.forEach((row,i)=>{ const a=row.area && digArea(i), p=ART_ORIG[i]; if(!a || !p) return;
+            if(DDV.ly.area) DIG.rows.forEach((row,i)=>{ const a=row.area && digArea(i), p=ART_ORIG[i]; if(!a || !p) return;
                 (a.type==="poly" ? a.pts : [[p[0]+a.r, p[2]]]).forEach((q,k)=>{ const m=digDevToMap(q[0],q[1],W), d=(m[0]-x)**2+(m[1]-y)**2; if(d<bd){ bd=d; best={ i, k:a.type==="poly" ? k : -1 }; } }); });
-            if(best){ DIGDEV.vtx=best; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+            if(best){ DIGDEV.vtx=best; e.preventDefault(); return; }
             let bi=-1; bd=24*24;
             ART_ORIG.forEach((p,i)=>{ const q=digDevToMap(p[0],p[2],W), d=(q[0]-x)**2+(q[1]-y)**2; if(d<bd){ bd=d; bi=i; } });
-            if(bi<0){ const ph=siteRoot && digDevPanelHit(x, y, W);   // 遺跡全体の 説明パネルの 🖼・●
-                if(ph){ digDevPanelStart(ph, v); cv.setPointerCapture(e.pointerId); e.preventDefault(); digDevDraw(); return; }
-                const h=siteRoot && digDevSiteHit(x, y, W); if(!h) return;   // 遺構の 🏯・●
-                digDevSiteStart(h, v); cv.setPointerCapture(e.pointerId); e.preventDefault(); digDevDraw(); return; }
-            DIGDEV.drag=bi; cv.setPointerCapture(e.pointerId); e.preventDefault(); digDevDraw(); });
-        cv.addEventListener("pointermove", e=>{ const [x,y]=at(e), v=digDevFromMap(x,y,W), T=DIGDEV.tool, H=DIGDEV.vtx;
+            if(bi>=0){ DIGDEV.drag=bi; e.preventDefault(); digDevDraw(); return; }
+            const ph=siteRoot && DDV.ly.panel && digDevPanelHit(x, y, W);   // 遺跡全体の 説明パネルの 🖼・●
+            if(ph){ digDevPanelStart(ph, v); e.preventDefault(); digDevDraw(); return; }
+            const h=siteRoot && DDV.ly.site && digDevSiteHit(x, y, W);   // 遺構の 🏯・●
+            if(h){ digDevSiteStart(h, v); e.preventDefault(); digDevDraw(); return; }
+            if(DIGDEV.zv){ const V=DIGDEV.zv; DIGDEV.pan={ x, y, cx:V.cx, cz:V.cz }; e.preventDefault(); } });
+        cv.addEventListener("pointermove", e=>{ if(!DIGDEV.ptrs.has(e.pointerId) && !DIGDEV.tool) return;
+            const [x,y]=at(e); if(DIGDEV.ptrs.has(e.pointerId)) DIGDEV.ptrs.set(e.pointerId, [x, y]);
+            const PZ=DIGDEV.pinch;
+            if(PZ){ const P=[...DIGDEV.ptrs.values()]; if(P.length<2) return; const d=Math.hypot(P[0][0]-P[1][0], P[0][1]-P[1][1])||1, B=DIGDEV.view, V0=PZ.V0;
+                const half=Math.max(B.half/40, Math.min(B.half, V0.half*PZ.d0/d)), m=[(P[0][0]+P[1][0])/2, (P[0][1]+P[1][1])/2];
+                const fx=V0.cx-V0.half+PZ.m[0]/W*2*V0.half, fz=V0.cz-V0.half+PZ.m[1]/W*2*V0.half;
+                DIGDEV.zv=half>=B.half*0.999 ? null : { cx:fx-(m[0]/W*2-1)*half, cz:fz-(m[1]/W*2-1)*half, half };
+                digDevDraw(); ddZoomLater(); return; }
+            const v=digDevFromMap(x,y,W), T=DIGDEV.tool, H=DIGDEV.vtx;
             if(T){ if(T.kind==="circle" && T.down){ const p=ART_ORIG[T.i]; T.r=r2(Math.max(0.1, Math.hypot(v[0]-p[0], v[1]-p[2]))); } else if(T.kind==="poly") T.cur=v; digDevDraw(); return; }
-            if(H){ const row=DIG.rows[H.i], a=row && digArea(H.i), p=ART_ORIG[H.i]; if(!a) return;
+            if(H){ const row=DIG.rows[H.i], a=row && digArea(H.i), p=ART_ORIG[H.i]; if(!a) return; first();
                 if(H.k<0 && a.type==="circle") a.r=r2(Math.max(0.1, Math.hypot(v[0]-p[0], v[1]-p[2]))); else if(a.type==="poly" && a.pts[H.k]) a.pts[H.k]=v;
                 row.area=digAreaStr(a); digDevDraw(); return; }
-            if(DIGDEV.panel){ digDevPanelMove(v); return; }
-            if(DIGDEV.site){ digDevSiteMove(v); return; }
-            if(DIGDEV.drag<0) return;
-            ART_ORIG[DIGDEV.drag][0]=v[0]; ART_ORIG[DIGDEV.drag][2]=v[1]; digDevRefresh(); });
-        const up=()=>{ const T=DIGDEV.tool;
+            if(DIGDEV.panel){ first(); digDevPanelMove(v); return; }
+            if(DIGDEV.site){ first(); digDevSiteMove(v); return; }
+            if(DIGDEV.pan){ const D=DIGDEV.pan, V=DIGDEV.zv; if(!V) return; V.cx=D.cx-(x-D.x)/W*2*V.half; V.cz=D.cz-(y-D.y)/W*2*V.half; digDevDraw(); ddZoomLater(); return; }
+            if(DIGDEV.drag<0) return; first();
+            ART_ORIG[DIGDEV.drag][0]=v[0]; ART_ORIG[DIGDEV.drag][2]=v[1]; applyDigSpots(); digDevDraw(); hvDrawAll(); cfPaintAll(); });
+        const up=e=>{ DIGDEV.ptrs.delete(e.pointerId);
+            if(DIGDEV.pinch){ if(DIGDEV.ptrs.size<2) DIGDEV.pinch=null; return; }
+            const T=DIGDEV.tool;
             if(T && T.kind==="circle" && T.down){ const i=T.i, r=T.r; DIGDEV.tool=null; digDevSetArea(i, { type:"circle", r }); return; }
-            if(DIGDEV.vtx){ const i=DIGDEV.vtx.i; DIGDEV.vtx=null; digDevSetArea(i, digArea(i)); return; }
-            if(DIGDEV.panel){ const i=DIGDEV.panel.i; DIGDEV.panel=null; panelsApply(true); const P=PANELS[i];
-                if(P) digDevStatus("🖼"+(i+1)+"：x "+P.x+"・z "+P.z+"・むき "+P.rot+"°"); return; }
-            if(DIGDEV.site){ const i=DIGDEV.site.i; DIGDEV.site=null; siteLayoutApply(true); const S=SITES[i];
-                digDevStatus("🏯"+(i+1)+"："+(S.name ? S.name+"・" : "")+"x "+S.x+"・z "+S.z+"・むき "+S.rot+"°"); return; }
-            if(DIGDEV.drag<0) return; const i=DIGDEV.drag; DIGDEV.drag=-1; applyDigSpots(); digDevRefresh(); digSaveEdits(); digDevAreaCards(i); };
+            if(DIGDEV.vtx){ const i=DIGDEV.vtx.i; DIGDEV.vtx=null; digDevSetArea(i, digArea(i)); cfPaintAll(); ddDirty(); return; }
+            if(DIGDEV.panel){ const i=DIGDEV.panel.i; DIGDEV.panel=null; panelsApply(DIGDEV.moved); const P=PANELS[i];
+                if(P) digDevStatus("🖼"+(i+1)+"：x "+P.x+"・z "+P.z+"・むき "+P.rot+"°"); if(DDV.tab!=="panel"){ DDV.tab="panel"; ddViewSave(); ddTabPaint(); } return; }
+            if(DIGDEV.site){ const i=DIGDEV.site.i; DIGDEV.site=null; if(DIGDEV.moved) siteLayoutApply(true); else digDevDraw(); const S=SITES[i];
+                digDevStatus("🏯"+(i+1)+"："+(S.name ? S.name+"・" : "")+"x "+S.x+"・z "+S.z+"・むき "+S.rot+"°"); if(DDV.tab!=="site"){ DDV.tab="site"; ddViewSave(); ddTabPaint(); } return; }
+            if(DIGDEV.pan){ DIGDEV.pan=null; return; }
+            if(DIGDEV.drag<0) return; const i=DIGDEV.drag; DIGDEV.drag=-1;
+            if(DIGDEV.moved){ applyDigSpots(); digSaveEdits(); digDevAreaCards(i); }
+            ddSelect(i); ddDirty(); };
         cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+        cv.addEventListener("wheel", e=>{ if(!DIGDEV.view) return; e.preventDefault(); const [x, y]=at(e); ddZoomTo(e.deltaY<0 ? 1.25 : 0.8, x, y); }, { passive:false });
     }
     const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener("click", fn); };
     on("digDevClose", closeDigDev);
-    on("digDevExport", ()=>{
-        if(!DIG.rows.length){ digDevStatus("書き出す出土品がありません（CSV を読み込んでください）"); return; }
-        const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+digSpotsCsv()], { type:"text/csv" }));
-        a.download=DIG_SPOTS_FILE.split("/").pop(); document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
-        digDevStatus(a.download+" を書き出しました。index.html と同じ場所の "+DIG_SPOTS_FILE+" と置きかえると、次から この内容になります");
-    });
+    on("ddUndo", ()=>undoGo(-1)); on("ddRedo", ()=>undoGo(1)); on("ddRevertAll", ddRevertAll);
+    on("ddZoomIn", ()=>ddZoomTo(1.5, 320, 320)); on("ddZoomOut", ()=>ddZoomTo(1/1.5, 320, 320)); on("ddZoomFit", ()=>{ DIGDEV.zv=null; digDevDraw(); });
+    on("ddPrev", ()=>ddSelect(DIGDEV.sel-1)); on("ddNext", ()=>ddSelect(DIGDEV.sel+1));
+    on("ddSurf", ddSurfFit); on("ddSurfAuto", ddSurfAuto);
+    on("ddViewReset", ddViewReset);
+    on("ddReload", ()=>{ try{ sessionStorage.setItem(DIGDEV_REOPEN, "1"); }catch(_){ } location.reload(); });
+    const sel=document.getElementById("ddSpotSel"); if(sel) sel.addEventListener("change", ()=>ddSelect(+sel.value));
+    document.addEventListener("click", e=>{   // ？（短い 説明の 横）：くわしい 説明を 出す／しまう
+        const q=e.target.closest(".ddQ"); if(!q) return; const box=q.closest(".qBox"), h=box && box.querySelector('.ddHelp[data-q="'+q.dataset.q+'"]'); if(h) h.hidden=!h.hidden; });
+    document.querySelectorAll("#digDev details.ddSec").forEach(d=>d.addEventListener("toggle", ()=>{ DDV.open[d.dataset.s]=d.open; ddViewSave();
+        if(d.open) setTimeout(()=>{ digDevDraw(); ddTopDrawAll(); hvDrawAll(); ddLookPaint(); cfPaintAll(); }, 0); }));
+    const steps=document.getElementById("ddSteps");
+    if(steps) steps.addEventListener("click", e=>{ const b=e.target.closest("button[data-s]"); if(!b) return; const d=document.querySelector('#digDev details.ddSec[data-s="'+b.dataset.s+'"]'); if(!d) return;
+        d.open=true; d.scrollIntoView({ block:"start", behavior:"smooth" }); });
+    const tab=document.getElementById("ddTab");
+    if(tab) tab.addEventListener("click", e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; DDV.tab=b.dataset.v; ddViewSave(); ddTabPaint(); digDevDraw(); });
+    const spt=document.getElementById("ddSpTabs");
+    if(spt) spt.addEventListener("click", e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; DDV.spTab=b.dataset.v; ddViewSave(); ddViewApply(); cfPaintAll(); });
+    document.querySelectorAll("#digDev .ddMapBar input[data-ly]").forEach(c=>c.addEventListener("change", ()=>{ DDV.ly[c.dataset.ly]=c.checked; ddViewSave(); digDevDraw(); }));
+    const al=document.getElementById("ddAlpha"); if(al) al.addEventListener("input", ()=>{ DDV.alpha=+al.value; ddViewSave(); digDevDraw(); });
+    document.addEventListener("click", e=>{   // 横からの 絵：下から／右から・大きく（開発パネル・新しい遺跡づくりの ①）
+        const d=e.target.closest(".ddHvDir button[data-v]"); if(d){ DDV.hvDir=d.dataset.v; ddViewSave(); hvSegPaint(); hvDrawAll(); return; }
+        if(e.target.closest(".ddHvBig")){ DDV.hvBig=!DDV.hvBig; ddViewSave(); hvSegPaint(); hvDrawAll(); return; }
+        if(e.target.closest(".ddLookBig")){ DDV.lookBig=!DDV.lookBig; ddViewSave(); ddLookPaint(); } });
+    document.querySelectorAll("#digDev button[data-ex]").forEach(b=>b.addEventListener("click", ()=>ddExport(b.dataset.ex)));
     on("digDevImport", ()=>{ const f=document.getElementById("digDevFile"); if(f){ f.value=""; f.click(); } });
-    on("digDevSiteExport", ()=>{
-        if(!SITES.length){ digDevStatus("書き出す 遺構が ありません"); return; }
-        const name=(SITES_SRC.file || "sites.csv").split("/").pop(), a=document.createElement("a");
-        a.href=URL.createObjectURL(new Blob(["\ufeff"+sitesCsvOf(SITES)], { type:"text/csv" })); a.download=name;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
-        digDevStatus(name+" を書き出しました。"+(SITES_SRC.file ? "index.html と同じ場所の "+SITES_SRC.file+" と置きかえると、次から この内容になります" : "index.html と同じ場所に 置いて、"+APP_CONFIG_FILE+" の sitesCsv に "+name+" と 書くと 使います（siteUrl は 使わなく なります）")); });
     on("digDevSiteImport", ()=>{ const f=document.getElementById("digDevSiteFile"); if(f){ f.value=""; f.click(); } });
     const sfi=document.getElementById("digDevSiteFile");
     if(sfi) sfi.addEventListener("change", async ()=>{ const f=sfi.files && sfi.files[0]; if(!f) return;
         let list; try{ list=sitesFromCsv(await f.text()); }catch(e){ digDevStatus("sites.csv を読めませんでした："+e.message); return; }
         if(!sitesSameModels(list)) digDevStatus(f.name+" の 遺構モデルを 読み込みます（ページを 読み込み直します）…");
+        else undoMark();
         if(sitesUse(list, false)) digDevStatus(f.name+" を読み込みました（遺構 "+list.length+" こ）"); });
     on("digDevSiteRevert", ()=>{
         if(!SITES_SRC.edited){ digDevStatus("遺構は "+(SITES_SRC.file || APP_CONFIG_FILE+" の siteUrl")+" の 値の ままです"); return; }
         if(!confirm("この端末で 直した 遺構の 置き方を けして、"+(SITES_SRC.file || APP_CONFIG_FILE+" の siteUrl")+" の 値に 戻しますか？")) return;
+        if(sitesSameModels(SITES_SRC.saved)) undoMark();
         if(sitesUse(SITES_SRC.saved.map(s=>Object.assign({}, s)), true)) digDevStatus("遺構を "+(SITES_SRC.file || APP_CONFIG_FILE)+" の 値に 戻しました"); });
     on("digDevPanelAdd", ()=>{
         if(PANELS.length>=PANEL_MAX){ digDevStatus("パネルは "+PANEL_MAX+" まいまでです"); return; }
         const v=DIGDEV.view, c=v && v.site ? new THREE.Vector3((v.site[0]+v.site[2])/2, 0, (v.site[1]+v.site[3])/2).applyMatrix4(DIGDEV.Mi) : new THREE.Vector3();
-        const last=PANELS[PANELS.length-1];
+        const last=PANELS[PANELS.length-1]; undoMark();
         PANELS.push(panelNorm({ image:last ? last.image : (APP_CFG.overviewImage || APP_CFG.trolleyOverviewImage), x:c.x, z:c.z, size:last ? last.size : null }));
         panelsApply(true); digDevStatus("🖼"+PANELS.length+" を 遺構の まん中に 足しました。地図の 🖼"+PANELS.length+" を ドラッグして 動かしてください"); });
     on("digDevPanelAuto", ()=>{
         if(panelsListMode()) return;
         const a=siteOvAuto().map(p=>Object.assign(p, { show:"both" })); if(!a.length){ digDevStatus("自動の パネルが ありません"); return; }
-        PANELS=a; panelsApply(true); digDevStatus("自動の 2まいを 表に 入れました（両方に 出します。トロッコでも この 場所・むきに なります）"); });
-    on("digDevPanelExport", ()=>{
-        if(!PANELS.length){ digDevStatus("書き出す パネルが ありません"); return; }
-        const name=(PANELS_SRC.file || "panels.csv").split("/").pop(), a=document.createElement("a");
-        a.href=URL.createObjectURL(new Blob(["\ufeff"+panelsCsvOf(PANELS)], { type:"text/csv" })); a.download=name;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
-        digDevStatus(name+" を書き出しました。"+(PANELS_SRC.file ? "index.html と同じ場所の "+PANELS_SRC.file+" と置きかえると、次から この内容になります" : "index.html と同じ場所に 置いて、"+APP_CONFIG_FILE+" の panelsCsv に "+name+" と 書くと 使います")); });
+        undoMark(); PANELS=a; panelsApply(true); digDevStatus("自動の 2まいを 表に 入れました（両方に 出します。トロッコでも この 場所・むきに なります）"); });
     on("digDevPanelImport", ()=>{ const f=document.getElementById("digDevPanelFile"); if(f){ f.value=""; f.click(); } });
     const pfi=document.getElementById("digDevPanelFile");
     if(pfi) pfi.addEventListener("change", async ()=>{ const f=pfi.files && pfi.files[0]; if(!f) return;
         let list; try{ list=panelsFromCsv(await f.text()); }catch(e){ digDevStatus("panels.csv を読めませんでした："+e.message); return; }
-        panelsUse(list, false); digDevStatus(f.name+" を読み込みました（パネル "+list.length+" まい）"); });
+        undoMark(); panelsUse(list, false); digDevStatus(f.name+" を読み込みました（パネル "+list.length+" まい）"); });
     on("digDevPanelRevert", ()=>{
         const src=PANELS_SRC.file || "自動の 2まい";
         if(!PANELS_SRC.edited){ digDevStatus("パネルは "+src+" の ままです"); return; }
         if(!confirm("この端末で 直した パネルを けして、"+src+" に 戻しますか？")) return;
-        panelsUse(PANELS_SRC.saved.map(p=>Object.assign({}, p)), true); digDevStatus("パネルを "+src+" に 戻しました"); });
+        undoMark(); panelsUse(PANELS_SRC.saved.map(p=>Object.assign({}, p)), true); digDevStatus("パネルを "+src+" に 戻しました"); });
     const fi=document.getElementById("digDevFile");
     if(fi) fi.addEventListener("change", async ()=>{ const f=fi.files && fi.files[0]; if(!f) return;
         let rows; try{ rows=digRowsFromCsv(await f.text()); }catch(e){ digDevStatus("CSV を読めませんでした："+e.message); return; }
         if(PROJ){ const miss=[...new Set(rows.map(r=>r.model).filter(m=>m && !/^(https?|blob):/.test(m) && !PROJ.files.has(m)))];
             if(miss.length){ digDevStatus("つくっている遺跡に ない モデルが あるので 読み込めません："+miss.slice(0, 5).join("・")+(miss.length>5 ? " ほか" : "")+"（②で 同じ 名前の ファイルを 足してから 読み込んでください）"); return; } }
-        digDevStatus(f.name+" を読み込んでいます…");
+        digDevStatus(f.name+" を読み込んでいます…"); undoMark();
         const ng=await digDevApplyRows(rows);
         digDevStatus(f.name+" を読み込みました（"+rows.length+" 個"+(ng ? "。モデルを読めなかったもの："+ng+" 個" : "")+"）"); });
     on("digDevRevert", ()=>{
         if(!DIG.saved){ digDevStatus(DIG_SPOTS_FILE+" を読めていないので、戻せません"); return; }
-        digDevApplyRows(DIG.saved, true).then(()=>digDevStatus(DIG_SPOTS_FILE+" の値に戻しました（この端末で 直した 値は 消しました）")); });
+        undoMark(); digDevApplyRows(DIG.saved, true).then(()=>digDevStatus(DIG_SPOTS_FILE+" の値に戻しました（この端末で 直した 値は 消しました）")); });
 }
 // ═══ 開発モード（?dev=1）：メイン画面の 開発パネル・新しい遺跡づくり ═══
 //   新しい遺跡は この ブラウザの 中（IndexedDB）に つくる。つくっている 間は ページ全体が その遺跡で 動く（保存名に "dev|" を 付けて 分ける）
 const PROJ_SITES_CSV="sites.csv";   // 遺構が 2つ以上の 時に 書き出す 遺構の いちらん
 const PROJ_PANELS_CSV="panels.csv";   // 遺跡全体の 説明パネルを 置いた 時に 書き出す いちらん
 const PROJ_REOPEN=CACHE_PREFIX+"projReopen";   // 読み込み直した あと 開く 手順（sessionStorage）
-const PRJ={ step:1, tex:0, busy:false };
+const PRJ={ step:1, tex:0, busy:false, open:false };
 if(DEV_MODE){ document.body.classList.add("dev"); if(PROJ) document.body.classList.add("devProj"); }
 function devNowPaint(){
     const e=document.getElementById("devNow"); if(!e) return;
@@ -3272,7 +3954,7 @@ function projCheckHtml(list){
 // ---- 画面 ----
 async function openProj(step){
     const m=document.getElementById("proj"); if(!m) return;
-    m.style.display="flex"; projStatus("");
+    m.style.display="flex"; PRJ.open=true; projStatus("");
     document.getElementById("projSteps").style.display=PROJ ? "" : "none";
     if(!PROJ){
         PRJ.step=0; projShowPane();
@@ -3286,7 +3968,7 @@ async function openProj(step){
     document.getElementById("projDelete").style.display="";
     PRJ.step=Math.min(6, Math.max(1, step|0 || PRJ.step || 1)); projRender();
 }
-function closeProj(){ const m=document.getElementById("proj"); if(m) m.style.display="none"; }
+function closeProj(){ const m=document.getElementById("proj"); if(m) m.style.display="none"; PRJ.open=false; requestTitleDraw(600); }
 function projShowPane(){ document.querySelectorAll("#proj .projPane").forEach(p=>p.classList.toggle("on", +p.dataset.s===PRJ.step)); }
 function projRender(){
     if(!PROJ) return;
@@ -3299,8 +3981,9 @@ function projRender(){
                 +'</td><td class="n"><button type="button" data-a="rep">さしかえ</button><button type="button" data-a="del">✕</button></td></tr>'; }).join("");
         $("projSiteInfo").innerHTML=(n ? "" : "遺構は まだ ありません。")+projCheckHtml(cs.filter(x=>x.s===1 && x.lv!=="ok"));
         $("projSitePick").disabled=n>=SITE_MAX;
-        $("projRot").value=$("projRotNum").value=SITE_ROT; $("projYOff").value=SITE_Y_OFFSET; $("projSiteApply").disabled=true;
-        $("projRot").disabled=$("projRotNum").disabled=$("projYOff").disabled=!HAS_SITE;
+        cfBuild("projCf1", [ddStepSel(), CF_SITE_ROT, CF_SITE_Y, CF_POP]); ddStepPaint(); hvSegPaint();
+        $("projSurf").disabled=$("projSurfAuto").disabled=!siteRoot;
+        setTimeout(()=>{ digDevSnapshot(); ddTopDrawAll(); hvDrawAll(); }, 0);
     }
     if(PRJ.step===2){
         const rows=projRows(), t=$("projArtTable");
@@ -3317,8 +4000,7 @@ function projRender(){
             +"・パネル "+(r.image ? "画像" : "自動")+(r.url ? "・関連URL あり" : "")+"</li>").join("")+"</ul>" : "");
     }
     if(PRJ.step===4){
-        $("projCfgForm").innerHTML=PROJ_CFG_FIELDS.filter(([k])=>k in APP_CFG_DEF).map(([k, lb, type])=>{ const v=projEsc(PROJ.cfg[k]!=null && PROJ.cfg[k]!=="" ? PROJ.cfg[k] : APP_CFG_DEF[k]);
-            return '<div class="projField"><label for="projCfg_'+k+'">'+projEsc(lb)+"</label>"+(type==="area" ? '<textarea id="projCfg_'+k+'">'+v+"</textarea>" : '<input type="'+(type||"text")+'" id="projCfg_'+k+'" value="'+v+'">')+"</div>"; }).join("");
+        cfBuild("projCfgForm", cfgFields4()); $("projReloadRow").hidden=!cfgReloadNeed(); setTimeout(ddLookPaint, 0);
         $("projOvName").textContent=PROJ.cfg.trolleyOverviewImage ? "🖼 "+PROJ.cfg.trolleyOverviewImage : "なし";
         $("projSiteOvName").textContent=PROJ.cfg.overviewImage ? "🖼 "+PROJ.cfg.overviewImage : "なし";
         $("projOvClear").disabled=!PROJ.cfg.trolleyOverviewImage;
@@ -3336,8 +4018,7 @@ const PROJ_CFG_FIELDS=[   // ④ の 入力（app_config.csv の 項目・説明
     ["siteName", "遺跡の 名前（あそび方の 説明・トロッコの タイトルに 出す）"], ["cardLabel", "出土品カードの 左上の 名称"],
     ["dataCredit", "データ（3Dモデル・画像・説明文）の 出典（ライセンス・権利の 画面に 出す）"], ["dataLicense", "その ライセンス（例：CC BY 4.0。空なら「利用条件は 提供元の 定めに したがいます」）"], ["dataUrl", "出典の URL", "url"],
     ["areaColor", "掘ると 光る 範囲の 色（例：#ffcc33）"], ["sphereColorModel", "見学・トロッコの 球の 色：出土品モデルの ある 地点（例：#00ffff）"], ["sphereColorArea", "見学・トロッコの 球の 色：モデルの ない 地点（例：#ffffff）"], ["overviewSize", "ほんかくはっくつ の 遺跡全体の 説明パネルの 大きさ（%。100＝遺構の 短い方の 半分の 高さ）"]];
-function projCfgRead(){   // ④ の 入力を PROJ へ
-    PROJ_CFG_FIELDS.forEach(([k])=>{ const e=document.getElementById("projCfg_"+k); if(e) PROJ.cfg[k]=e.value.trim(); });
+function projCfgRead(){   // ④ の モデル・画像の 置き場所を PROJ へ（ほかの 項目は 直すと すぐ 保存する）
     PROJ.out.siteUrl=document.getElementById("projOutSite").value.trim();
     PROJ.out.artifactBase=document.getElementById("projOutBase").value.trim();
     if(PROJ.out.artifactBase && !PROJ.out.artifactBase.endsWith("/")) PROJ.out.artifactBase+="/";
@@ -3353,6 +4034,7 @@ function projExportPlan(){
     const panels=PROJ.panels.map(panelNorm); panels.forEach(x=>add(x.image));
     const vals={}, simple=projSitesSimple(), at=n=>same ? dir+n : PROJ.out.artifactBase+n;   // 遺構が 2つ以上の 時は 出土品と 同じ 場所
     for(const k of Object.keys(APP_CFG_DEF)) vals[k]=String(PROJ.cfg[k]==null ? "" : PROJ.cfg[k]).trim();
+    if(!vals.siteY && siteRoot) vals.siteY=String(siteYNow());   // 遺構の 上下は 数で 書く（自動の 値）
     Object.assign(vals, { siteUrl:simple && sites.length ? (same ? dir+sites[0].url : PROJ.out.siteUrl) : "", sitesCsv:!simple && sites.length ? PROJ_SITES_CSV : "",
         siteDesc:simple && sites.length ? sites[0].desc : "", siteLink:simple && sites.length ? sites[0].link : "",
         artifactBase:same ? dir : PROJ.out.artifactBase, panelBase:"", modelsCsv:"", digSpotsCsv:APP_CFG_DEF.digSpotsCsv, trolleyOverviewImage:ov, overviewImage:sov, panelsCsv:panels.length ? PROJ_PANELS_CSV : "" });
@@ -3361,7 +4043,7 @@ function projExportPlan(){
     return { same, dir, vals, dig:digCsvOf(rows.map(r=>Object.assign({}, r, { card:"" }))), sites:!simple && sites.length ? sitesCsvOf(sites.map(x=>Object.assign(x, { url:at(x.url) }))) : "", panels:panels.length ? panelsCsvOf(panels) : "", files:[...used].map(([name, to])=>({ name, to })) };
 }
 async function projCfgCsv(vals){   // メモは この アプリの app_config.csv から（無い 項目は トロッコの 説明）
-    const memo=new Map(TRL_CSV_T.map(x=>[x[0], x[3]]));
+    const memo=new Map([...TRL_CSV_T.map(x=>[x[0], x[3]]), ...Object.entries(CFG_MEMO)]);
     try{ const r=await fetch(new URL(APP_CONFIG_FILE, location.href).href, { cache:"no-cache" });
         if(r.ok) csvParse(await r.text()).slice(1).forEach(x=>{ const k=String(x[0]||"").trim(); if(k && x[2]) memo.set(k, x[2]); }); }catch(_){ }
     return "key,value,memo\r\n"+Object.keys(APP_CFG_DEF).map(k=>[k, vals[k], memo.get(k)||""].map(csvCell).join(",")).join("\r\n")+"\r\n";
@@ -3467,7 +4149,7 @@ async function projDeleteAll(){   // つくっている遺跡と、その 記録
     on("projClose", closeProj);
     on("projStart", async ()=>{
         let meta=null; try{ meta=await projTx("meta", "readonly", st=>st.get("p")); }catch(e){ projStatus((e && e.message) || String(e)); return; }
-        if(!meta){ try{ await projTx("meta", "readwrite", st=>st.put({ cfg:{ siteRotation:"0" }, out:{ mode:"same", siteUrl:"", artifactBase:"" }, rows:[], sites:[], t:Date.now() }, "p")); }
+        if(!meta){ try{ await projTx("meta", "readwrite", st=>st.put({ cfg:{ siteRotation:"0" }, out:{ mode:"same", siteUrl:"", artifactBase:"" }, rows:[], sites:[], hv:2, t:Date.now() }, "p")); }
             catch(e){ projStatus("保存できません："+((e && e.message) || e)); return; } }
         projSwitch(true, 1); });
     on("projDelete", async ()=>{
@@ -3497,20 +4179,7 @@ async function projDeleteAll(){   // つくっている遺跡と、その 記録
         else projPickFile(".glb,model/gltf-binary", false, async fs=>{ const n=await projAddFile(fs[0], "site"); if(!n) return;
             x.url=n; PROJ.rows=projRows(); await projSaveMeta(); await projGcFiles(); projReload(1); });
     });
-    const rot=document.getElementById("projRot"), rotN=document.getElementById("projRotNum"), yo=document.getElementById("projYOff");
-    const dirty=()=>{ document.getElementById("projSiteApply").disabled=(+rotN.value===SITE_ROT && (parseFloat(yo.value)||0)===SITE_Y_OFFSET); };
-    rot.addEventListener("input", ()=>{ rotN.value=rot.value; dirty(); });
-    rotN.addEventListener("input", ()=>{ const v=Math.max(-180, Math.min(180, Math.round(+rotN.value||0))); rot.value=v; dirty(); });
-    yo.addEventListener("input", dirty);
-    on("projSiteApply", async ()=>{   // むきを 変えた 分だけ 出土品の 場所も まわす（遺構の 上の 同じ 所に のこる）
-        const nr=Math.max(-180, Math.min(180, Math.round(+rotN.value||0))), a=THREE.MathUtils.degToRad(nr-SITE_ROT), c=Math.cos(a), s=Math.sin(a);
-        const turn=a=>{ if(!a || a.type!=="poly") return a; a.pts=a.pts.map(q=>[+(q[0]*c+q[1]*s).toFixed(3), +(-q[0]*s+q[1]*c).toFixed(3)]); return a; };   // 光る 範囲の 角も
-        PROJ.rows=projRows().map(r=>{ let ar=null; try{ ar=digAreaParse(r.area); }catch(_){ ar=null; }
-            return Object.assign(r, { x:+(r.x*c+r.z*s).toFixed(3), z:+(-r.x*s+r.z*c).toFixed(3) }, ar ? { area:digAreaStr(turn(ar)) } : {}); });
-        PROJ.sites=SITES.map(x=>Object.assign({}, x, { x:+(x.x*c+x.z*s).toFixed(3), z:+(-x.x*s+x.z*c).toFixed(3) }));   // 遺構の 場所も（むきは siteRotation で まわる）
-        PROJ.panels=PANELS.map(x=>panelNorm(Object.assign({}, x, { x:x.x*c+x.z*s, z:-x.x*s+x.z*c, rot:x.rot+nr-SITE_ROT })));   // 遺跡全体の 説明パネルの 場所・むきも
-        PROJ.cfg.siteRotation=String(nr); PROJ.cfg.siteYOffset=String(parseFloat(yo.value)||0);
-        await projSaveMeta(); projReload(1); });
+    on("projSurf", ddSurfFit); on("projSurfAuto", ddSurfAuto); hvEvents(document.getElementById("projHv"));
     on("projArtAdd", ()=>projPickFile(".glb,model/gltf-binary", true, async fs=>{
         const rows=projRows(), [cx, cz]=projSiteCenter(), sp=Math.max(1, Math.min(SITE_X||0, SITE_Z||0)/(siteMode||1)*0.06);
         let added=0, ng=0;
@@ -3537,13 +4206,13 @@ async function projDeleteAll(){   // つくっている遺跡と、その 記録
     });
     on("projToDev", ()=>{ closeProj(); DIGDEV.back=true; openDigDev(); });
     on("projOvPick", ()=>projPickFile("image/png,image/jpeg,image/webp", false, async fs=>{
-        const n=await projAddFile(fs[0], "panel"); if(!n) return; projCfgRead(); PROJ.cfg.trolleyOverviewImage=n; await projSaveMeta(); await projGcFiles(); projRender();
-        projStatus(n+" を 入れました。「保存して 反映する」で トロッコに 出ます"); }));
-    on("projOvClear", async ()=>{ projCfgRead(); PROJ.cfg.trolleyOverviewImage=""; await projSaveMeta(); await projGcFiles(); projRender(); });
+        const n=await projAddFile(fs[0], "panel"); if(!n) return; projCfgRead(); PROJ.cfg.trolleyOverviewImage=APP_CFG.trolleyOverviewImage=n; await projSaveMeta(); await projGcFiles(); projRender();
+        projStatus(n+" を 入れました。「🔄 読み込み直して 反映する」で トロッコに 出ます"); }));
+    on("projOvClear", async ()=>{ projCfgRead(); PROJ.cfg.trolleyOverviewImage=APP_CFG.trolleyOverviewImage=""; await projSaveMeta(); await projGcFiles(); projRender(); });
     on("projSiteOvPick", ()=>projPickFile("image/png,image/jpeg,image/webp", false, async fs=>{
-        const n=await projAddFile(fs[0], "panel"); if(!n) return; projCfgRead(); PROJ.cfg.overviewImage=n; await projSaveMeta(); await projGcFiles(); projRender();
-        projStatus(n+" を 入れました。「保存して 反映する」で ほんかくはっくつ に 出ます"); }));
-    on("projSiteOvClear", async ()=>{ projCfgRead(); PROJ.cfg.overviewImage=""; await projSaveMeta(); await projGcFiles(); projRender(); });
+        const n=await projAddFile(fs[0], "panel"); if(!n) return; projCfgRead(); PROJ.cfg.overviewImage=APP_CFG.overviewImage=n; await projSaveMeta(); await projGcFiles(); projRender();
+        projStatus(n+" を 入れました。「🔄 読み込み直して 反映する」で ほんかくはっくつ に 出ます"); }));
+    on("projSiteOvClear", async ()=>{ projCfgRead(); PROJ.cfg.overviewImage=APP_CFG.overviewImage=""; await projSaveMeta(); await projGcFiles(); projRender(); });
     document.getElementById("projOutSeg").addEventListener("click", e=>{ const b=e.target.closest("button[data-v]"); if(!b) return;
         projCfgRead(); PROJ.out.mode=b.dataset.v; projSaveMeta(); projRender(); });
     on("projCfgSave", async ()=>{ projCfgRead(); PROJ.rows=projRows(); await projSaveMeta(); projReload(4); });
@@ -4072,10 +4741,11 @@ function onSiteLoaded(gs){
         w.add(sc); siteRoot.add(w); SITE_PARTS[i]=w; });
     sitePlaceParts();
     world.add(siteRoot);
-    siteRoot.userData.baseY=0;
     _sitePhs = [];   // 発掘場所の目印（digPhsPlace で 出土品の数だけ作る）
-    rescaleSite();   // 倍率に応じてフィット
+    hgtConvert();
+    rescaleSite();   // 倍率に応じて 置く
     siteReady=true; updateSiteVis(); applySiteAlpha(); requestTitleDraw(1000);   // 遺跡が出たのでタイトルの裏を描き直す（透過率も当てる）
+    if(DEV_MODE) devSiteReady();
     try{ if(DEV_MODE && sessionStorage.getItem(DIGDEV_REOPEN)){ sessionStorage.removeItem(DIGDEV_REOPEN); setTimeout(openDigDev, 300); } }catch(_){ }   // 遺構の モデルが 変わって 読み込み直した
     preloadEverything(()=>{ document.body.classList.remove("loading"); setTimeout(mapSnapPrepare, 600); });   // 事前生成し終えてから開始可能に（ふりかえりマップの 遺跡の絵も 作っておく）
 }
@@ -4091,36 +4761,56 @@ function onSiteFailed(e){ if(e) console.warn("site load failed", e); _siteFailed
     Promise.all([Promise.all(SITE_URLS.map(u=>u ? one(u) : null)), DIG_SPOTS_P])
         .then(([gs])=>{ if(gs.some(Boolean)) onSiteLoaded(gs); else onSiteFailed(HAS_SITE ? new Error("遺構を 読めません") : null); });
 }
-// サイトを siteMode の倍率でフィットし直し、発掘位置・フィールド半径・地面高さ・寸法を再計算
+// ---- 高さの 基準：遺構面（掘った 後の 遺構の 中の 地面）＝ゲームの 地面（GROUND_Y）。どの 倍率でも 遺構面の まわりで 大きく する ----
+//   world（倍率 siteMode で 大きく する 入れ物）の 中の y＝遺構面からの 高さ（遺構モデル上の m）。siteRoot（遺構）は 遺構の 上下 siteY だけ 上下させる
+//   dig_spots.csv の y・panels.csv の y も 遺構面からの 差（遺構モデル上の m）。出土品が うかぶ 高さ（artifactHeight）は ゲームの m（倍率で 変わらない）
+function siteYCfg(){ const v=parseFloat(APP_CFG.siteY); return isFinite(v) ? v : null; }   // app_config.csv の 遺構の 上下（空なら null＝自動）
+function siteSurfaceY(){   // 遺構面の 高さ（遺構モデルの y）：真上から 見た いちばん 上の 面の 高さを 2cm ごとに 数え、いちばん 広い 平らな 面の 高さ。遺構が ない 時は null
+    const hm=siteHeightMap(); if(!hm) return null;
+    if(hm.surf!==undefined) return hm.surf;
+    const S=0.02, R=2, ys=[]; let y0=Infinity, y1=-Infinity;
+    for(let k=0;k<hm.H.length;k++){ const y=hm.H[k]; if(y>-Infinity){ ys.push(y); if(y<y0) y0=y; if(y>y1) y1=y; } }
+    if(ys.length<50){ hm.surf=null; return null; }
+    const n=Math.ceil((y1-y0)/S)+1, c=new Float64Array(n);
+    ys.forEach(y=>{ c[Math.min(n-1, Math.floor((y-y0)/S))]++; });
+    let best=-1, bi=0; for(let i=0;i<n;i++){ let t=0; for(let j=Math.max(0, i-R); j<=Math.min(n-1, i+R); j++) t+=c[j]; if(t>best){ best=t; bi=i; } }
+    const a=y0+(bi-R)*S, b=y0+(bi+R+1)*S; let sum=0, m=0; ys.forEach(y=>{ if(y>=a && y<b){ sum+=y; m++; } });
+    hm.surf=m ? +(sum/m).toFixed(3) : null; return hm.surf;
+}
+function siteYAuto(){ const s=siteSurfaceY(); return s==null ? 0 : +(-s).toFixed(3); }   // 自動の 遺構の 上下（いちばん 広い 平らな 面が 遺構面に 来る）
+function siteYNow(){ const v=siteYCfg(); return v!=null ? v : siteYAuto(); }   // いまの 遺構の 上下（m）
+function artPopY(){ const v=parseFloat(APP_CFG.artifactHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, 0, 5) : 0.95; }   // 出土品が うかぶ 高さ（遺構面から。ゲームの m）
+function hgtConvert(){   // 前の 版の 高さ（dig_spots.csv・panels.csv の y＝遺構モデルの y）→ 遺構面からの 差。遺構と 出土品の いちらんが そろった 時に 1回ずつ
+    if(!siteRoot) return;
+    if(HGT.old && HGT.off && siteYCfg()==null && !HGT.cfgDone){ APP_CFG.siteY=String(+(siteYAuto()+HGT.off).toFixed(3)); cfgSaveEdits(["siteY"]); }   // 前の 版の 微調整（siteYOffset）は 遺構の 上下に 入れる
+    HGT.cfgDone=true;
+    const dy=siteYNow(), f=v=>v==null ? null : +(v+dy).toFixed(3), msg=[];
+    if(!HGT.panelsDone){ HGT.panelsDone=true;
+        if(PROJ ? HGT.old : PANELS_SRC.fromFile ? HGT.old : PANELS_SRC.oldEdit){ if(PANELS.some(P=>P.y!=null)) msg.push("パネル"); PANELS.forEach(P=>{ P.y=f(P.y); }); }
+        if(HGT.old && !PROJ) PANELS_SRC.saved.forEach(P=>{ P.y=f(P.y); });
+        if(PANELS_SRC.oldEdit){ panelsSaveEdits(); try{ LS.removeItem(PANELS_EDIT_OLD); }catch(_){ } PANELS_SRC.oldEdit=false; } }
+    if(!HGT.rowsDone && DIG.src){ HGT.rowsDone=true;
+        if((DIG.src==="file" || DIG.src==="proj") ? HGT.old : DIG.src==="v1"){ if(ART_ORIG.some(p=>p[1]!=null)) msg.push("出土品"); ART_ORIG.forEach(p=>{ p[1]=f(p[1]); }); DIG.rows.forEach(r=>{ r.y=f(r.y); }); }
+        if(HGT.old && DIG.saved){ DIG.saved=DIG.saved.map(r=>Object.assign({}, r, { y:f(r.y) })); }
+        if(DIG.src==="v1"){ digSaveEdits(); try{ LS.removeItem(DIG_EDIT_OLD); }catch(_){ } DIG.src="v2"; } }
+    if(PROJ && HGT.old && HGT.rowsDone){ HGT.old=false; PROJ.hv=2; delete PROJ.cfg.siteYOffset; PROJ.rows=digRowsNow(); PROJ.panels=PANELS.map(p=>Object.assign({}, p)); projSaveMeta(); }
+    if(msg.length) console.log("[高さ] 前の 版の 高さ（"+msg.join("・")+"）を 遺構面からの 差に 直しました（遺構の 上下 "+dy+"m）");
+}
+function cfgSaveEdits(keys){   // 設定を 直した（keys＝直した 項目）：つくっている遺跡なら その遺跡に、ほかは この端末に 保存（ふつうの モードでも 使う）
+    if(PROJ){ (keys||[]).forEach(k=>{ if(k in APP_CFG_DEF) PROJ.cfg[k]=APP_CFG[k]; }); projSaveMeta(); return; }
+    const vals={}; for(const k in APP_CFG_DEF) if(String(APP_CFG[k]==null ? "" : APP_CFG[k])!==String(APP_CFG_FILE[k]==null ? "" : APP_CFG_FILE[k])) vals[k]=APP_CFG[k];
+    try{ if(Object.keys(vals).length){ LS.setItem(CFG_EDIT_KEY, JSON.stringify({ base:CFG_SRC.base, vals })); CFG_SRC.edited=true; } else { LS.removeItem(CFG_EDIT_KEY); CFG_SRC.edited=false; } }catch(_){ }
+}
+// サイトを siteMode の倍率で 置き直し、発掘位置・寸法を再計算
 function rescaleSite(){
     if(!siteRoot || !_sitePhs) return;
     const fit = siteMode;   // 1倍=原寸 / N倍=N
-    siteRoot.position.y = siteRoot.userData.baseY||0;   // 何度 呼んでも同じ結果になるように、遺構の上下を元に戻してから合わせる
+    siteRoot.position.y = siteYNow();   // 遺構の 上下：遺構面が world の y=0（＝ゲームの 地面）に 来る
     world.position.set(0,0,0); world.scale.setScalar(fit); world.updateMatrixWorld(true);
-    let box=new THREE.Box3().setFromObject(siteRoot);
-    const center=box.getCenter(new THREE.Vector3());
+    const box=new THREE.Box3().setFromObject(siteRoot), center=box.getCenter(new THREE.Vector3());
     { const wsz=box.getSize(new THREE.Vector3()); SITE_X=wsz.x; SITE_Z=wsz.z; }
-    world.position.x-=center.x; world.position.z-=center.z; world.position.y-=box.min.y; world.updateMatrixWorld(true);
-    let maxR=0;
-    artPosFromPhs(); ARTPOS.forEach(p=>{ if(p) maxR=Math.max(maxR,Math.hypot(p.x,p.z)); });
-    FIELD_R = Math.max(6, maxR+3);
-    const rc=new THREE.Raycaster(), down=new THREE.Vector3(0,-1,0);
-    const samples=[[0,0]].concat(ARTPOS.map(p=>[p.x,p.z])); const gridR=Math.min(FIELD_R-1, maxR+1);
-    for(let gx=-gridR; gx<=gridR; gx+=gridR/2){ for(let gz=-gridR; gz<=gridR; gz+=gridR/2){ samples.push([gx,gz]); } }
-    const hitYs=[];
-    for(const [sx,sz] of samples){ rc.set(new THREE.Vector3(sx,1000,sz), down); const hit=rc.intersectObject(siteRoot,true)[0]; if(hit) hitYs.push(hit.point.y); }
-    if(hitYs.length){ hitYs.sort((a,b)=>a-b); const surfaceY=hitYs[Math.min(hitYs.length-1, Math.floor(hitYs.length*0.8))]; siteRoot.position.y -= (surfaceY+0.2)/fit; }
-    else { siteRoot.position.y -= (box.max.y-0.2)/fit; }
-    siteRoot.position.y += SITE_Y_OFFSET / fit;
-    world.updateMatrixWorld(true);
-    // 仕上げ：表面の代表高さ(中央値)を一定(約-0.15m)に合わせ直す＝倍率に依らず一定の高さに（world.position.yは倍率非依存の平行移動）
-    { const rc2=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), ys=[];
-      for(const [sx,sz] of samples){ rc2.set(new THREE.Vector3(sx,1000,sz),dn); const h=rc2.intersectObject(siteRoot,true)[0]; if(h) ys.push(h.point.y); }
-      if(ys.length){ ys.sort((a,b)=>a-b); const med=ys[Math.floor(ys.length*0.5)]; world.position.y -= (med+0.15); world.updateMatrixWorld(true); } }
-    // 倍率に応じてサイトモデルだけ下げる（原寸=0、2倍=-0.2…5倍=-0.8m）。発掘点(ARTPOS)は不変
-    const drop = Math.max(0, (siteMode-1)*0.2);
-    if(drop>0){ siteRoot.position.y -= drop/fit; world.updateMatrixWorld(true); }
-    artPosFromPhs();   // 高さは 地面を合わせ終わってから
+    world.position.x-=center.x; world.position.z-=center.z; world.updateMatrixWorld(true);   // 横は 遺構の まん中を ゲームの まん中に。上下は 動かさない
+    artPosFromPhs();
     applyWorldParams();   // 歩行速度・相棒距離などをワールドサイズに合わせる
     siteOvLayout();
 }
@@ -5642,7 +6332,7 @@ function viewSphere(idx, marker){   // 球（出土品が うかぶ 高さ。色
     return g;
 }
 function viewSphereDrop(g){ stage.remove(g); g.userData.core.material.dispose(); g.userData.halo.material.dispose(); }
-function viewSphereY(t){ return t.pos.y + popY() - artDropY(); }   // 出土品が うかぶ 高さ（excavate と 同じ）
+function viewSphereY(t){ return t.pos.y + artPopY() - artDropY(); }   // 出土品が うかぶ 高さ（excavate と 同じ）
 function updateViewSpheres(now){   // ゆっくり 上下に ゆれる。ねらうと 明るく（近い 時は 大きく 脈うつ）
     const k=now*0.0016;
     for(const t of GAME.targets){ const g=t.sphere; if(!g) continue;
@@ -5999,12 +6689,12 @@ function excavate(t, byPlayer){
             model.position.set(t.pos.x, t.pos.y, t.pos.z);
             { const cp=camera.getWorldPosition(new THREE.Vector3()); model.rotation.set(0, Math.atan2(cp.x-t.pos.x, cp.z-t.pos.z), 0); }   // 正面をプレイヤーへ向けてから回転開始
             model.scale.setScalar( artScale() );   // 全環境：サイト/ワールド寸法に比例
-            popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:t.pos.y, peakY:ARTIFACT_POP_Y+0.35-_artDrop+dy, endY:popY()-_artDrop+dy, t:0, dur:1.0 });
+            popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:t.pos.y, peakY:artPopY()+0.35-_artDrop+dy, endY:artPopY()-_artDrop+dy, t:0, dur:1.0 });
             // 名称ラベル（モデルの下側・全モード）
             if(model.userData.nameLabel) stage.remove(model.userData.nameLabel);
             const _an=(function(){ const r=(typeof mvArtifactRows==="function")?mvArtifactRows():[]; return (r[t.idx] && r[t.idx].name) ? r[t.idx].name : ("出土品 No."+String(t.idx+1).padStart(2,"0")); })();
             const _als=fieldScale(); const _alw=0.54*_als; const _alab=makeLabelSprite(_an, auraColor, _alw, 0); const _alh=_alw*96/256;
-            _alab.position.set(t.pos.x, popY()-0.1-_alh/2-_artDrop+dy, t.pos.z); 
+            _alab.position.set(t.pos.x, artPopY()-0.1-_alh/2-_artDrop+dy, t.pos.z); 
             stage.add(_alab); model.userData.nameLabel=_alab;
         }
         showInfoPanel(t.idx, t.pos, aura.color, ART_IMGS[t.idx]);
@@ -6060,7 +6750,7 @@ function addAura(idx, pos){
     // ふんわり光る球状のオーラ（中心は抜けているので出土品がはっきり見える）
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTex, color, transparent:true,
         opacity:0.7, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:true}));
-    glow.scale.set(1.7,1.7,1); glow.position.y=popY();
+    glow.scale.set(1.7,1.7,1); glow.position.y=artPopY();
     glow.renderOrder=-1;                       // 出土品より先に描く＝手前で白飛びさせない
     g.add(glow);
     // 足元の光の輪
@@ -6141,7 +6831,7 @@ function siteOvAuto(){   // 自動の 2まい（遺構モデル上の 値。開�
     if(!siteRoot) return [];
     const G=siteOvGeo(), d=G.L/2+0.6+G.L*0.03, fit=world.scale.x||1;
     return [1, -1].map(k=>{ const v=stage.localToWorld(new THREE.Vector3(G.alongX ? G.cx+k*d : G.cx, GROUND_Y+0.3+G.h/2, G.alongX ? G.cz : G.cz+k*d)); world.worldToLocal(v);
-        return panelNorm({ image:APP_CFG.overviewImage, x:v.x, y:v.y-siteRoot.position.y, z:v.z, rot:G.alongX ? -90*k : (k>0 ? 180 : 0), size:G.h/fit, show:"game" }); });
+        return panelNorm({ image:APP_CFG.overviewImage, x:v.x, y:v.y, z:v.z, rot:G.alongX ? -90*k : (k>0 ? 180 : 0), size:G.h/fit, show:"game" }); });
 }
 function panelTex(url, done){   // パネルの 画像（読み終えたら done）
     const c=SITE_OV.tex.get(url); if(c && c!=="load") return c==="ng" ? null : c;
@@ -6163,11 +6853,11 @@ function siteOvLayout(){
     if(SITE_OV.grp){ stage.remove(SITE_OV.grp); SITE_OV.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); SITE_OV.grp=null; }
     const list=panelsListMode() ? PANELS.filter(P=>P.show!=="trolley") : SITE_OV_IMG ? siteOvAuto() : [];
     if(!list.length) return;
-    const g=new THREE.Group(), fit=world.scale.x||1, gy=digGroundY(), def=panelDefSize(), ver=panelsVer;
+    const g=new THREE.Group(), fit=world.scale.x||1, def=panelDefSize(), ver=panelsVer;
     for(const P of list){ const url=panelUrl(P.image); if(!url) continue;
         const T=panelTex(url, ()=>{ if(ver===panelsVer) siteOvLayout(); }); if(!T) continue;
         const sz=P.size || def, p=ovPanelMesh(T.tex, T.ratio, sz*fit);
-        const v=world.localToWorld(new THREE.Vector3(P.x, (P.y==null ? gy+sz*0.6 : P.y)+siteRoot.position.y, P.z)); p.position.copy(stage.worldToLocal(v));
+        const v=world.localToWorld(new THREE.Vector3(P.x, P.y==null ? sz*0.6 : P.y, P.z)); p.position.copy(stage.worldToLocal(v));
         panelRot(p, P); g.add(p); }
     stage.add(g); SITE_OV.grp=g;
 }
@@ -6267,7 +6957,7 @@ function updatePanelScale(){
         p.scale.setScalar(s);
         const h=(p.userData.height||PANEL_BASE_H)*s;
         const lift = isVR ? 0.7/3 : 0.7;   // VR/ARは線1/3、PC/スマホは0.7
-        p.position.y = popY() + lift + h*0.5 + (p.userData.spot ? p.userData.spot.y-GROUND_Y : 0);
+        p.position.y = artPopY() + lift + h*0.5 + (p.userData.spot ? p.userData.spot.y-GROUND_Y : 0);
     });
     applyArtInfoVis();   // 表示/非表示（既定：非表示）を反映
 }
@@ -9784,7 +10474,7 @@ function gameLoop(_t, _xrFrame){   // メイン画面の 描画ループ（ト�
         const spot=p.userData.spot; if(!spot) return;
         const h=(p.userData.height||PANEL_BASE_H)*p.scale.y;
         const pos=link.geometry.attributes.position;
-        pos.setXYZ(0, spot.x, popY()+0.15+spot.y-GROUND_Y, spot.z);       // 出土品側
+        pos.setXYZ(0, spot.x, artPopY()+0.15+spot.y-GROUND_Y, spot.z);       // 出土品側
         pos.setXYZ(1, p.position.x, p.position.y-h*0.5, p.position.z); // パネル下端
         pos.needsUpdate=true; link.geometry.computeBoundingSphere();
     });
@@ -12239,7 +12929,7 @@ async function trolleyBuild(){
         if(!ovList){ ovPanels.forEach((p,k)=>{ p.scale.setScalar(PS); p.position.set((k ? -1 : 1)*RX*(3/3.6), RH+1.8*S*PS, 0); }); return; }
         if(!TF) return; const gy=digGroundY(), def=panelDefSize();
         ovPanels.forEach(p=>{ const P=p.userData.P, sz=P.size || def, q=TF.xf(P.x, P.z);
-            p.scale.setScalar(sz*TF.sc*PS); p.position.set(q[0]-TF.cx, (P.y==null ? gy+sz*0.6 : P.y)*TF.sc, q[1]-TF.cz); panelRot(p, P, TF.th); });
+            p.scale.setScalar(sz*TF.sc*PS); p.position.set(q[0]-TF.cx, ((P.y==null ? sz*0.6 : P.y)+gy)*TF.sc, q[1]-TF.cz); panelRot(p, P, TF.th); });
     }
     function buildOverview(){   // 作り直す（開発パネルで パネルを 直した 時も）
         ovSig=panelsVer; ovList=panelsListMode(); const ver=ovSig;
@@ -12313,7 +13003,7 @@ async function trolleyBuild(){
         const gy=digGroundY();
         ROWS.forEach((r,i)=>{ const ol=digAreaOutline(i); if(!ol || ol.length<3) return;
             const g=areaGlowBuild(ol.map(q=>{ const p=xf(q[0], q[1]); return [p[0]-cx, p[1]-cz]; }), AREA_GLOW.h*AREA_GLOW.wallTrolley*sc, AREA_GLOW.ribbon*sc, AREA_COLOR);
-            const y=ART_ORIG[i] && ART_ORIG[i][1]!=null ? ART_ORIG[i][1] : gy;
+            const y=(ART_ORIG[i] && ART_ORIG[i][1]!=null ? ART_ORIG[i][1] : 0)+gy;
             g.position.y=y*sc; g.userData.t0=-1e9; g.visible=areaShown(i); tScene.add(g); areas[i]=g; });
     }
     function placePanel(i){   // 出土品の 真上（パネルの 下の はしを 出土品の 上の はしより 少し 上に）。むきは まいフレーム のる人の 方へ（y じくだけ）
