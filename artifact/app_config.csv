@@ -1,59 +1,60 @@
 ﻿key,value,memo
-title,越前国府発掘クエスト2023,タイトル（ブラウザのタブにも出る。タブには ふりがなを 付けない）。{漢字|よみ} と 書くと ふりがなが 付く
+title,越前国府発掘クエスト2023,タイトル（ブラウザのタブにも出る。タブにはふりがなを付けない）。{漢字|よみ} と書くとふりがなが付く
 kicker,ECHIZEN KOKUFU · EXCAVATION,タイトルの上の英字（空なら出さない）
-subtitle,～{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}2023～,タイトルの下の一行（空なら出さない）。遺跡全体の 説明パネルの サブタイトルにも 使う。{漢字|よみ} で ふりがな
-siteName,越前国府,遺跡の名前（あそび方の説明・トロッコに出す。空なら出さない）。{漢字|よみ} で ふりがな
-cardLabel,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}カード,出土品カードの左上の名称。{漢字|よみ} で ふりがな
-siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB）。先に こちらを 読む。端末ごとに 1回だけ 読み込み、画像を 小さく・三角形を 減らした 軽い 物を 端末に 保存して 使う。空なら「VR・ARで ほんかくはっくつ」と おまけ（トロッコ）を出さない
-siteLiteUrl,https://echizencity.github.io/opendata/kokufu2023/model00_lite.glb,遺構の 軽量版の GLB（開発パネル①の「⬇ 軽量版 GLB」で 作れる）。siteUrl を 読めない 時だけ 使う。空なら 使わない
-sitesCsv,,遺構モデルを 2つ以上 並べる 時の いちらん（例：sites.csv。列は no・name・url・liteUrl・x・y・z・rotation・scale・desc・link）。書くと siteUrl・siteLiteUrl・siteDesc・siteLink は 使わない
-siteMaxTris,300000,遺構の 三角形の 数の 上限。多い 時は はじめて 読む 時に この 数まで 減らして 端末に 保存（0 なら 減らさない。空なら 300000）。軽量版 GLB を 書き出す 時も この 数
-textureMax,,遺構の 色の 画像の 大きさの 上限（px）。大きい 時は はじめて 読む 時に 小さく して 保存。空なら スマートフォン 2048・メモリの 少ない 端末 1024・パソコン 4096
-modelTextureMax,1024,出土品の「軽い」の 色の 画像の 大きさの 上限（px）
-artifactBase,https://echizencity.github.io/opendata/kokufu2023/,出土品モデル（dig_spots.csv の model）の場所。空なら このアプリの場所
-panelBase,,カードの 写真（dig_spots.csv の image）と 遺跡全体の 説明パネルの 画像の 場所。空なら artifactBase と同じ
-modelsCsv,,models.csv（説明文・関連URL・遺構の行）。空なら 使わない（説明・関連URLは dig_spots.csv の desc・url、遺構は siteDesc・siteLink）
-digSpotsCsv,dig_spots.csv,出土品の いちらん（index.html からの場所か URL）
-sitePrefix,遺構,models.csv で 遺構の行とみなす 名前の頭
-siteHeading,70,遺構の むき（度）：もとの GLB の 奥（-z）を 地図の 上（北）から 右回りに 何度 回すか。オープンデータの heading と 同じ
-sitePos,0 -1.07 0,遺構モデルだけの ずらし：x y z（m）。y は 遺構の 上下（遺構モデルの y=0 を 遺構面から 何m の 所に 置くか）。y が auto・空なら 自動（いちばん 広い 平らな 面を 遺構面に する）。出土品の 地点は 動かない。?dev=1 の 開発パネル②で 横から 見ながら 直せる
-siteScale,1,遺構モデルの 倍率（ふつうは 1）
-sphereHeight,0.95,球の 面：球の まん中の 高さ（遺構面から m。ゲームの m で 倍率を 変えても 同じ。VR・AR では 25cm 下）。地点ごとの 差は dig_spots.csv の y
-modelHeight,0.95,出土品の 面：出土品が うかぶ 高さ（遺構面から m。VR・AR では 25cm 下）。地点ごとの 差は dig_spots.csv の modelY
-cardPlace,site,掘った 後の カードの 置き方：site＝遺跡の 周り（dig_spots.csv の panel の 場所・むき。名札は labels の 場所）／above＝出土品の 真上（いつも 自分の 方を 向く）。地点ごとに panel を above と 書くと その 地点だけ 真上
-cardHeight,0.8,カードの 面（遺跡の 周りの 時）：カードの 下の はしの 高さ（遺構面から m）。地点ごとの 差は panel の y
-panelSize,1.5,カードの 高さ（遺跡の 周りの 時。m。はばは 高さの 約0.69倍）
-labelSize,0.145,名札の 文字の 大きさ（遺跡の 周りの 時。m）
-areaRadius,1,出土品モデルも 範囲（area）も ない 地点で 光る 円の 半径（m。球が まん中）。area の circle に 半径を 書かなかった 時も この 半径
-areaBottom,-0.4,光る 範囲の 底の 面（遺構面から m。遺構モデル上の m なので 倍率で 遺構と 一緒に 深く なる）。範囲ごとの 差は dig_spots.csv の area の y=（空なら 0）
-areaHeight,1.2,光る 範囲の 壁の 高さ（範囲の 底から m）
-startPos,-6 15,ほんかくはっくつを 始める 時に 立つ 場所：x z（地図の m）。空なら 遺構の まん中
-startDir,0,その 時に 向く 方向（度。地図の 上＝0・右＝90 の 右回り）
-siteTitle,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}プロジェクト,遺跡全体の 説明パネルの タイトル。{漢字|よみ} で ふりがな
-overviewDesc,{令和|れいわ}5{年度|ねんど}（2023{年度|ねんど}）に{本興寺|ほんこうじ}{境内|けいだい}（{国府|こくふ}1{丁目|ちょうめ}{地係|ちがかり}）で{実施|じっし}した{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}では、{平安|へいあん}{時代|じだい}の{遺構|いこう}が{検出|けんしゅつ}されました。{特|とく}に、{幅|はば}2m50cmの{溝|みぞ}は{国府|こくふ}に{関連|かんれん}する{官衙|かんが}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}があり、{越前|えちぜん}{国府|こくふ}の{所在地|しょざいち}{解明|かいめい}の{足掛|あしが}かりとなる{成果|せいか}になりました。それ{以外|いがい}にも、{建物|たてもの}の{柱|はしら}を{立|た}てる{際|さい}に{空|あ}けられた{柱穴|ちゅうけつ}や、{平安|へいあん}{時代|じだい}の{遺物|いぶつ}がいくつも{埋|う}まっていた{土坑|どこう}などが{検出|けんしゅつ}されています。その{他|ほか}にも、{平安|へいあん}{時代|じだい}の{高級|こうきゅう}{食器|しょっき}であった{緑釉陶器|りょくゆうとうき}や、ほとんど{当時|とうじ}の{形|かたち}を{保|たも}ったまま{出土|しゅつど}した{須恵器|すえき}があります。{特|とく}に、{緑釉陶器|りょくゆうとうき}は{三足盤|さんそくばん}と{呼|よ}ばれる、{盤|ばん}に{足|あし}が{三|みっ}つついた{珍|めずら}しい{形|かたち}のものが{出土|しゅつど}しています。,遺跡全体の 説明パネルの 説明文（モデルを みよう の 遺構の 説明にも 使う）。書いてある 時は タイトル・サブタイトル・overviewImage・説明で パネルを 作る。空なら overviewImage を そのまま パネルに する
-siteDesc,,遺構の 説明（モデルを みよう で 出す。空なら overviewDesc。models.csv に 遺構の 行が ある時は そちら。sitesCsv の 時は その desc）
-siteLink,,遺構の 関連URL（モデルを みよう で 出す。models.csv に 遺構の 行が ある時は そちら。sitesCsv の 時は その link）
-digSpotFallbackScale,3,遺構を読めない時の 発掘場所の倍率
-dataCredit,越前市（越前市オープンデータ）,出土品・遺構の データ（3Dモデル・画像・説明文）の 出典（ライセンス・権利の 画面に 出す）
-dataLicense,,その ライセンス（例：CC BY 4.0）。空なら「利用条件は 提供元の 定めに したがいます」と 出す
-dataUrl,https://github.com/echizencity/opendata/tree/main/kokufu2023,出典の URL（ライセンス・権利の 画面に リンクで 出す）
-areaColor,#ffcc33,掘ると 光る 範囲（dig_spots.csv の area）の 色（#rrggbb など）
-sphereColorModel,#00ffff,球の 色（出土品モデルの ある 地点）：ほんかくはっくつ の 見学・トロッコ。空なら #00ffff（水色）
-sphereColorArea,#ffffff,球の 色（モデルの ない 地点＝おすと 範囲が 光る 地点）：ほんかくはっくつ の 見学・トロッコ。空なら #ffffff（白）
-overviewImage,image00.png,ほんかくはっくつ：遺跡全体の説明パネルの 画像（panelBase からの場所か URL。遺構の 長い方の 両はしに 2まい）。空なら出さない
-overviewSize,100,ほんかくはっくつ：遺跡全体の説明パネルの 大きさ（%。100＝遺構の 短い方の 半分の 高さ。10〜400）
-panelsCsv,,遺跡全体の説明パネルを 何まいでも 好きな 場所・むきに 置く 時の いちらん（例：panels.csv）。空なら overviewImage・trolleyOverviewImage の 自動の 2まい
+subtitle,～{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}2023～,タイトルの下の一行（空なら出さない）。遺跡全体の説明パネルのサブタイトルにも使う。{漢字|よみ} でふりがな
+siteName,越前国府,遺跡の名前（あそび方の説明・トロッコに出す。空なら出さない）。{漢字|よみ} でふりがな
+cardLabel,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}カード,出土品カードの左上の名称。{漢字|よみ} でふりがな
+siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu.glb,遺構モデル（GLB）。先にこちらを読む。端末ごとに1回だけ読み込み、画像を小さく・三角形を減らした軽い物を端末に保存して使う。空なら「VR・ARでほんかくはっくつ」とおまけ（トロッコ）を出さない
+siteLiteUrl,https://echizencity.github.io/opendata/kokufu2023/model00_lite.glb,遺構の軽量版の GLB（開発パネル①の「⬇ 軽量版 GLB」で作れる）。siteUrl を読めない時だけ使う。空なら使わない
+sitesCsv,,遺構モデルを2つ以上並べる時のいちらん（例：sites.csv。列は no・name・url・liteUrl・x・y・z・rotation・scale・desc・link）。書くと siteUrl・siteLiteUrl・siteDesc・siteLink は使わない
+siteMaxTris,300000,遺構の三角形の数の上限。多い時ははじめて読む時にこの数まで減らして端末に保存（0なら減らさない。空なら300000）。軽量版 GLB を書き出す時もこの数
+textureMax,,遺構の色の画像の大きさの上限（px）。大きい時ははじめて読む時に小さくして保存。空ならスマートフォン2048・メモリの少ない端末1024・パソコン 4096
+modelTextureMax,1024,出土品の「軽い」の色の画像の大きさの上限（px）
+artifactBase,https://echizencity.github.io/opendata/kokufu2023/,出土品モデル（dig_spots.csv の model）の場所。空ならこのアプリの場所
+panelBase,,カードの写真（dig_spots.csv の image）と遺跡全体の説明パネルの画像の場所。空なら artifactBase と同じ
+modelsCsv,,models.csv（説明文・関連URL・遺構の行）。空なら使わない（説明・関連URLは dig_spots.csv の desc・url、遺構は siteDesc・siteLink）
+digSpotsCsv,dig_spots.csv,出土品のいちらん（index.html からの場所か URL）
+sitePrefix,遺構,models.csv で遺構の行とみなす名前の頭
+siteHeading,70,遺構のむき（度）：もとの GLB の奥（-z）を地図の上（北）から右回りに何度回すか。オープンデータの heading と同じ
+sitePos,0 -1.07 0,遺構モデルだけのずらし：x y z（m）。y は遺構の上下（遺構モデルの y=0 を遺構面から何m の所に置くか）。y が auto・空なら自動（いちばん広い平らな面を遺構面にする）。出土品の地点は動かない。?dev=1 の開発パネル②で横から見ながら直せる
+siteScale,1,遺構モデルの倍率（ふつうは1）
+sphereHeight,0.95,球の面：球のまん中の高さ（遺構面から m。ゲームの m で倍率を変えても同じ。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の y
+modelHeight,0.95,出土品の面：出土品がうかぶ高さ（遺構面から m。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の modelY
+cardPlace,site,掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所・むき。名札は labels の場所）／above＝出土品の真上（いつも自分の方を向く）。地点ごとに panel を above と書くとその地点だけ真上
+cardHeight,0.8,カードの面（遺跡の周りの時）：カードの下のはしの高さ（遺構面から m）。地点ごとの差は panel の y
+panelSize,1.5,カードの高さ（遺跡の周りの時。m。はばは高さの約0.69倍）
+labelSize,0.145,名札の文字の大きさ（遺跡の周りの時。m）
+areaRadius,1,出土品モデルも範囲（area）もない地点で光る円の半径（m。球がまん中）。area の circle に半径を書かなかった時もこの半径
+areaBottom,-0.4,光る範囲の底の面（遺構面から m。遺構モデル上の m なので倍率で遺構と一緒に深くなる）。範囲ごとの差は dig_spots.csv の area の y=（空なら0）
+areaHeight,1.2,光る範囲の壁の高さ（範囲の底から m）
+startPos,,ほんかくはっくつを始める時に立つ場所：x z（地図の m）。空なら遺構のまん中
+startDir,0,その時に向く方向（度。地図の上＝0・右＝90の右回り）
+eyeHeight,1.6,スマホ・PC のほんかくはっくつの目線の高さ（遺構面から。m。倍率を変えても同じ）
+siteTitle,{越前|えちぜん}{国府|こくふ}{発掘|はっくつ}プロジェクト,遺跡全体の説明パネルのタイトル。{漢字|よみ} でふりがな
+overviewDesc,{令和|れいわ}5{年度|ねんど}（2023{年度|ねんど}）に{本興寺|ほんこうじ}{境内|けいだい}（{国府|こくふ}1{丁目|ちょうめ}{地係|ちがかり}）で{実施|じっし}した{越前|えちぜん}{国府|こくふ}{跡|あと}{発掘|はっくつ}{調査|ちょうさ}では、{平安|へいあん}{時代|じだい}の{遺構|いこう}が{検出|けんしゅつ}されました。{特|とく}に、{幅|はば}2m50cmの{溝|みぞ}は{国府|こくふ}に{関連|かんれん}する{官衙|かんが}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}があり、{越前|えちぜん}{国府|こくふ}の{所在地|しょざいち}{解明|かいめい}の{足掛|あしが}かりとなる{成果|せいか}になりました。それ{以外|いがい}にも、{建物|たてもの}の{柱|はしら}を{立|た}てる{際|さい}に{空|あ}けられた{柱穴|ちゅうけつ}や、{平安|へいあん}{時代|じだい}の{遺物|いぶつ}がいくつも{埋|う}まっていた{土坑|どこう}などが{検出|けんしゅつ}されています。その{他|ほか}にも、{平安|へいあん}{時代|じだい}の{高級|こうきゅう}{食器|しょっき}であった{緑釉陶器|りょくゆうとうき}や、ほとんど{当時|とうじ}の{形|かたち}を{保|たも}ったまま{出土|しゅつど}した{須恵器|すえき}があります。{特|とく}に、{緑釉陶器|りょくゆうとうき}は{三足盤|さんそくばん}と{呼|よ}ばれる、{盤|ばん}に{足|あし}が{三|みっ}つついた{珍|めずら}しい{形|かたち}のものが{出土|しゅつど}しています。,遺跡全体の説明パネルの説明文（モデルをみようの遺構の説明にも使う）。書いてある時はタイトル・サブタイトル・overviewImage・説明でパネルを作る。空なら overviewImage をそのままパネルにする
+siteDesc,,遺構の説明（モデルをみようで出す。空なら overviewDesc。models.csv に遺構の行がある時はそちら。sitesCsv の時はその desc）
+siteLink,,遺構の関連URL（モデルをみようで出す。models.csv に遺構の行がある時はそちら。sitesCsv の時はその link）
+digSpotFallbackScale,3,遺構を読めない時の発掘場所の倍率
+dataCredit,越前市（越前市オープンデータ）,出土品・遺構のデータ（3Dモデル・画像・説明文）の出典（ライセンス・権利の画面に出す）
+dataLicense,,そのライセンス（例：CC BY 4.0）。空なら「利用条件は提供元の定めにしたがいます」と出す
+dataUrl,https://github.com/echizencity/opendata/tree/main/kokufu2023,出典の URL（ライセンス・権利の画面にリンクで出す）
+areaColor,#ffcc33,掘ると光る範囲（dig_spots.csv の area）の色（#rrggbb など）
+sphereColorModel,#00ffff,球の色（出土品モデルのある地点）：ほんかくはっくつの見学・トロッコ。空なら #00ffff（水色）
+sphereColorArea,#ffffff,球の色（モデルのない地点＝おすと範囲が光る地点）：ほんかくはっくつの見学・トロッコ。空なら #ffffff（白）
+overviewImage,image00.png,ほんかくはっくつ：遺跡全体の説明パネルの画像（panelBase からの場所か URL。遺構の長い方の両はしに2まい）。空なら出さない
+overviewSize,100,ほんかくはっくつ：遺跡全体の説明パネルの大きさ（%。100＝遺構の短い方の半分の高さ。10〜400）
+panelsCsv,,遺跡全体の説明パネルを何まいでも好きな場所・むきに置く時のいちらん（例：panels.csv）。空なら overviewImage・trolleyOverviewImage の自動の2まい
 trolleyOverviewImage,image00.png,トロッコ：遺跡全体の説明パネル（panelBase からの場所か URL）。空なら出さない
-trolleySiteScale,5,トロッコ：遺構の 大きさ（倍率。1〜10）
-trolleySiteHeading,0,トロッコ：遺構の むき（度。右回りが ＋。-180〜180）
-trolleyCourseWidthPct,70,トロッコ：コースの 横はば（遺構の 横はばの 何%。10〜100）
-trolleyCourseDepthPct,45,トロッコ：コースの おくゆき（遺構の おくゆきの 何%。10〜100）
-trolleyRailHeight,1.7,トロッコ：レールの 高さ（地面から。遺構モデル上の m。0.3〜4）
-trolleyArtifactHeight,1.5,トロッコ：出土品の 高さ（地面から。遺構モデル上の m。0〜4）
-trolleyArtifactScale,5,トロッコ：出土品の 大きさ（倍率。1〜10。遺構の 大きさを 変えても 変わらない）
-trolleyPanelScale,100,トロッコ：説明パネル・球の 大きさ（%。50〜200。遺構の 大きさを 変えても 変わらない）
-trolleyCoasterAmp,0.8,トロッコ：COASTER の 上下の はば（遺構モデル上の m。レールの 高さ−0.3 まで）
-trolleyShapeTrolley,3 2,トロッコ：TROLLEY の かたち（係数 2こ。スペースで 区切る）
-trolleyShapeCoaster,3 4 1 4 10 17,トロッコ：COASTER の かたち（係数 6こ。スペースで 区切る）
-trolleySpeedTrolley,0.5,トロッコ：TROLLEY の はじめの スピード（0.1〜2）
-trolleySpeedCoaster,1.5,トロッコ：COASTER の はじめの スピード（0.1〜2）
+trolleySiteScale,5,トロッコ：遺構の大きさ（倍率。1〜10）
+trolleySiteHeading,0,トロッコ：遺構のむき（度。右回りが＋。-180〜180）
+trolleyCourseWidthPct,70,トロッコ：コースの横はば（遺構の横はばの何%。10〜100）
+trolleyCourseDepthPct,45,トロッコ：コースのおくゆき（遺構のおくゆきの何%。10〜100）
+trolleyRailHeight,1.7,トロッコ：レールの高さ（地面から。遺構モデル上の m。0.3〜4）
+trolleyArtifactHeight,1.5,トロッコ：出土品の高さ（地面から。遺構モデル上の m。0〜4）
+trolleyArtifactScale,5,トロッコ：出土品の大きさ（倍率。1〜10。遺構の大きさを変えても変わらない）
+trolleyPanelScale,100,トロッコ：説明パネル・球の大きさ（%。50〜200。遺構の大きさを変えても変わらない）
+trolleyCoasterAmp,0.8,トロッコ：COASTER の上下のはば（遺構モデル上の m。レールの高さ−0.3 まで）
+trolleyShapeTrolley,3 2,トロッコ：TROLLEY のかたち（係数2こ。スペースで区切る）
+trolleyShapeCoaster,3 4 1 4 10 17,トロッコ：COASTER のかたち（係数6こ。スペースで区切る）
+trolleySpeedTrolley,0.5,トロッコ：TROLLEY のはじめのスピード（0.1〜2）
+trolleySpeedCoaster,1.5,トロッコ：COASTER のはじめのスピード（0.1〜2）

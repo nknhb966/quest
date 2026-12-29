@@ -1,15 +1,15 @@
 // 端末への保存（Service Worker）：index.html から登録される。
 //   art＝出土品モデル・CSV・画像（このアプリの所の画像・モデルも）／lib＝ライブラリ（lib と外部の予備）
-//   遺構モデル（site＝もとの GLB・軽量版の URL）は ここでは 保存しない（index.html が 軽く して 保存する）
+//   遺構モデル（site＝もとの GLB・軽量版の URL）はここでは保存しない（index.html が軽くして保存する）
 //   一度読んだファイルは端末に保存し、次からは端末のものを使う（app_config.csv・dig_spots.csv とページ本体は、つながる時はネットの最新を使う）
-//   保存場所の名前は index.html の storeCacheName と同じ（版の名前と フォルダで、同じサイトに置いた ほかの版・ほかの フォルダの アプリと分ける）
+//   保存場所の名前は index.html の storeCacheName と同じ（版の名前とフォルダで、同じサイトに置いたほかの版・ほかのフォルダのアプリと分ける）
 const Q = new URL(self.location.href).searchParams;
 const SITES = (Q.get("site") || "").split("|").filter(Boolean);
 const ART = (Q.get("art") || "").split("|").filter(Boolean);
-const FRESH = (Q.get("fresh") || "").split("|").filter(Boolean);   // つながる時は ネットの最新を使うファイル（URL）
+const FRESH = (Q.get("fresh") || "").split("|").filter(Boolean);   // つながる時はネットの最新を使うファイル（URL）
 const BASE = new URL("./", self.location.href).href;
 const CDN = ["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@"];
-const DIR = new URL(BASE).pathname.replace(/^\/+|\/+$/g, "");   // このアプリの フォルダ（同じサイトの ほかの フォルダに 置いた アプリと 分ける）
+const DIR = new URL(BASE).pathname.replace(/^\/+|\/+$/g, "");   // このアプリのフォルダ（同じサイトのほかのフォルダに置いたアプリと分ける）
 const NAME = c => "quest-" + "artifact-" + (DIR ? DIR + "|" : "") + c;
 
 function catOf(url) {
