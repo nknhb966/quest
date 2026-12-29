@@ -13,7 +13,7 @@ index.html は、まずここから読み込み、読めない時だけ外部の
             https://github.com/code4fukui/three.js （dev ブランチ）
             コミット dfbc04ba4c4b6d875e6df3c8b5d2af726df2b0d9（2026-05-14）
             https://code4fukui.github.io/three.js/ と同じもの
-  版      ：REVISION '166dev'（package.json の version は 0.165.0）
+  版      ：REVISION '166dev'（package.json の version は0.165.0）
   ファイル：build/three.module.js
             examples/jsm/exporters/GLTFExporter.js
             examples/jsm/webxr/VRButton.js
@@ -25,7 +25,7 @@ index.html は、まずここから読み込み、読めない時だけ外部の
   読み込み方（index.html の import map の所）：
     1) lib/three/ から読む
     2) 読めなかった時は、このタブで1回だけ自動で読み直し、外部（code4fukui.github.io）から読む
-    3) それでも読めない時は「よみこめませんでした」と「もういちど よみこむ」ボタンを出す
+    3) それでも読めない時は「よみこめませんでした」と「もういちどよみこむ」ボタンを出す
        （60秒たっても動き出さない時も、同じ案内を出す。あとから動き出したら消える）
 
 
@@ -41,7 +41,7 @@ index.html は、まずここから読み込み、読めない時だけ外部の
     1) lib/model-viewer/ から読む
     2) 読めなかった時は、外部（https://unpkg.com/@google/model-viewer@4.4.0/）の同じ版から読む
     3) それでも読めない時は「かんたんAR」だけ押せなくして、理由をボタンの下に出す
-       （「ARで あそぶ」は押せる。モデル画面の 3D の見本が出ないだけ）
+       （「ARであそぶ」は押せる。モデル画面の 3D の見本が出ないだけ）
 
   ※ model-viewer は、圧縮した 3D モデル（Draco・KTX2）を表示する時だけ、
     その部品を外部（www.gstatic.com）から読みます。このアプリが作るモデルは圧縮していません。
@@ -49,10 +49,10 @@ index.html は、まずここから読み込み、読めない時だけ外部の
 
 ■ もとから同じサーバーにあるもの（変えていない）
 ------------------------------------------------
-  js-aruco2 2.0.0（ぬりえ・カードの読み取り）：coloring/lib/（読めない時は jsdelivr の 2.0.0）
-            aruco.js・cv.js・dictionaries/ だけを 置いています（書き換えていない）。ライセンス：MIT（coloring/lib/LICENSE.txt）
-            LICENSE.txt の AForge.NET（LGPL-3.0）は posit2.js の 分で、このアプリは posit2.js を 使っていません
-  qrcode-generator 2.0.4（受け取りQR）：index.html の中に埋め込み（MIT。著作権表示は そのまま 残しています）
+  js-aruco2 2.0.0（ぬりえ・カードの読み取り）：coloring/lib/（読めない時は jsdelivr の2.0.0）
+            aruco.js・cv.js・dictionaries/ だけを置いています（書き換えていない）。ライセンス：MIT（coloring/lib/LICENSE.txt）
+            LICENSE.txt の AForge.NET（LGPL-3.0）は posit2.js の分で、このアプリは posit2.js を使っていません
+  qrcode-generator 2.0.4（受け取りQR）：index.html の中に埋め込み（MIT。著作権表示はそのまま残しています）
 
 
 ■ 端末への保存（sw.js）
@@ -65,12 +65,12 @@ index.html は、まずここから読み込み、読めない時だけ外部の
   その種類の「🔄 再読み込み」を押してから、「ページを読み込み直す」を押してください。
 
   lib や coloring のファイルを増やした時は、index.html の STORE_LIB_FILES にも書き足してください
-  （「💾 保存」ボタンで まとめて保存するファイルの一覧です）。
+  （「💾 保存」ボタンでまとめて保存するファイルの一覧です）。
 
   保存の名前（記録・設定・ぬりえ・端末に保存したファイル）は、index.html の SAVE_PREFIX を頭に付けます。
-  版の名前（統合版は なし・出土品のみの版は「artifact-」・恐竜のみの版は「dino-」）と、ページの フォルダの 名前を 付けるので、
-  同じサイトの 別の フォルダに 置いた アプリ（版ちがい・遺跡ちがい）は、記録や保存したデータが 分かれます。
-  （前の 版で フォルダの 名前を 付けずに 保存した データは、はじめて 開いた 時に 1回だけ 引きつぎます）
+  版の名前（統合版はなし・出土品のみの版は「artifact-」・恐竜のみの版は「dino-」）と、ページのフォルダの名前を付けるので、
+  同じサイトの別のフォルダに置いたアプリ（版ちがい・遺跡ちがい）は、記録や保存したデータが分かれます。
+  （前の版でフォルダの名前を付けずに保存したデータは、はじめて開いた時に1回だけ引きつぎます）
 
 
 ■ 3つの版（build.js）
@@ -91,8 +91,8 @@ index.html は、まずここから読み込み、読めない時だけ外部の
   ・model-viewer を替える時は lib/model-viewer/model-viewer.min.js を入れ替え、
     index.html の外部の URL の版（@4.4.0）も同じ版にしてください。
   ・ライセンスのファイル（LICENSE）は消さずに、一緒に置いておいてください。
-    メイン画面の いちばん下の「📄 ライセンス・権利」で、その ファイルを 読んで 全文を 出します。
-  ・部品（ライブラリ）を 増やした・替えた 時は、index.html の「ライセンス・権利」の 画面（licModal）にも 書き足してください。
+    メイン画面のいちばん下の「📄 ライセンス・権利」で、そのファイルを読んで全文を出します。
+  ・部品（ライブラリ）を増やした・替えた時は、index.html の「ライセンス・権利」の画面（licModal）にも書き足してください。
 
 
 止まった時の動きを試すには
