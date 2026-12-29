@@ -1,5 +1,6 @@
 // 端末への保存（Service Worker）：index.html から登録される。
-//   site＝遺構モデル／art＝出土品モデル・CSV・画像（このアプリの所の画像・モデルも）／lib＝ライブラリ（lib と外部の予備）
+//   art＝出土品モデル・CSV・画像（このアプリの所の画像・モデルも）／lib＝ライブラリ（lib と外部の予備）
+//   遺構モデル（site＝もとの GLB・軽量版の URL）は ここでは 保存しない（index.html が 軽く して 保存する）
 //   一度読んだファイルは端末に保存し、次からは端末のものを使う（app_config.csv・dig_spots.csv とページ本体は、つながる時はネットの最新を使う）
 //   保存場所の名前は index.html の storeCacheName と同じ（版の名前と フォルダで、同じサイトに置いた ほかの版・ほかの フォルダの アプリと分ける）
 const Q = new URL(self.location.href).searchParams;
@@ -12,7 +13,7 @@ const DIR = new URL(BASE).pathname.replace(/^\/+|\/+$/g, "");   // このアプ�
 const NAME = c => "quest-" + "artifact-" + (DIR ? DIR + "|" : "") + c;
 
 function catOf(url) {
-  if (SITES.includes(url)) return "site";
+  if (SITES.includes(url)) return null;
   if (FRESH.includes(url.split("?")[0]) || ART.some(b => url.startsWith(b))) return "art";
   if (url.startsWith(BASE)) {
     const p = url.slice(BASE.length).split("?")[0];
