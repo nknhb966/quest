@@ -515,7 +515,7 @@ textarea.grow{ resize:none; overflow:hidden; }
       <div class="dvTabs" id="dvTabs"><button data-t="spot">● 地点</button><button data-t="label">▭ 名札</button><button data-t="area">◆ 光る範囲</button><button data-t="panel">▬ カード</button><button data-t="sign">🪧 看板</button><button data-t="vp">▲ 視点</button></div>
       <div class="dvTools" id="dvTools">
         <select class="btn2" id="dvSel" aria-label="地点を選ぶ"></select>
-        <span data-tt="spot"><button class="btn2" id="dvAdd">＋地点を足す</button></span>
+        <span data-tt="spot"><button class="btn2" id="dvAdd">＋地点を足す</button><button class="btn2" id="dvDup">⧉ 複製</button><button class="btn2" id="dvUp" aria-label="前へ（No. を1つ小さく）">▲</button><button class="btn2" id="dvDown" aria-label="後ろへ（No. を1つ大きく）">▼</button><button class="btn2" id="dvDel">🗑 消す</button></span>
         <span data-tt="label"><button class="btn2" id="dvLabelAdd">＋名札を足す</button></span>
         <span data-tt="area"><button class="btn2" id="dvAreaDraw">◆ 多角形をかく</button><button class="btn2" id="dvAreaCircle">⭕ 円をかく</button><button class="btn2" id="dvAreaClr">範囲を消す</button></span>
         <span data-tt="panel"><button class="btn2" id="dvCardAuto">🃏 カードを自動で並べる</button></span>
@@ -532,7 +532,7 @@ textarea.grow{ resize:none; overflow:hidden; }
       <p class="small gmAttr" id="dvBgAttr" hidden>背景の地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）</p>
       <div class="tabBody" data-mt="spot label area panel">
         <div class="tabBody" data-mt="spot"><div class="tblWrap"><table class="tbl list" id="dvTbl"></table></div></div>
-        <div class="tabBody" data-mt="area"><div class="cfGrid" data-fields="areaHeight"></div></div>
+        <div class="tabBody" data-mt="area"><div class="cfGrid" data-fields="areaRadius areaHeight"></div></div>
         <div class="spForm" id="dvForm"></div>
       </div>
       <div class="tabBody" data-mt="sign">
@@ -652,6 +652,7 @@ labelSize,0.145,名札の文字の大きさ（m）
 sphereColorModel,#00ffff,出土品モデルのある地点の球の色
 sphereColorArea,#ffffff,出土品モデルのない地点の球の色
 areaColor,#ffcc33,範囲が光る色
+areaRadius,1,出土品の 3Dモデルも範囲（area）もない地点で光る円の半径（m。球がまん中）。area に circle とだけ書いた時もこの半径を使います
 areaHeight,1.2,光る範囲の壁の高さ（m）。底は地点ごとに area の y= で決められます（遺構面からの高さ。書かない時は遺構の地面から自動）
 anywhereScales,1 2 5 10 20,どこでも（?dev=1）で選べる大きさ（1/何）
 textureMax,,遺構（AR）と遺構表示の出土品の色の画像の大きさの上限（px）。大きい画像ははじめて読み込む時に小さくして保存する。空なら自動（スマートフォン2048・メモリの少ない端末1024・パソコン4096）
@@ -663,22 +664,22 @@ dataUrl,https://github.com/echizencity/opendata/tree/main/kokufu2023,出典の U
 <!-- 地点の既定値（ar_spots.csv が読めない時に使う。形は ar_spots.csv と同じ） -->
 <script type="text/csv" id="defSpots">
 no,name,title,model,modelY,x,y,z,image,panel,labels,area,desc
-1,区画溝,{区画|くかく}{溝|みぞ},,,0.5,0,1.5,image01.jpeg,2.5 0 0 270,0.5 0 1.9 270,poly -3.1 1.15 -3.1 2.65 2.7 2.25 2.7 0.75 y=-0.37,{国府|こくふ}{関連|かんれん}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}がある。{全景|ぜんけい}データは{掘|ほ}り{下|さ}げ{前|まえ}で、{掘|ほ}り{下|さ}げ{後|ご}はこのような{溝|みぞ}になる
-2,土師器,{土師器|はじき},model02.glb,,-1.8,0,2.2,,-1.6 0 -0.04 90,-1.8 0 1.8 90,,この{区画|くかく}{溝|みぞ}からは{土師器|はじき}のお{椀|わん}が{出土|しゅつど}している
-3,溝,{溝|みぞ},,,0.5,0,4.1,,2.5 0 0 270,0.5 0 4.3 270,poly -3.1 3.625 -3.1 4.375 2.7 4.375 2.7 3.625 y=-0.37,{東西|とうざい}に{走|はし}る{溝|みぞ}。{用途|ようと}は{不明|ふめい}
-4,緑釉陶器,{緑釉陶器|りょくゆうとうき}（{三足盤|さんそくばん}）,model04.glb,,-2.2,0,4.3,image04.jpeg,-1.2 0 -0.9 90,-2.2 0 3.8 90,,{盤|ばん}に{三|みっ}つの{足|あし}がついた{器種|きしゅ}。{愛知県|あいちけん}にある{猿投窯|さなげよう}で{作|つく}られたもの
-5,井戸,{井戸|いど},,,0.5,0,-0.5,,2.5 0 0 270,0.9 0 -0.5 270,,{近世|きんせい}{以降|いこう}の{井戸|いど}。{井戸|いど}{内|ない}は{水|みず}をくみ{上|あ}げる{際|さい}に{使用|しよう}されてた{鉄製|てつせい}の{筒|つつ}がある
-6,井戸,{井戸|いど},,,0,0,-3.3,,3 0 0 270,0 0 -2.8 270,,{江戸期|えどき}の{井戸|いど}。{木枠|きわく}が{残|のこ}っており{陶磁器|とうじき}や{越前焼|えちぜんやき}などの{遺物|いぶつ}が{出土|しゅつど}した
-7,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,,-0.5,0,2,,-2.9 0 -1.08 90,-0.5 0 2.8 270,,{楕円形|だえんけい}の{土坑|どこう}。{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
-8,土坑（中世）,{土坑|どこう}（{中世|ちゅうせい}）,,,-1.7,0,7.1,,-1.7 0 1.26 90,-2.1 0 7.1 90,,ここからは{土師器|はじき}（{赤|あか}い{皿|さら}のこと）が{重|かさ}なって{出土|しゅつど}している
-9,土師器,{灯明皿|とうみょうざら}（{土師器|はじき}）,model09.glb,,-1.8,0,6.5,,-1.6 0 0.62 90,-2 0 6.1 90,,{土師皿|はじざら}。{皿|さら}の{縁|ふち}に{炭化物|たんかぶつ}が{付着|ふちゃく}しており、{灯明皿|とうみょうざら}として{使|つか}われていたものと{思|おも}われる
-10,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,,-3.1,0,-7.1,,-0.3 0 -1.02 90,-2.9 0 -7.6 90,,{調査区|ちょうさく}{北西|ほくせい}{隅|ぐう}に{位置|いち}している{土坑|どこう}。{残存率|ざんぞんりつ}の{高|たか}い{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
-11,須恵器,{須恵器|すえき}（{杯身|つきみ}・{杯蓋|つきぶた}）,model11.glb,,-2.7,0,-6.9,,-0.7 0 0.02 90,-2.7 0 -7.25 90,,1200{度|ど}の{高温|こうおん}で{焼成|しょうせい}して{作|つく}られた{器|うつわ}。{高台|こうだい}のつかない{杯身|つきみ}と、つまみのある{杯蓋|つきぶた}がほぼ{完形|かんけい}の{状態|じょうたい}で{出土|しゅつど}した
-12,土師器,{土師器|はじき}（{暗文|あんもん}{土器|どき}）,model12.glb,,-2.45,0,-6.65,image12.jpeg,-0.95 0 1.01 90,-2.45 0 -7 90,,{内外面|ないがいめん}をヘラで{磨|みが}いている{土師器|はじき}。{金属器|きんぞくき}を{模|も}しているもの
-13,柱穴（平安時代）,{柱穴|ちゅうけつ}（{平安|へいあん}{時代|じだい}）,,,-1.45,-0.15,5.2,,-1.95 0 -0.56 90,-1.35 -0.15 4.5 90,,{須恵器|すえき}の{蓋|ふた}が{完形|かんけい}で{出土|しゅつど}した{柱穴|ちゅうけつ}。{須恵器|すえき}の{年代|ねんだい}から、{平安|へいあん}{時代|じだい}の{柱穴|ちゅうけつ}と{思|おも}われる
-14,須恵器,{須恵器|すえき}（{蓋|ふた}）,model14.glb,,-1.45,0,5.2,,-1.95 0 0.68 90,-1.55 0 4.8 90,,{白色|はくしょく}の{須恵器|すえき}。{通常|つうじょう}より{焼|や}きが{甘|あま}かったため、{灰色|はいいろ}ではなく{白色|はくしょく}に{仕上|しあ}がっている。{完形|かんけい}で{出土|しゅつど}
-15,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,,2.1,0,-6.1,image15.jpeg,0.9 0 0 270,-0.2 0 -6.9 270|-2.9 0 -5.4 90|2.1 0 -6.4 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
-16,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,,0.8,0,7.6,image16.jpeg,2.2 0 0 270,0.8 0 7.3 270,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
+1,区画溝,{区画|くかく}{溝|みぞ},,,0.5,0,1.5,image01.jpeg,2.5 0 0 270,0.5 0 1.9,poly -3.1 1.15 -3.1 2.65 2.7 2.25 2.7 0.75 y=-0.37,{国府|こくふ}{関連|かんれん}{施設|しせつ}の{区画|くかく}{溝|みぞ}の{可能性|かのうせい}がある。{全景|ぜんけい}データは{掘|ほ}り{下|さ}げ{前|まえ}で、{掘|ほ}り{下|さ}げ{後|ご}はこのような{溝|みぞ}になる
+2,土師器,{土師器|はじき},model02.glb,,-1.8,0,2.2,,-1.6 0 -0.04 90,-1.8 0 1.8,,この{区画|くかく}{溝|みぞ}からは{土師器|はじき}のお{椀|わん}が{出土|しゅつど}している
+3,溝,{溝|みぞ},,,0.5,0,4.1,,2.5 0 0 270,0.5 0 4.3,poly -3.1 3.625 -3.1 4.375 2.7 4.375 2.7 3.625 y=-0.37,{東西|とうざい}に{走|はし}る{溝|みぞ}。{用途|ようと}は{不明|ふめい}
+4,緑釉陶器,{緑釉陶器|りょくゆうとうき}（{三足盤|さんそくばん}）,model04.glb,,-2.2,0,4.3,image04.jpeg,-1.2 0 -0.9 90,-2.2 0 3.8,,{盤|ばん}に{三|みっ}つの{足|あし}がついた{器種|きしゅ}。{愛知県|あいちけん}にある{猿投窯|さなげよう}で{作|つく}られたもの
+5,井戸,{井戸|いど},,,0.5,0,-0.5,,2.5 0 0 270,0.9 0 -0.5,,{近世|きんせい}{以降|いこう}の{井戸|いど}。{井戸|いど}{内|ない}は{水|みず}をくみ{上|あ}げる{際|さい}に{使用|しよう}されてた{鉄製|てつせい}の{筒|つつ}がある
+6,井戸,{井戸|いど},,,0,0,-3.3,,3 0 0 270,0 0 -2.8,,{江戸期|えどき}の{井戸|いど}。{木枠|きわく}が{残|のこ}っており{陶磁器|とうじき}や{越前焼|えちぜんやき}などの{遺物|いぶつ}が{出土|しゅつど}した
+7,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,,-0.5,0,2,,-2.9 0 -1.08 90,-0.5 0 2.8,,{楕円形|だえんけい}の{土坑|どこう}。{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
+8,土坑（中世）,{土坑|どこう}（{中世|ちゅうせい}）,,,-1.7,0,7.1,,-1.7 0 1.26 90,-2.1 0 7.1,,ここからは{土師器|はじき}（{赤|あか}い{皿|さら}のこと）が{重|かさ}なって{出土|しゅつど}している
+9,土師器,{灯明皿|とうみょうざら}（{土師器|はじき}）,model09.glb,,-1.8,0,6.5,,-1.6 0 0.62 90,-2 0 6.1,,{土師皿|はじざら}。{皿|さら}の{縁|ふち}に{炭化物|たんかぶつ}が{付着|ふちゃく}しており、{灯明皿|とうみょうざら}として{使|つか}われていたものと{思|おも}われる
+10,土坑（平安時代）,{土坑|どこう}（{平安|へいあん}{時代|じだい}）,,,-3.1,0,-7.1,,-0.3 0 -1.02 90,-2.9 0 -7.6,,{調査区|ちょうさく}{北西|ほくせい}{隅|ぐう}に{位置|いち}している{土坑|どこう}。{残存率|ざんぞんりつ}の{高|たか}い{須恵器|すえき}や{土師器|はじき}が{出土|しゅつど}している
+11,須恵器,{須恵器|すえき}（{杯身|つきみ}・{杯蓋|つきぶた}）,model11.glb,,-2.7,0,-6.9,,-0.7 0 0.02 90,-2.7 0 -7.25,,1200{度|ど}の{高温|こうおん}で{焼成|しょうせい}して{作|つく}られた{器|うつわ}。{高台|こうだい}のつかない{杯身|つきみ}と、つまみのある{杯蓋|つきぶた}がほぼ{完形|かんけい}の{状態|じょうたい}で{出土|しゅつど}した
+12,土師器,{土師器|はじき}（{暗文|あんもん}{土器|どき}）,model12.glb,,-2.45,0,-6.65,image12.jpeg,-0.95 0 1.01 90,-2.45 0 -7,,{内外面|ないがいめん}をヘラで{磨|みが}いている{土師器|はじき}。{金属器|きんぞくき}を{模|も}しているもの
+13,柱穴（平安時代）,{柱穴|ちゅうけつ}（{平安|へいあん}{時代|じだい}）,,,-1.45,-0.15,5.2,,-1.95 0 -0.56 90,-1.35 -0.15 4.5,,{須恵器|すえき}の{蓋|ふた}が{完形|かんけい}で{出土|しゅつど}した{柱穴|ちゅうけつ}。{須恵器|すえき}の{年代|ねんだい}から、{平安|へいあん}{時代|じだい}の{柱穴|ちゅうけつ}と{思|おも}われる
+14,須恵器,{須恵器|すえき}（{蓋|ふた}）,model14.glb,,-1.45,0,5.2,,-1.95 0 0.68 90,-1.55 0 4.8,,{白色|はくしょく}の{須恵器|すえき}。{通常|つうじょう}より{焼|や}きが{甘|あま}かったため、{灰色|はいいろ}ではなく{白色|はくしょく}に{仕上|しあ}がっている。{完形|かんけい}で{出土|しゅつど}
+15,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,,2.1,0,-6.1,image15.jpeg,0.9 0 0 270,-0.2 0 -6.9|-2.9 0 -5.4|2.1 0 -6.4,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
+16,柱穴,{小|ちい}さな{穴|あな}はすべて{柱穴扱|ちゅうけつあつか}い,,,0.8,0,7.6,image16.jpeg,2.2 0 0 270,0.8 0 7.3,,{柱穴|ちゅうけつ}とは、{柱|はしら}を{立|た}てるための{穴|あな}
 </script>
 
 <script>/* three.js の読み込み先（import map）
@@ -788,15 +789,17 @@ function spotsFromCsv(txt){
     const h=t[0].map(v=>v.trim().toLowerCase());
     for(const k of ["no","x","y","z"]) if(h.indexOf(k)<0) throw new Error("1行目に "+k+" の列がありません");
     const rows=t.slice(1).map(r=>{ const o={}; SPOT_COLS.forEach(k=>{ const i=h.indexOf(k.toLowerCase()); o[k]= i<0 ? "" : String(r[i]==null?"":r[i]).trim(); }); return o; }).filter(o=>o.no!=="");
+    rows.forEach(o=>{ o.labels=labelsNorm(o.labels); });
     return h.includes("modely") ? rows : spotsFix(rows);
 }
+function labelsNorm(v){ return String(v||"").split("|").map(t=>{ const L=vecN(t,3); return L ? L.map(n=>String(+n)).join(" ") : t.trim(); }).filter(Boolean).join("|"); }   // 名札：x y z だけにする（前の書き方の4つめ＝向きは消す）
 /* modelY の列がない書き方（球と名札の y は立つ所＝掘る前の地面からの高さ、カードの y は球からカードのまん中までのずらし）を、
  *   今の書き方（球・名札・カードの y は面からの差。面は遺構面から測る）に直す。その書き方の CSV や、端末に残った値を読む時に使う */
 function spotsFix(rows){
     const H=hPlanes(), ps=cn("panelSize",1.5), dep=cn("surfaceDepth",0), r2=v=>String(Math.round(v*100)/100);
     rows.forEach(o=>{
         const y=num(o.y,0.8)+dep; o.y=r2(y-H.sphere);   // y：遺構面からの高さ
-        o.labels=String(o.labels||"").split("|").map(t=>{ const L=vec4(t); if(!L) return t.trim(); L[1]+=dep-H.sphere; return L.map(r2).join(" "); }).filter(Boolean).join("|");
+        o.labels=String(o.labels||"").split("|").map(t=>{ const L=vecN(t,3); if(!L) return t.trim(); L[1]+=dep-H.sphere; return L.map(r2).join(" "); }).filter(Boolean).join("|");
         const P=vec4(o.panel); if(P){ P[1]=y+P[1]-ps/2-H.card; o.panel=P.map(r2).join(" "); }
         o.modelY="";
     });
@@ -804,7 +807,7 @@ function spotsFix(rows){
 }
 function spotsToCsv(rows){ return "\ufeff"+[SPOT_COLS.join(",")].concat(rows.map(o=>SPOT_COLS.map(k=>csvCell(o[k])).join(","))).join("\r\n")+"\r\n"; }
 /* 光る範囲（ar_spots.csv の area）：
- *   "circle 半径"（球がまん中の円）／"poly x z x z …"（角の位置）。
+ *   "circle 半径"（球がまん中の円。半径を書かない時は areaRadius）／"poly x z x z …"（角の位置）。空で出土品 3Dモデルもない地点は、spotDerive で半径 areaRadius の円にする。
  *   後ろに "y=高さ" を書くと、光の壁の底の高さ（遺構面からの高さ）。書かない時は遺構の地面から自動で決める。
  *   → { type:"circle", r, y }／{ type:"poly", pts, y }（y は書いていない時 null）。空 → null。形が違う時は Error */
 function areaParse(s){
@@ -813,7 +816,7 @@ function areaParse(s){
     if(!t.length){ if(y!=null) throw new Error("y= の前に circle か poly を書きます"); return null; }
     const kind=t[0].toLowerCase(), n=t.slice(1).map(Number);
     if(n.some(v=>!Number.isFinite(v))) throw new Error("数字ではない所があります");
-    if(kind==="circle"){ if(n.length!==1 || !(n[0]>0)) throw new Error("circle のあとは半径（m）を1つ"); return { type:"circle", r:n[0], y }; }
+    if(kind==="circle"){ if(n.length>1 || (n.length && !(n[0]>0))) throw new Error("circle のあとは半径（m）を1つ（書かない時は areaRadius）"); return { type:"circle", r:n.length ? n[0] : null, y }; }
     if(kind==="poly"){ if(n.length<6 || n.length%2) throw new Error("poly のあとは角の x z を3つ以上"); const pts=[]; for(let i=0;i<n.length;i+=2) pts.push([n[i], n[i+1]]); return { type:"poly", pts, y }; }
     throw new Error("circle か poly で書いてください");
 }
@@ -821,7 +824,7 @@ const r3=v=>String(+(+v).toFixed(3));
 function areaStr(a){
     if(!a) return "";
     const y=a.y!=null ? " y="+r3(a.y) : "";
-    return a.type==="circle" ? "circle "+r3(a.r)+y : "poly "+a.pts.map(p=>r3(p[0])+" "+r3(p[1])).join(" ")+y;
+    return a.type==="circle" ? "circle"+(a.autoR || a.r==null ? "" : " "+r3(a.r))+y : "poly "+a.pts.map(p=>r3(p[0])+" "+r3(p[1])).join(" ")+y;
 }
 function areaSet(o, a){   // 地点の範囲の形を変える（底の高さ y はそのまま）
     let old=null; try{ old=areaParse(o.area); }catch(_){ }
@@ -843,11 +846,14 @@ function rubyHtml(s){   // {漢字|よみ} → 画面の文字のふりがな（
 function vec4(s){ const v=vecN(s,4); if(v) return v; const w=vecN(s,3); return w ? [w[0],w[1],w[2],0] : null; }
 /* 高さの面（m。遺構面から測る）：球のまん中（名札も）・出土品の底・説明カードの下の端 */
 function hPlanes(){ return { sphere:cn("sphereHeight",0.8), model:cn("modelHeight",1.13), card:cn("cardHeight",1.25) }; }
-/* 地点の行 → 使う値。pos・labels の y は遺構面からの高さ（面＋差）に直す。panel は CSV のまま（x z は球から、y はカードの面からの差）。
+/* 地点の行 → 使う値。pos・labels の y は遺構面からの高さ（面＋差）に直す。labels は x y z（4つめの向きが書いてあっても使わない）。panel は CSV のまま（x z は球から、y はカードの面からの差）。
  *   modelY＝出土品の底の高さ、cardY＝カードの下の端の高さ（遺構面から） */
-function spotDerive(o){
+function spotDerive(o){   // 出土品 3Dモデルも範囲もない地点は、球がまん中の半径 areaRadius の円が光る（auto）
     let area=null; try{ area=areaParse(o.area); }catch(_){ area=null; }
-    const H=hPlanes(), panel=vec4(o.panel), labels=String(o.labels||"").split("|").map(vec4).filter(Boolean);
+    const R=Math.max(0.05, cn("areaRadius", 1));
+    if(area && area.type==="circle" && area.r==null){ area.r=R; area.autoR=true; }
+    if(!area && !o.model) area={ type:"circle", r:R, y:null, auto:true, autoR:true };
+    const H=hPlanes(), panel=vec4(o.panel), labels=String(o.labels||"").split("|").map(t=>vecN(t,3)).filter(Boolean);
     labels.forEach(L=>{ L[1]+=H.sphere; });
     return { no:parseInt(o.no,10), name:o.name||"", title:o.title||o.name||"", model:o.model ? dataUrl(o.model) : "", image:o.image ? dataUrl(o.image) : "",
              pos:[num(o.x,0), H.sphere+num(o.y,0), num(o.z,0)], panel, labels, area, desc:o.desc||"",
@@ -1158,7 +1164,7 @@ function haloTex(){
 }
 /* 遺構の中の向き：地図の上＝遺構の中の -z、右＝+x。向き（度）は地図の上＝0・右＝90の右回り（方位と同じ回り方） */
 function faceVec(h){ return [Math.sin(h*RAD), -Math.cos(h*RAD)]; }   // 向き → 遺構の中の x z の向き
-function faceRot(h){ return (180-h)*RAD; }   // 名札・カードの向き（表の面が向く方向）→ 回す角度（回す前の表の面は +z）
+function faceRot(h){ return (180-h)*RAD; }   // カードの向き（表の面が向く方向）→ 回す角度（回す前の表の面は +z）
 /* スタート地点（看板の前。遺構の中の x z）と看板を向く方向（startDir）から、
  * スタート地点に立ってその方向を向いた時の遺構の置き方を決める（向いている方向がこの 3D の -z）。
  * この入れ物の y＝0が立つ所（AR では掘る前の地面）で、視点の高さはここから測る。
@@ -1202,7 +1208,7 @@ function buildSpots(){
     SP.forEach(s=>{ if(keep.has(s.d.no)) setShown(s, true, true); });
     cardsPrune();
 }
-function labelMesh(text){   // 名札：地面と平行に置く文字（回す前は、文字の上が -z で +x の方へ読み、文字の下側（読む人のいる方）が +z）
+function labelMesh(text){   // 名札：立てた文字の板（表は +z。毎回見る人の方へ回す）
     const em=cn("labelSize",0.145), fs=96, pad=14;
     const c=document.createElement("canvas"); let x=c.getContext("2d"); x.font="700 "+fs+"px "+FONT;
     const w=Math.ceil(x.measureText(text).width)+pad*2; c.width=Math.max(8,w); c.height=fs+pad*2;
@@ -1211,19 +1217,26 @@ function labelMesh(text){   // 名札：地面と平行に置く文字（回す�
     x.fillStyle="#fff"; x.fillText(text, c.width/2, c.height/2+fs*0.04);
     const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tex.userData.own=true;
     const mw=em*c.width/fs, mh=em*c.height/fs;
-    const geo=new THREE.PlaneGeometry(mw, mh); geo.rotateX(-Math.PI/2);
+    const geo=new THREE.PlaneGeometry(mw, mh);
     const m=new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, side:THREE.DoubleSide }));
     m.userData.w=mw; m.userData.h=mh; m.renderOrder=3; return m;
+}
+const _lq=new THREE.Quaternion(), _cq=new THREE.Quaternion();
+function labelsFace(){   // 名札をいつも見る人（カメラ）の方へ向ける
+    if(!labelsGroup.children.length) return;
+    (renderer.xr.isPresenting ? renderer.xr.getCamera() : camera).getWorldQuaternion(_cq);
+    labelsGroup.getWorldQuaternion(_lq); _lq.invert().multiply(_cq);
+    for(const m of labelsGroup.children) m.quaternion.copy(_lq);
 }
 function buildLabels(){
     while(labelsGroup.children.length){ const o=labelsGroup.children[0]; labelsGroup.remove(o); disposeTree(o); }
     for(const s of SP){ s.links=[];
         s.d.labels.forEach((L, i)=>{ if(!s.d.name) return;
-            const m=labelMesh(s.d.name); m.position.set(L[0], L[1], L[2]); m.rotation.y=faceRot(L[3]); labelsGroup.add(m);
+            const m=labelMesh(s.d.name); m.position.set(L[0], L[1], L[2]); labelsGroup.add(m);
             if(s.d.model && i===0){   // 出土品のある地点の名札：点滅して、押すと遺構表示でその出土品を開く
-                const geo=new THREE.PlaneGeometry(m.userData.w*0.9, m.userData.h*0.75); geo.rotateX(-Math.PI/2);
+                const geo=new THREE.PlaneGeometry(m.userData.w*0.9, m.userData.h*0.75);
                 const lk=new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide }));
-                lk.position.y=-0.003; lk.userData.link=s; m.add(lk); s.links.push(lk);
+                lk.position.z=-0.003; lk.userData.link=s; m.add(lk); s.links.push(lk);
             }
         });
     }
@@ -1521,7 +1534,7 @@ function cardAreaArt(d){   // 遺構を真上から見た絵（地図と同じ�
     else { const p=P(d.pos[0], d.pos[2]); x.lineWidth=6; x.strokeStyle=col; x.beginPath(); x.arc(p[0], p[1], W*0.08, 0, Math.PI*2); x.stroke(); }
     return cv;
 }
-function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, areaStr(d.area), d.pos, CFG.cardLabel, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
+function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, d.area, d.pos, CFG.cardLabel, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
 function cardTex(s){   // その地点のカード（同じ中身なら作った物を使う）
     const d=s.d, sig=cardSig(d); let t=CARDS.get(sig);
     if(t) return t;
@@ -2040,6 +2053,7 @@ renderer.setAnimationLoop((t, frame)=>{
         if(s.area) areaTick(s.area, now);
         for(const l of s.links) l.material.opacity=blink;
     }
+    labelsFace();
     sparkTick(dt, now);
     renderer.render(scene, camera);
 });
@@ -2277,7 +2291,7 @@ async function loadSpotsFile(){
 }
 function spotsUse(){
     const loc=DEV ? lsGet("spots") : null;
-    if(loc && Array.isArray(loc)){ const old=loc.some(o=>!("modelY" in o)); SPOT_ROWS=loc.map(o=>Object.assign(Object.fromEntries(SPOT_COLS.map(k=>[k,""])), o)); if(old) spotsFix(SPOT_ROWS); SPOTS_SRC="この端末で直した値"; }
+    if(loc && Array.isArray(loc)){ const old=loc.some(o=>!("modelY" in o)); SPOT_ROWS=loc.map(o=>Object.assign(Object.fromEntries(SPOT_COLS.map(k=>[k,""])), o, { labels:labelsNorm(o.labels) })); if(old) spotsFix(SPOT_ROWS); SPOTS_SRC="この端末で直した値"; }
     else if(SPOTS_FILE){ SPOT_ROWS=SPOTS_FILE.map(o=>Object.assign({}, o)); SPOTS_SRC=String(CFG.spotsCsv); }
     else { SPOT_ROWS=spotsFromCsv($("defSpots").textContent); SPOTS_SRC="index.html の中の値"; }
 }
@@ -2563,9 +2577,21 @@ function devInit(){
     $("dvVpAdd").onclick=()=>{ const v=DV.view||{ x:0, z:0 }; VPS.push({ kind:"side", p:new THREE.Vector3(+rd2(v.x), 0, +rd2(v.z)), label:"" }); devVpsSave(); };
     $("dvAdd").onclick=()=>{
         const no=SPOT_ROWS.reduce((m,o)=>Math.max(m, parseInt(o.no,10)||0), 0)+1, v=DV.view||{ x:0, z:0 }, x=+rd2(v.x), z=+rd2(v.z);   // 地図のまん中に足す
-        const r=Object.fromEntries(SPOT_COLS.map(k=>[k,""])); Object.assign(r, { no:String(no), name:"地点"+no, x:String(x), y:"0", z:String(z), panel:"1 0 0 270", labels:x+" 0 "+rd2(z+0.4)+" 270" });   // 高さは面のまま（差0）
+        const r=Object.fromEntries(SPOT_COLS.map(k=>[k,""])); Object.assign(r, { no:String(no), name:"地点"+no, x:String(x), y:"0", z:String(z), panel:"1 0 0 270", labels:x+" 0 "+rd2(z+0.4) });   // 高さは面のまま（差0）
         SPOT_ROWS.push(r); DV.sel=SPOT_ROWS.length-1; devSaveSpots(); devRebuild(); devSelOpts();
     };
+    const spotDone=i=>{ SPOT_ROWS.forEach((o, j)=>{ o.no=String(j+1); }); DV.sel=Math.max(0, Math.min(i, SPOT_ROWS.length-1)); devSaveSpots(); devRebuild(); devSelOpts(); };   // No. を1から順につけ直す
+    $("dvDup").onclick=()=>{   // 選んだ地点を、0.5m右（+x）にずらして複製する（名札・多角形の範囲も一緒にずらす。カードは球からのずらしなのでそのまま）
+        const o=SPOT_ROWS[DV.sel]; if(!o) return; const c=Object.assign({}, o), dx=0.5, sh=v=>rd2(num(v,0)+dx);
+        c.x=sh(c.x); c.labels=devLabels(c).map(t=>{ const L=vecN(t,3); return L ? [L[0]+dx, L[1], L[2]].map(rd2).join(" ") : t; }).join("|");
+        let a=null; try{ a=areaParse(c.area); }catch(_){ } if(a && a.type==="poly"){ a.pts=a.pts.map(q=>[+rd2(q[0]+dx), q[1]]); c.area=areaStr(a); }
+        SPOT_ROWS.splice(DV.sel+1, 0, c); spotDone(DV.sel+1); toast("No."+(DV.sel+1)+" に複製しました");
+    };
+    const spotMove=d=>{ const i=DV.sel, j=i+d; if(!SPOT_ROWS[i] || !SPOT_ROWS[j]) return; [SPOT_ROWS[i], SPOT_ROWS[j]]=[SPOT_ROWS[j], SPOT_ROWS[i]]; spotDone(j); };
+    $("dvUp").onclick=()=>spotMove(-1); $("dvDown").onclick=()=>spotMove(1);
+    $("dvDel").onclick=()=>{ const o=SPOT_ROWS[DV.sel]; if(!o) return;
+        if(!confirm("No."+o.no+"「"+(o.name||"名前なし")+"」を消しますか？（後ろの No. は1つずつ小さくなります。上の帯の ↶ で戻せます）")) return;
+        SPOT_ROWS.splice(DV.sel, 1); spotDone(DV.sel); };
     $("dvReload").onclick=$("dvReload1").onclick=()=>location.reload();
     $("dvSpotsDl").onclick=()=>devExport("spots");
     $("dvSpotsUp").onclick=()=>$("dvSpotsFile").click();
@@ -2605,8 +2631,8 @@ function devOpen(){
 }
 /* ④ 地図で置くのタブ：drag＝動かせる印・sp＝スマートフォンで開く入力欄のタブ */
 const DV_TABS={
-    spot:{ drag:["sphere"], sp:"base", hint:"● 球をドラッグして地点を動かします。一覧か地図の球を押して地点を選びます。" },
-    label:{ drag:["label","labelRot"], sp:"card", hint:"▭ 名札をドラッグして動かし、選んだ名札の ○ で向きを回します。● 球を押すと地点を選べます。" },
+    spot:{ drag:["sphere"], sp:"base", hint:"● 球をドラッグして地点を動かします。一覧か地図の球を押して地点を選びます。選んだ地点は ⧉ で複製、▲▼ で順番の入れかえ、🗑 で消せます（No. は1から順につけ直します）。" },
+    label:{ drag:["label"], sp:"card", hint:"▭ 名札をドラッグして動かします（名札はいつも見る人の方を向きます）。● 球を押すと地点を選べます。" },
     area:{ drag:["vert","circ"], sp:"area", hint:"選んだ地点の光る範囲をかきます。◆ 角や ○（円の半径）をドラッグで直せます。● 球を押すと地点を選べます。" },
     panel:{ drag:["panel","panelRot"], sp:"card", hint:"▬ カードをドラッグして動かし、選んだカードの ○ で向きを回します。● 球を押すと地点を選べます。" },
     sign:{ drag:["start","sign","startDir"], hint:"📷 スタート地点と 🪧 看板をドラッグで動かし、矢印の先の ● で看板を向く方向を回します。" },
@@ -2639,7 +2665,7 @@ const CF_NAME={ siteUrl:"遺構の GLB", siteLiteUrl:"遺構の軽量版 GLB", s
     lat:"中心の緯度", lng:"中心の経度", latRange:"南北のはば（±度）", lngRange:"東西のはば（±度）", siteGeo:"遺構の基準点と方位",
     siteTitle:"タイトル", subtitle:"サブタイトル", overviewDesc:"概要の説明", overviewImage:"概要の画像", overviewUrl:"「詳細を見る」のリンク先",
     cardLabel:"カードの左上の文字", panelSize:"カードの高さ（m）", labelSize:"名札の文字の大きさ（m）",
-    sphereColorModel:"球の色（出土品あり）", sphereColorArea:"球の色（光る範囲）", areaColor:"範囲が光る色", areaHeight:"光の壁の高さ（m）",
+    sphereColorModel:"球の色（出土品あり）", sphereColorArea:"球の色（光る範囲）", areaColor:"範囲が光る色", areaRadius:"自動の円の半径（m）", areaHeight:"光の壁の高さ（m）",
     dataCredit:"出典", dataLicense:"ライセンス", dataUrl:"出典の URL", cameraFov:"カメラの画角（度）", anywhereScales:"どこでもの縮尺（1/何）" };
 const CF_MEMO={ "sitePos:1":"遺構モデルだけを上下させる量（m。sitePos の y）。遺構モデルのいちばん広い平らな面が遺構面（0m）に来るように合わせます。球・名札・説明カードなどは動きません。横からの絵の遺構と灰色の線（遺構の基準）が動きます。「📏 遺構面を線に合わせる」でも決められます。" };   // 一部だけの欄の説明
 const CF_VEC={ sitePos:["x","y","z"] }, CF_COLOR={ sphereColorModel:"#00ffff", sphereColorArea:"#ffffff", areaColor:"#ffcc33" }, CF_AREA=["overviewDesc"], CF_WIDE=["siteUrl","siteLiteUrl","sitePos","dataBase","siteGeo","overviewDesc","overviewImage","overviewUrl","dataUrl"];
@@ -2679,7 +2705,7 @@ function devOvPv(over){   // ⑤の見え方：はじめの画面の上の部分
 }
 const PV_ART={ key:"", art:null };
 function cardPvImage(o){   // 打っている途中の値で作るカード（絵は同じ地点なら作った物を使う）
-    const d=spotDerive(o), img=d.image && ASSETS.img.get(d.image), key=JSON.stringify([d.no, d.model, d.image, areaStr(d.area), d.pos]);
+    const d=spotDerive(o), img=d.image && ASSETS.img.get(d.image), key=JSON.stringify([d.no, d.model, d.image, d.area, d.pos]);
     let art=img;
     if(!art){
         if(PV_ART.key!==key){ if(PV_ART.art) PV_ART.art.width=PV_ART.art.height=0; PV_ART.key=key; PV_ART.art=null; try{ PV_ART.art=d.model ? cardModelArt(d) : cardAreaArt(d); }catch(e){ console.warn("card art", d.no, e); } }
@@ -2689,7 +2715,7 @@ function cardPvImage(o){   // 打っている途中の値で作るカード（�
 }
 function pvDraw(c, im, big){ const w=big ? 680 : 300, h=Math.round(w*im.height/im.width); c.width=w; c.height=h; const x=c.getContext("2d"); x.imageSmoothingQuality="high"; x.drawImage(im, 0, 0, w, h); }
 /* －＋ボタン：押すと刻みの分だけ動く。押し続けると続けて動き、はなした時に反映する */
-const CF_STEP={ siteHeading:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"], surfaceDepth:[[0.01, 0.1, 0.5], 2, "m"], qrHeight:[[0.01, 0.1, 0.5], 2, "m"], heightAdjust:[[0.01, 0.1, 0.5], 2, "m"], sphereHeight:[[0.01, 0.1, 0.5], 2, "m"], modelHeight:[[0.01, 0.1, 0.5], 2, "m"], cardHeight:[[0.01, 0.1, 0.5], 2, "m"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
+const CF_STEP={ siteHeading:[[0.5, 1, 5], 1, "°"], sitePos:[[0.01, 0.1, 0.5], 2, "m"], siteScale:[[0.005, 0.01, 0.1], 3, "倍"], surfaceDepth:[[0.01, 0.1, 0.5], 2, "m"], qrHeight:[[0.01, 0.1, 0.5], 2, "m"], heightAdjust:[[0.01, 0.1, 0.5], 2, "m"], sphereHeight:[[0.01, 0.1, 0.5], 2, "m"], modelHeight:[[0.01, 0.1, 0.5], 2, "m"], cardHeight:[[0.01, 0.1, 0.5], 2, "m"], areaRadius:[[0.05, 0.1, 0.5], 2, "m"] };   // 刻み（細かく・ふつう・大きく）・小数点以下のけた・単位
 function pmStep(btn){
     const el=btn.parentNode.querySelector("[data-cf]"), k=el.dataset.cf, st=CF_STEP[k], d=st[0][DV.step]*(+btn.dataset.pm);
     const cur=parseFloat(el.value), v=+((Number.isFinite(cur) ? cur : (k==="siteScale" ? 1 : 0))+d).toFixed(st[1]);
@@ -2978,6 +3004,7 @@ function devCompLoop(){
     setTimeout(devCompLoop, 300);
 }
 function devSelOpts(){ const s=$("dvSel"); s.innerHTML=""; SPOT_ROWS.forEach((o,i)=>{ const op=document.createElement("option"); op.value=i; op.textContent=o.no+"．"+(o.name||"（名前なし）"); s.appendChild(op); }); DV.sel=Math.min(DV.sel, Math.max(0, SPOT_ROWS.length-1)); s.value=DV.sel; }
+function devSpotBtns(){ const n=SPOT_ROWS.length; $("dvDup").disabled=$("dvDel").disabled=!n; $("dvUp").disabled=!n || DV.sel<=0; $("dvDown").disabled=!n || DV.sel>=n-1; }   // ④の地点のボタン（▲▼は端では押せない）
 function devAreaBtn(){
     $("dvAreaDraw").textContent=DV.draw ? "✓ 多角形をかき終わる" : "◆ 多角形をかく"; $("dvAreaDraw").classList.toggle("on", DV.draw);
     $("dvAreaCircle").textContent=DV.circ ? "✕ 円をかくのをやめる" : "⭕ 円をかく"; $("dvAreaCircle").classList.toggle("on", DV.circ);
@@ -2988,7 +3015,7 @@ function devAreaFinish(){ const o=SPOT_ROWS[DV.sel]; if(o && DV.drawPts && DV.dr
 function devLabels(o){ return String(o.labels||"").split("|").map(t=>t.trim()).filter(Boolean); }
 function devLabelAdd(){
     const o=SPOT_ROWS[DV.sel]; if(!o) return;
-    const d=spotDerive(o), L=devLabels(o); L.push([d.pos[0], num(o.y,0), d.pos[2]+0.4, 270].map(rd2).join(" ")); o.labels=L.join("|");   // 高さは球と同じ差
+    const d=spotDerive(o), L=devLabels(o); L.push([d.pos[0], num(o.y,0), d.pos[2]+0.4].map(rd2).join(" ")); o.labels=L.join("|");   // 高さは球と同じ差
     devSaveSpots(); devRebuild(); if(!o.name) toast("名前が空の地点は名札が出ません（基本の「名前」を書いてください）", 4000);
 }
 /* 地点：一覧（短い表）と、選んだ地点の入力欄（広い画面は2列・スマートフォンはタブで切りかえ） */
@@ -3003,7 +3030,7 @@ function devStepSpot(dir){   // ◀ ▶：前・次の地点（最後の次は�
         if(p[0]<m || p[0]>c.width-m || p[1]<m || p[1]>c.height-m){ DV.view.x=d.pos[0]; DV.view.z=d.pos[2]; } }
     devSelect(i);
 }
-function devTable(){ devList(); devForm(); }
+function devTable(){ devSpotBtns(); devList(); devForm(); }
 function devList(){
     const t=$("dvTbl"); if(!t || $("devModal").hidden) return;
     $("dvSpotsSrc").textContent="今使っている値："+SPOTS_SRC;
@@ -3035,18 +3062,18 @@ function devForm(){
             "<div class='xyz'>"+["x","z"].map(a=>num("pos", a, val(a), "data-a='"+a+"'")).join("")+"</div>")
         +grp("h", "↕ 高さ（面からの差）", "②の面（球・出土品・カード）からの差（m。上が＋）です。ふつうは0で、同じ場所に2つ置く時や、遺構の地面が高い所などで直します。名札は球の面からの差です。＝の後ろは遺構面からの高さで、その下は掘る前の地面からの高さ（参考）です。横からの絵の球・出土品・カード・名札を上下にドラッグしても直せます（向きは②の「横から見る」と同じ。茶色は球を通る線の上の遺構の地面）。",
             "<div class='hBox'><div class='hvMiniBox'><canvas class='hvMini'></canvas></div><div class='hRows'>"+hRows+"</div></div>")
-        +grp("card", "▬ 説明カード・▭ 名札", "カードは球からのずらし x z（m）と向き（度。表の面が向く方向。地図の上＝0・右＝90・下＝180・左＝270）。名札は遺構の中の位置 x z と向き（度。文字の下側が向く方向＝読む人のいる方）で、いくつも置けます。高さは「高さ」で決めます。④の「▬ カード」「▭ 名札」タブでドラッグしても直せます。",
+        +grp("card", "▬ 説明カード・▭ 名札", "カードは球からのずらし x z（m）と向き（度。表の面が向く方向。地図の上＝0・右＝90・下＝180・左＝270）。名札は遺構の中の位置 x z で、いつも見る人の方を向きます。いくつも置けます。高さは「高さ」で決めます。④の「▬ カード」「▭ 名札」タブでドラッグしても直せます。",
             "<div class='spSub'>▬ カード</div>"+(ph ? "" : pvBox)+(pv ? "<div class='xyz'>"+XZD.map(([i, a])=>num("panel", a, rd2(pv[i]), "data-i='"+i+"'")).join("")+"<button class='btn2' data-act='panelOff'>出さない</button></div>"
                 : "<div class='xyz'><span class='small'>カードを出さない地点です。</span><button class='btn2' data-act='panelOn'>＋カードを出す</button>"+nav("cardNav")+"</div>")
             +"<div class='spSub'>▭ 名札"+(d.name ? "" : "<span class='small'>（名前が空なので出ません）</span>")+"</div>"
-            +labs.map((t, j)=>{ const L=vec4(t)||[0,0,0,0]; return "<div class='xyz'><b class='lbN'>"+(j+1)+"</b>"+XZD.map(([i, a])=>num("label", a, rd2(L[i]), "data-j='"+j+"' data-i='"+i+"'")).join("")+"<button class='btn2' data-act='labelDel' data-j='"+j+"' aria-label='この名札を消す'>×</button></div>"; }).join("")
+            +labs.map((t, j)=>{ const L=vecN(t,3)||[0,0,0]; return "<div class='xyz'><b class='lbN'>"+(j+1)+"</b>"+XZD.slice(0,2).map(([i, a])=>num("label", a, rd2(L[i]), "data-j='"+j+"' data-i='"+i+"'")).join("")+"<button class='btn2' data-act='labelDel' data-j='"+j+"' aria-label='この名札を消す'>×</button></div>"; }).join("")
             +"<div class='xyz'><button class='btn2' data-act='labelAdd'>＋名札を足す</button></div>")
-        +grp("area", "◆ 光る範囲", "circle 半径（球がまん中の円）／ poly x z x z …（角の位置）。後ろに y=高さを書くと光の壁の底の高さ（遺構面からの高さ）になります（書かない時は遺構の地面から自動）。空なら光りません。出土品 3Dモデルがある地点は光りません。④の「◆ 光る範囲」タブでかけます。",
-            "<div class='spF'><label>範囲<i>area</i></label><input data-k='area' value='"+val("area")+"' placeholder='空なら光らない'"+(aBad ? " class='bad'" : "")+"></div>"
+        +grp("area", "◆ 光る範囲", "circle 半径（球がまん中の円）／ poly x z x z …（角の位置）。後ろに y=高さを書くと光の壁の底の高さ（遺構面からの高さ）になります（書かない時は遺構の地面から自動）。空なら球がまん中の半径 areaRadius（②）の円が光ります（circle とだけ書いた時もこの半径）。出土品 3Dモデルがある地点は光りません。④の「◆ 光る範囲」タブでかけます。",
+            "<div class='spF'><label>範囲<i>area</i></label><input data-k='area' value='"+val("area")+"' placeholder='"+(d.model ? "出土品 3Dモデルがあるので光らない" : "空なら自動の円（半径"+r3(cn("areaRadius", 1))+"m）")+"'"+(aBad ? " class='bad'" : "")+"></div>"
             +(ar && !d.model ? "<div class='xyz'>"+(ar.type==="circle" ? num("circle", "半径（m）", r3(ar.r)) : "")
                 +num("areaY", "底の高さ（m）", ar.y!=null ? r3(ar.y) : "", "placeholder='"+(aBase!=null ? r3(aBase)+"（自動）" : "自動")+"'")+"</div>" : "")
             +"<p class='small spNote'>"+(aBad ? "形がちがいます（circle か poly で書いてください）" : d.model ? "出土品 3Dモデルがある地点なので光りません" : !ar ? "範囲なし"
-                : (ar.type==="circle" ? "⭕ 円・半径"+r3(ar.r)+"m" : "◆ 多角形・角"+ar.pts.length+"つ")
+                : (ar.type==="circle" ? (ar.auto ? "⭕ 自動の円" : "⭕ 円")+"・半径"+r3(ar.r)+"m"+(ar.autoR ? "（areaRadius）" : "") : "◆ 多角形・角"+ar.pts.length+"つ")
                 +"・底"+(ar.y!=null ? r3(ar.y)+"m" : "は自動"+(aBase!=null ? "（"+r3(aBase)+"m）" : ""))+"・壁の高さ"+r3(cn("areaHeight", AREA.h))+"m")+"</p>")
         +grp("desc", "説明", "説明カードと遺構表示に出す説明です。{漢字|よみ} でふりがなを付けます。打っている間もカードの絵が変わります。",
             (ph ? pvBox || "<p class='small spNote'>カードを出さない地点です（「カード・名札」の「＋カードを出す」で出せます）。</p>" : "")+"<textarea class='grow' data-k='desc' rows='3'>"+esc(o.desc)+"</textarea>")
@@ -3059,13 +3086,14 @@ function devForm(){
     f.querySelectorAll("[data-k='desc'], [data-k='title'], [data-k='name']").forEach(el=>el.addEventListener("input", ()=>{ clearTimeout(DV.pvT); DV.pvT=setTimeout(()=>devCardPv({ [el.dataset.k]:el.value }), 250); }));
     f.querySelectorAll("[data-n]").forEach(el=>el.addEventListener("change", ()=>{
         const t=el.dataset.n;
-        if(t==="areaY" && el.value.trim()===""){ const a=areaParse(o.area); if(a){ a.y=null; o.area=areaStr(a); save(false); } devForm(); return; }   // 空：底の高さを自動に戻す
+        const aNow=()=>areaParse(o.area)||(o.model ? null : { type:"circle", r:null, y:null, autoR:true });   // 空の地点は自動の円（半径 areaRadius）として直す
+        if(t==="areaY" && el.value.trim()===""){ const a=aNow(); if(a){ a.y=null; o.area=areaStr(a); save(false); } devForm(); return; }   // 空：底の高さを自動に戻す
         const n=parseFloat(el.value), bad=!Number.isFinite(n) || (t==="circle" && !(n>0)); el.classList.toggle("bad", bad); if(bad) return;
         if(t==="pos") o[el.dataset.a]=rd2(n);
         else if(t==="panel"){ const v=vec4(o.panel); if(!v) return; v[+el.dataset.i]=n; o.panel=v.map(rd2).join(" "); }
-        else if(t==="label"){ const L=devLabels(o), j=+el.dataset.j, v=vec4(L[j]); if(!v) return; v[+el.dataset.i]=n; L[j]=v.map(rd2).join(" "); o.labels=L.join("|"); }
+        else if(t==="label"){ const L=devLabels(o), j=+el.dataset.j, v=vecN(L[j],3); if(!v) return; v[+el.dataset.i]=n; L[j]=v.map(rd2).join(" "); o.labels=L.join("|"); }
         else if(t==="circle") areaSet(o, { type:"circle", r:n });
-        else if(t==="areaY"){ const a=areaParse(o.area); if(!a) return; a.y=n; o.area=areaStr(a); }
+        else if(t==="areaY"){ const a=aNow(); if(!a) return; a.y=n; o.area=areaStr(a); }
         save(false); if(t==="circle" || t==="areaY"){ devForm(); } else el.value=rd2(n);
     }));
     const hInp=el=>[el.dataset.h, el.dataset.j==null ? null : +el.dataset.j];
@@ -3090,7 +3118,7 @@ function devForm(){
     growInit(f);
     const cp=f.querySelector(".cardPv"); if(cp){ if(DV.cardBig) cp.classList.add("big"); cp.onclick=()=>{ DV.cardBig=cp.classList.toggle("big"); devCardPv(); }; }
     devCardPv(); hvMiniInit(f, o);
-    f.querySelector("[data-del]").onclick=()=>{ if(!confirm(o.no+"．"+(o.name||o.title)+"を削除しますか？")) return; SPOT_ROWS.splice(DV.sel,1); DV.sel=0; devSaveSpots(); devRebuild(); devSelOpts(); };
+    f.querySelector("[data-del]").onclick=()=>$("dvDel").click();   // ④の「🗑 消す」と同じ（No. をつけ直す）
 }
 function devCardPv(over){   // 選んだ地点のカード（AR で出るのと同じ絵）を入力欄に小さく出す（over：打っている途中の値）
     const c=$("dvForm") && $("dvForm").querySelector(".cardPv canvas"), o=SPOT_ROWS[DV.sel]; if(!c || !o) return;
@@ -3143,7 +3171,7 @@ function devCfgApply(k){
     if(!k || ["sitePos","siteHeading","siteScale"].includes(k)){ DV.img=null; DV.imgB=null; devMapImage(); }
     if(!k || ["sitePos","siteHeading","siteScale","startPos","startDir","surfaceDepth","qrHeight","heightAdjust"].includes(k)) devSitePv();
     devDraw(); gmDraw(); devStatus(); devVps(); devStartFill();
-    if(!k || ["areaHeight","cardLabel","areaColor","sphereHeight","modelHeight","cardHeight","surfaceDepth","panelSize","labelSize"].includes(k)) devForm();
+    if(!k || ["areaRadius","areaHeight","cardLabel","areaColor","sphereHeight","modelHeight","cardHeight","surfaceDepth","panelSize","labelSize"].includes(k)) devForm();
     devOvPv(); devHv();
 }
 /* 地図：遺構を真上から見た絵（上＝遺構の中の -z、右＝+x）に、スタート地点・球・名札・説明カード・範囲を重ねる
@@ -3258,7 +3286,7 @@ function hvAx(h){ const r=h*RAD, c=Math.abs(Math.cos(r)), s=Math.abs(Math.sin(r)
 function hvSpot(d){   // 地点を横から見た形（v：横の位置・y：遺構面からの高さ。m）。g：球の真下の遺構の地面
     const b=d.model ? ASSETS.modelBox.get(d.model) : null;
     const S={ v:hvV(d.pos[0], d.pos[2]), y:d.pos[1], g:groundAt(d.pos[0], d.pos[2]),
-        labels:d.labels.map(L=>{ const wh=devLabelWH(d.name||"名札"), a=hvAx(L[3]); return { v:hvV(L[0], L[2]), y:L[1], hw:wh[0]/2*a[0]+wh[1]/2*a[1] }; }) };
+        labels:d.labels.map(L=>({ v:hvV(L[0], L[2]), y:L[1], hw:devLabelWH(d.name||"名札")[0]/2 })) };   // 名札は見る人の方を向くので、横から見てもはばのまま
     if(d.model) S.model={ y:d.modelY, h:b ? b.h : 0.06, hw:b ? b.r : 0.05 };
     if(d.panel){ const a=hvAx(d.panel[3]); S.card={ v:hvV(d.pos[0]+d.panel[0], d.pos[2]+d.panel[2]), y:d.cardY, h:cn("panelSize",1.5), hw:cardW()/2*a[0] }; }
     return S;
@@ -3392,7 +3420,7 @@ function hSet(o, t, j, v){
     if(t==="sphere") o.y=rd2(v);
     else if(t==="model") o.modelY=rd2(v);
     else if(t==="card"){ const P=vec4(o.panel); if(P){ P[1]=v; o.panel=P.map(rd2).join(" "); } }
-    else { const L=devLabels(o), w=vec4(L[j]); if(w){ w[1]=v; L[j]=w.map(rd2).join(" "); o.labels=L.join("|"); } }
+    else { const L=devLabels(o), w=vecN(L[j],3); if(w){ w[1]=v; L[j]=w.map(rd2).join(" "); o.labels=L.join("|"); } }
 }
 function hAbsHtml(a){ return "＝"+rd2(a)+"m<small>掘る前の地面から"+rd2(a-cn("surfaceDepth",0))+"m</small>"; }   // 遺構面からの高さと、参考の掘る前の地面からの高さ
 function hAbsFill(f, o){   // 入力欄の「＝高さ」
@@ -3522,7 +3550,7 @@ function devDraw(){
     const spots=SPOT_ROWS.map((o, i)=>({ o, i, d:spotDerive(o), sel:i===DV.sel })).sort((a, b)=>a.sel-b.sel);   // 選んだ地点を上に描く
     spots.forEach(({ i, d, sel })=>{
         const ol=L.area && areaOutline(d);
-        if(ol && ol.length>=3){ ga("area"); x.beginPath(); ol.forEach((q,j)=>{ const p=devXY(q[0],q[1]); j ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.closePath(); x.fillStyle=sel ? "rgba(255,204,51,.35)" : "rgba(255,204,51,.18)"; x.fill(); x.lineWidth=(sel?2.5:1.5)*k; x.strokeStyle="#c98a00"; x.stroke();
+        if(ol && ol.length>=3){ ga("area"); x.beginPath(); ol.forEach((q,j)=>{ const p=devXY(q[0],q[1]); j ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.closePath(); x.fillStyle=sel ? "rgba(255,204,51,.35)" : "rgba(255,204,51,.18)"; x.fill(); x.lineWidth=(sel?2.5:1.5)*k; x.strokeStyle="#c98a00"; if(d.area.auto) x.setLineDash([5*k,4*k]); x.stroke(); x.setLineDash([]);   // 自動の円は点線
             if(sel && d.area && d.area.type==="poly") d.area.pts.forEach((q,j)=>{ const p=devXY(q[0],q[1]), a=6*K; x.fillStyle="#c98a00"; x.fillRect(p[0]-a,p[1]-a,2*a,2*a); x.strokeStyle="#fff"; x.lineWidth=1.5*k; x.strokeRect(p[0]-a,p[1]-a,2*a,2*a); if(can("vert")) DV.handles.push({ t:"vert", i, j, p, r:a }); });
             if(sel && d.area && d.area.type==="circle" && DV.tab==="area"){ const sp=devXY(d.pos[0], d.pos[2]), p=devXY(d.pos[0]+d.area.r, d.pos[2]);   // ○：円の半径（球の右）
                 x.strokeStyle="#c98a00"; x.lineWidth=1.5*k; x.setLineDash([4*k,3*k]); x.beginPath(); x.moveTo(sp[0],sp[1]); x.lineTo(p[0],p[1]); x.stroke(); x.setLineDash([]);
@@ -3540,17 +3568,15 @@ function devDraw(){
             if(can("panel")) DV.handles.push({ t:"panel", i, p:pp, r:th/2+2*k });
             if(sel && DV.tab==="panel"){ knob(q, "#1d2530"); if(can("panelRot")) DV.handles.push({ t:"panelRot", i, p:q, r:7*K }); }
             x.globalAlpha=1; }
-        if(L.label){ ga("label"); d.labels.forEach((Lb, j)=>{   // 名札：実際の大きさ（小さい時は画面で見える大きさ）・文字の向き
-            const p=devXY(Lb[0], Lb[2]), wh=devLabelWH(d.name||"名札"), s=Math.max(1, 16*K/(wh[1]*DV.ppm)), W=wh[0]*DV.ppm*s, H=wh[1]*DV.ppm*s, a=(Lb[3]+180)*RAD;
-            x.save(); x.translate(p[0], p[1]); x.rotate(a);
+        if(L.label){ ga("label"); d.labels.forEach((Lb, j)=>{   // 名札：実際の大きさ（小さい時は画面で見える大きさ）。いつも見る人の方を向くので、図では横書きのまま
+            const p=devXY(Lb[0], Lb[2]), wh=devLabelWH(d.name||"名札"), s=Math.max(1, 16*K/(wh[1]*DV.ppm)), W=wh[0]*DV.ppm*s, H=wh[1]*DV.ppm*s;
+            x.save(); x.translate(p[0], p[1]);
             x.beginPath(); if(x.roundRect) x.roundRect(-W/2, -H/2, W, H, Math.min(H/4, 4*K)); else x.rect(-W/2, -H/2, W, H);
             if(d.name){ x.fillStyle=LABEL_COL; x.fill(); } else { x.fillStyle="rgba(163,24,201,.25)"; x.fill(); x.setLineDash([3*k,3*k]); }
             x.lineWidth=(sel ? 3 : 1.8)*k; x.strokeStyle=sel ? "#ffd400" : "#fff"; x.stroke(); x.setLineDash([]);
             if(d.name){ const fs=Math.min(H*0.62, W*0.9/Math.max(1, d.name.length)); x.font="700 "+fs+"px "+FONT; mid(); x.fillStyle="#fff"; x.fillText(d.name, 0, fs*0.04); rst(); }
             x.restore();
             if(can("label")) DV.handles.push({ t:"label", i, j, p, r:H/2+2*k });
-            if(sel && DV.tab==="label"){ const ux=-Math.cos(Lb[3]*RAD), uy=-Math.sin(Lb[3]*RAD), q=[p[0]+ux*(W/2+14*K), p[1]+uy*(W/2+14*K)];   // ○：文字を読む向きの先
-                x.strokeStyle=LABEL_COL; x.lineWidth=2*k; x.beginPath(); x.moveTo(p[0]+ux*W/2, p[1]+uy*W/2); x.lineTo(q[0], q[1]); x.stroke(); knob(q, LABEL_COL); if(can("labelRot")) DV.handles.push({ t:"labelRot", i, j, p:q, r:7*K }); }
         }); x.globalAlpha=1; }
         if(L.sphere){
             ga("sphere"); const r=Math.max(10*K, 0.111*DV.ppm)+(sel ? 2*K : 0);
@@ -3629,7 +3655,7 @@ function devMapEvents(){
     const PT=new Map(), pinch=()=>{ const [a, b]=[...PT.values()]; return { d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2] }; };
     const keepAt=(g, q)=>{ DV.ppm=DV.ppm0*DV.view.k; DV.view.x=g[0]-(q[0]-c.width/2)/DV.ppm; DV.view.z=g[1]-(q[1]-c.height/2)/DV.ppm; };   // 遺構の中の点 g がキャンバスの q に来るように
     const zoomAt=(q, f)=>{ if(!DV.view) return; const g=devXZ(q[0], q[1]); DV.view.k=Math.max(DV_KMIN, Math.min(DV_KMAX, DV.view.k*f)); keepAt(g, q); devDraw(); };
-    const ORDER={ vert:0, circ:0, panelRot:0, labelRot:0, startDir:1, start:2, sign:2, sphere:3, label:4, panel:5, vp:6 };
+    const ORDER={ vert:0, circ:0, panelRot:0, startDir:1, start:2, sign:2, sphere:3, label:4, panel:5, vp:6 };
     const pick=(p, ok)=>{   // いちばん近い印（印のふちからの距離。同じなら ORDER の小さい方）
         const k=c.width/DV.cw; let best=null, bd=1e9;
         for(const h of DV.handles){ if(!ok(h)) continue; const s=Math.hypot(h.p[0]-p[0], h.p[1]-p[1])-(h.r||0); if(s>10*k) continue; if(!best || s<bd-0.01*k || (Math.abs(s-bd)<=0.01*k && ORDER[h.t]<ORDER[best.t])){ best=h; bd=s; } }
@@ -3662,7 +3688,7 @@ function devMapEvents(){
         if(h.t==="vp"){ const v=VPS[h.vi]; if(v){ v.p.x=+rd2(q[0]); v.p.z=+rd2(q[1]); } devDraw(); return; }
         const o=SPOT_ROWS[h.i]; if(!o) return;
         if(h.t==="sphere"){ o.x=r2(q[0]); o.z=r2(q[1]); }
-        else if(h.t==="label" || h.t==="labelRot"){ const L=devLabels(o), v=vec4(L[h.j]); if(v){ if(h.t==="label"){ v[0]=+r2(q[0]); v[2]=+r2(q[1]); } else v[3]=wrap360(Math.round(Math.atan2(-(q[1]-v[2]), -(q[0]-v[0]))/RAD)); L[h.j]=v.join(" "); o.labels=L.join("|"); } }
+        else if(h.t==="label"){ const L=devLabels(o), v=vecN(L[h.j],3); if(v){ v[0]=+r2(q[0]); v[2]=+r2(q[1]); L[h.j]=v.join(" "); o.labels=L.join("|"); } }
         else if(h.t==="panel" || h.t==="panelRot"){ const v=vec4(o.panel), d=spotDerive(o); if(v){ if(h.t==="panel"){ v[0]=+r2(q[0]-d.pos[0]); v[2]=+r2(q[1]-d.pos[2]); } else v[3]=wrap360(Math.round(Math.atan2(q[0]-d.pos[0]-v[0], -(q[1]-d.pos[2]-v[2]))/RAD)); o.panel=v.join(" "); } }
         else if(h.t==="vert"){ const a=areaParse(o.area); if(a && a.type==="poly"){ a.pts[h.j]=[+r2(q[0]), +r2(q[1])]; o.area=areaStr(a); } }
         else if(h.t==="circ" || h.t==="circDraw") areaSet(o, { type:"circle", r:circR(p) });
