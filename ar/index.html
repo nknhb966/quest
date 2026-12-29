@@ -100,7 +100,7 @@ button:disabled{ cursor:default; opacity:.45; }
 /* ふりがな：読みは漢字の上のまん中に置き、長い時はとなりのかなの上へはみ出す（はみ出せない分だけ漢字の左右を空ける。rubyHtml） */
 .rb{ display:inline-block; position:relative; padding-top:.5em; line-height:1; }
 .rt{ position:absolute; top:0; left:50%; transform:translateX(-50%); font-size:.5em; line-height:1; white-space:nowrap; -webkit-user-select:none; user-select:none; pointer-events:none; }
-#askModal{ z-index:25; }   /* 確認はほかの画面（開発パネルなど）の上に出す */
+#askModal, #rvModal{ z-index:25; }   /* 確認はほかの画面（開発パネルなど）の上に出す */
 .modal.full{ padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); }
 .modal.full .mbox{ width:min(900px,100%); }
 #mvModal .mbox{ display:flex; flex-direction:column; height:100%; padding:12px; }
@@ -181,6 +181,10 @@ button:disabled{ cursor:default; opacity:.45; }
 #devModal #dvDirty .dvIco .btn2[id^="dvDirty"]{ font-size:13px; font-weight:700; }
 #devModal #dvDirty .btn2:disabled{ opacity:.35; cursor:default; }
 #dvDirty.clean{ background:#f1f5f7; border-color:#d5dee3; }
+#dvDirty.uiOnly{ background:#eef3f6; border-color:#d5dee3; }
+#devModal #dvDirty #dvUiTop{ font-size:13px; font-weight:700; }
+.rvCol{ display:flex; flex-direction:column; gap:4px; margin-top:8px; }
+.rvCol small{ margin:0 0 8px 4px; color:#555; font-size:12px; line-height:1.5; }
 #dvDirty.clean #dvDirtyMsg{ color:#4b5b66; font-weight:400; }
 .dvSteps{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); align-items:start; gap:6px; margin:8px 0 12px; }
 .stp{ border:1px solid #c9d5dc; border-radius:10px; background:#fff; padding:6px 8px; }
@@ -391,6 +395,16 @@ textarea.grow{ resize:none; overflow:hidden; }
       <div class="row"><button class="btn2" id="askNo">やめる</button><button class="btn2" id="askYes"></button></div>
     </div>
   </div>
+  <div class="modal" id="rvModal" hidden>
+    <div class="mbox">
+      <p id="rvMsg"></p>
+      <div class="rvCol">
+        <button class="btn2" id="rvNet">🌐 GitHub の今の CSV に戻す</button><small>index.html と同じ場所の CSV を、いま読み直して使います。GitHub で CSV を直した後はこちらです。</small>
+        <button class="btn2" id="rvOpen">📄 ページを開いた時に読んだ CSV に戻す</button><small>読み直さずに、このページを開いた時に読んだ CSV の値を使います。</small>
+        <button class="btn2" id="rvNo">やめる</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal" id="ovModal" hidden>
     <div class="mbox">
@@ -440,8 +454,8 @@ textarea.grow{ resize:none; overflow:hidden; }
       <button class="x" data-close aria-label="閉じる">&times;</button>
       <h2>🛠 開発パネル</h2>
       <p class="small lead">ここで直した値はこの端末だけで使います。みんなの端末に反映するには、⑦で CSV を書き出してサーバーのファイルを入れかえます。<button class="q" aria-label="くわしく">？</button></p>
-      <div class="qa small" hidden>直した値は、この端末で <b>?dev=1</b> を付けて開いた時だけ使います（ふだんの表示には使いません）。「⬇ 書き出す」で保存した ar_spots.csv・ar_config.csv で、サーバーのファイルを入れかえてください。「↺ 元に戻す」で、この端末で直した値を消せます。</div>
-      <div id="dvDirty" hidden><span id="dvDirtyMsg"></span><span class="dvIco"><button class="btn2" id="dvUndo" title="1つ戻す（Ctrl＋Z）" aria-label="1つ戻す">↶</button><button class="btn2" id="dvRedo" title="やり直す（Ctrl＋Y）" aria-label="やり直す">↷</button><button class="btn2" id="dvRevert" title="この端末で直した値を全部消して、CSV の値に戻す" aria-label="全部戻す">⟲</button></span><span class="dvIco"><button class="btn2" id="dvDirtySpots" title="ar_spots.csv を書き出す">⬇地点</button><button class="btn2" id="dvDirtyCfg" title="ar_config.csv を書き出す">⬇設定</button></span></div>
+      <div class="qa small" hidden>直した値は、この端末で <b>?dev=1</b> を付けて開いた時だけ使います（ふだんの表示には使いません）。「⬇ 書き出す」で保存した ar_spots.csv・ar_config.csv で、サーバーのファイルを入れかえてください。⑦の「↺ 元に戻す」と上の帯の ⟲ で、この端末で直した値を消せます。戻す先は「GitHub の今の CSV（読み直す）」か「ページを開いた時に読んだ CSV」から選べます。パネルの表示（開いた項目・地図の拡大など）が初めとちがう時は、上の帯の 🧹 で初めに戻せます。</div>
+      <div id="dvDirty" hidden><span id="dvDirtyMsg"></span><span class="dvIco"><button class="btn2" id="dvUndo" title="1つ戻す（Ctrl＋Z）" aria-label="1つ戻す">↶</button><button class="btn2" id="dvRedo" title="やり直す（Ctrl＋Y）" aria-label="やり直す">↷</button><button class="btn2" id="dvRevert" title="この端末で直した値を全部消して、CSV の値に戻す（戻す先を選びます）" aria-label="全部戻す">⟲</button></span><span class="dvIco"><button class="btn2" id="dvDirtySpots" title="ar_spots.csv を書き出す">⬇地点</button><button class="btn2" id="dvDirtyCfg" title="ar_config.csv を書き出す">⬇設定</button></span><button class="btn2" id="dvUiTop" hidden title="開いている項目・地図と横からの絵の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します（CSV の値と、この端末で直した値は変わりません）">🧹 パネルの表示を初めに戻す</button></div>
       <div class="dvSteps" id="dvSteps">
         <div class="stp"><button class="stpMain" data-go="site"><b>1</b>遺構モデル<small id="stp1"></small></button></div>
         <div class="stp"><button class="stpMain" data-go="height"><b>2</b>高さ<small id="stp2"></small></button></div>
@@ -606,10 +620,6 @@ textarea.grow{ resize:none; overflow:hidden; }
       <div class="qa small" hidden>dataBase は GLB と画像を置いた場所、spotsCsv は地点の CSV です。三角形の数と画像の大きさは、端末で軽くする時の上限です。直した値は、ページを読み込み直すと反映します。</div>
       <div class="cfGrid" data-fields="dataBase spotsCsv siteMaxTris viewerSiteMaxTris textureMax modelTextureMax"></div>
       <div class="row"><button class="btn2" id="dvReload">🔄 ページを読み込み直す（再読込みの項目を反映）</button></div>
-      <h4>表示のリセット</h4>
-      <div class="row"><button class="btn2" id="dvUiReset">🧹 パネルの表示を初めに戻す</button></div>
-      <p class="small">開いている項目・地図と横からの絵の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します。CSV の値と、この端末で直した値は変わりません。<button class="q" aria-label="くわしく">？</button></p>
-      <div class="qa small" hidden>CSV の値に戻す時は、上の「↺ 元に戻す」か、上の帯の ⟲ を使います。</div>
       </details>
     </div>
   </div>
@@ -2421,8 +2431,8 @@ function devDirty(){
     undoMark();
     const ex=lsGet("exported")||{}, sp=lsGet("spots")!=null && hashStr(spotsToCsv(SPOT_ROWS))!==ex.spots, cf=lsGet("config")!=null && hashStr(devCfgCsv())!==ex.cfg;
     const edited=lsGet("spots")!=null || lsGet("config")!=null;
-    DV.dirty=sp || cf;
-    e.hidden=!(DV.dirty || edited || UNDO.back.length || UNDO.fwd.length); e.classList.toggle("clean", !DV.dirty);
+    DV.dirty=sp || cf; DV.csvBar=DV.dirty || edited || UNDO.back.length>0 || UNDO.fwd.length>0;
+    e.classList.toggle("clean", !DV.dirty); devUiBar();
     $("dvDirtySpots").hidden=!sp; $("dvDirtyCfg").hidden=!cf;
     $("dvUndo").disabled=!UNDO.back.length; $("dvRedo").disabled=!UNDO.fwd.length; $("dvRevert").disabled=!edited;
     $("dvDirtyMsg").textContent=DV.dirty ? "⬇ 書き出していない変更があります（"+[sp && "ar_spots.csv", cf && "ar_config.csv"].filter(Boolean).join("・")+"）"
@@ -2451,14 +2461,33 @@ function undoGo(dir){
     UNDO.busy=true; try{ lsSet("spots", sp); lsSet("config", cf); devApplyAll(); } finally{ UNDO.busy=false; }
     devDirty(); toast(dir<0 ? "↶ 1つ戻しました" : "↷ やり直しました");
 }
-function devRevertAll(){
-    pmFlush();
-    if(!confirm("この端末で直した設定と地点の値を全部消して、CSV の値に戻しますか？（↶ で元に戻せます）")) return;
-    lsSet("spots", null); lsSet("config", null); devApplyAll(); toast("⟲ CSV の値に戻しました");
+/* CSV の値に戻す：戻す先を選ぶ（net＝GitHub の今の CSV を読み直す／open＝ページを開いた時に読んだ CSV）。kind：spots・cfg（null なら両方） */
+function askRevert(msg){
+    return new Promise(res=>{
+        $("rvMsg").textContent=msg; $("rvModal").hidden=false;
+        const done=v=>{ $("rvModal").hidden=true; $("rvNet").onclick=$("rvOpen").onclick=$("rvNo").onclick=null; res(v); };
+        $("rvNet").onclick=()=>done("net"); $("rvOpen").onclick=()=>done("open"); $("rvNo").onclick=()=>done(null);
+    });
 }
-/* ⑦ パネルの表示を初めに戻す（CSV の値と、この端末で直した値は変えない） */
+async function csvNow(f){ const r=await fetch(pageUrl(f), { cache:"no-store" }); if(!r.ok) throw new Error(String(r.status)); return r.text(); }
+async function devRevert(kind, msg){
+    pmFlush();
+    const how=await askRevert(msg); if(!how) return;
+    const sp=kind!=="cfg", cf=kind!=="spots";
+    if(how==="net"){
+        try{
+            if(cf){ const kv=csvKV(await csvNow("ar_config.csv")); if(!kv.order.length) throw new Error("中身がありません"); CFG_FILE=kv; }
+            if(sp && String(CFG.spotsCsv||"").trim()) SPOTS_FILE=spotsFromCsv(await csvNow(CFG.spotsCsv));
+        }catch(err){ toast("CSV を読み直せませんでした（"+err.message+"）。何も変えていません", 4200); return; }
+    }
+    if(sp) lsSet("spots", null); if(cf) lsSet("config", null);
+    devApplyAll(); if(sp){ DV.sel=0; devRebuild(); devSelOpts(); devDirty(); }
+    toast((how==="net" ? "🌐 GitHub の今の" : "📄 ページを開いた時に読んだ")+" CSV の値に戻しました（↶ で元に戻せます）", 3600);
+}
+function devRevertAll(){ return devRevert(null, "この端末で直した設定と地点の値を全部消して、CSV の値に戻します。どちらの CSV に戻しますか？"); }
+/* 🧹 パネルの表示を初めに戻す（上の帯のボタン。CSV の値と、この端末で直した値は変えない） */
 async function devUiReset(){
-    if(!(await askConfirm("開いている項目・地図と横からの絵の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します。\nCSV の値と、この端末で直した値は変わりません。", "初めに戻す"))) return;
+    if(!(await askConfirm("開いている項目・地図と横からの絵の表示・刻み・見え方の大きさと、仮の現在地を初めの状態に戻します。\nCSV の値と、この端末で直した値は変わりません（CSV の値に戻す時は ⟲ か、⑦の「↺ 元に戻す」を使います）。", "初めに戻す"))) return;
     Object.assign(DV, { ly:Object.assign({}, DV_LY), alpha:0.7, bgKind:"photo", spTab:"base", step:1, ovW:"phone", ovBig:false, cardBig:false, view:null, fitB:null, hvDir:"right", hvBig:false });
     GM.kind="std"; GM.c=null; $("gmKind").textContent="写真";
     document.querySelectorAll("#dvLayers [data-ly]").forEach(cb=>{ cb.checked=!!DV.ly[cb.dataset.ly]; });
@@ -2467,7 +2496,21 @@ async function devUiReset(){
     $("dvSitePv").querySelectorAll("figure.big").forEach(f=>f.classList.remove("big"));
     simSet(null); devTab("spot"); gmTab("range"); devStepUi(); devForm(); devOvPv(); devHv();
     lsSet("devOpen", null); lsSet("devMapUi", null);
-    $("devModal").scrollTop=0; toast("🧹 パネルの表示を初めに戻しました");
+    $("devModal").scrollTop=0; devUiBar(); toast("🧹 パネルの表示を初めに戻しました");
+}
+/* パネルの表示が初めの状態とちがうか（ちがう時は上の帯に 🧹 を出す） */
+function devUiDiff(){
+    const F=DV.fitB, v=DV.view, m=$("devModal");
+    return Object.keys(DV_LY).some(k=>!!(DV.ly||DV_LY)[k]!==DV_LY[k]) || DV.alpha!==0.7 || DV.bgKind!=="photo" || DV.spTab!=="base" || DV.step!==1 || DV.ovW!=="phone"
+        || !!DV.ovBig || !!DV.cardBig || DV.hvDir!=="right" || !!DV.hvBig || DV.tab!=="spot" || GM.tab!=="range" || GM.kind!=="std" || GM.c!=null || SIM!=null
+        || !!(v && F && (Math.abs(v.k-1)>1e-6 || Math.abs(v.x-(F.x0+F.x1)/2)>1e-6 || Math.abs(v.z-(F.z0+F.z1)/2)>1e-6))
+        || !!m.querySelector("details[open]") || [...m.querySelectorAll(".qa")].some(q=>!q.hidden) || !!$("dvSitePv").querySelector("figure.big");
+}
+function devUiBar(){
+    const e=$("dvDirty"); if(!e || !DEV) return;
+    const ui=devUiDiff(), csv=!!DV.csvBar;
+    e.hidden=!(csv || ui); e.classList.toggle("uiOnly", !csv);
+    $("dvDirtyMsg").hidden=!csv; e.querySelectorAll(".dvIco").forEach(s=>{ s.hidden=!csv; }); $("dvUiTop").hidden=!ui;
 }
 /* 見出しの状態と「進め方」の下の文字 */
 function devStatus(){
@@ -2518,7 +2561,11 @@ function devInit(){
     $("dvDirtySpots").onclick=()=>devExport("spots"); $("dvDirtyCfg").onclick=()=>devExport("cfg");
     document.querySelectorAll("#dvStep [data-stp]").forEach(b=>b.onclick=()=>{ DV.step=+b.dataset.stp; devUiSave(); devStepUi(); });
     devStepUi();
-    $("dvUndo").onclick=()=>undoGo(-1); $("dvRedo").onclick=()=>undoGo(1); $("dvRevert").onclick=devRevertAll; $("dvUiReset").onclick=devUiReset;
+    const dvUiNow=()=>{ if(!$("devModal").hidden) devUiBar(); };
+    $("devModal").addEventListener("toggle", dvUiNow, true);   // 項目を開いた時はすぐ出す（あとから帯が出て中身がずれないように）
+    $("devModal").addEventListener("click", ()=>setTimeout(dvUiNow, 0));
+    setInterval(dvUiNow, 400);   // 地図の表示などが変わったら、上の帯の 🧹 を出し入れする
+    $("dvUndo").onclick=()=>undoGo(-1); $("dvRedo").onclick=()=>undoGo(1); $("dvRevert").onclick=devRevertAll; $("dvUiTop").onclick=devUiReset;
     $("devModal").addEventListener("keydown", e=>{   // Ctrl＋Z：1つ戻す・Ctrl＋Y／Ctrl＋Shift＋Z：やり直す（入力欄の中では使わない）
         if(!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         const k=e.key.toLowerCase();
@@ -2602,13 +2649,13 @@ function devInit(){
     $("dvSpotsUp").onclick=()=>$("dvSpotsFile").click();
     $("dvSpotsFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
         try{ SPOT_ROWS=spotsFromCsv(await f.text()); devSaveSpots(); DV.sel=0; devRebuild(); devSelOpts(); toast("読み込みました"); }catch(err){ toast("読み込めませんでした："+err.message, 4000); } };
-    $("dvSpotsRv").onclick=()=>{ if(!confirm("この端末で直した地点の値を消して、"+(SPOTS_FILE ? CFG.spotsCsv : "index.html の中の値")+" に戻しますか？")) return; lsSet("spots", null); spotsUse(); DV.sel=0; devRebuild(); devSelOpts(); devDirty(); };
+    $("dvSpotsRv").onclick=()=>devRevert("spots", "この端末で直した地点の値を消して、"+(String(CFG.spotsCsv||"").trim() ? CFG.spotsCsv : "index.html の中の値")+" に戻します。どちらに戻しますか？");
     $("dvCfgDl").onclick=()=>devExport("cfg");
     $("dvCfgUp").onclick=()=>$("dvCfgFile").click();
     $("dvCfgFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
         const kv=csvKV(await f.text()); if(!kv.order.length){ toast("読み込めませんでした（key,value の行がありません）", 4000); return; }
         kv.order.forEach(k=>{ CFG[k]=kv.map[k].value; }); devCfgSave(); devCfgApply(); devCfgTable(); toast("読み込みました"); };
-    $("dvCfgRv").onclick=()=>{ if(!confirm("この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻しますか？")) return; lsSet("config", null); cfgApply(); devCfgApply(); devCfgTable(); devDirty(); };
+    $("dvCfgRv").onclick=()=>devRevert("cfg", "この端末で直した設定を消して、ar_config.csv（ない項目は index.html の中の値）に戻します。どちらに戻しますか？");
     devMapEvents(); gmEvents(); devSecInit(); devTab(DV.tab); gmTab(GM.tab);
 }
 function devSecInit(){   // 開いた・閉じた状態をこの端末に覚える（はじめはすべて閉じる）
