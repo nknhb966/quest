@@ -8,7 +8,7 @@ siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00
 siteLiteUrl,https://echizencity.github.io/opendata/kokufu2023/model00_lite.glb,遺構の軽量版の GLB（開発パネル①の「⬇ 軽量版 GLB」で作れる）。siteUrl を読めない時だけ使う。空なら使わない
 sitesCsv,,遺構モデルを2つ以上並べる時のいちらん（例：sites.csv。列は no・name・url・liteUrl・x・y・z・rotation・scale・desc・link）。書くと siteUrl・siteLiteUrl・siteDesc・siteLink は使わない
 siteMaxTris,300000,遺構の三角形の数の上限。多い時ははじめて読む時にこの数まで減らして端末に保存（0なら減らさない。空なら300000）。軽量版 GLB を書き出す時もこの数
-textureMax,,遺構の色の画像の大きさの上限（px）。大きい時ははじめて読む時に小さくして保存。空ならスマートフォン2048・メモリの少ない端末1024・パソコン 4096
+textureMax,,遺構の色の画像の大きさの上限（px）。大きい時ははじめて読む時に小さくして保存。空ならスマートフォン2048・メモリの少ない端末1024・パソコン4096
 modelTextureMax,1024,出土品の「軽い」の色の画像の大きさの上限（px）
 artifactBase,https://echizencity.github.io/opendata/kokufu2023/,出土品モデル（dig_spots.csv の model）の場所。空ならこのアプリの場所
 panelBase,,カードの写真（dig_spots.csv の image）と遺跡全体の説明パネルの画像の場所。空なら artifactBase と同じ
@@ -18,12 +18,12 @@ sitePrefix,遺構,models.csv で遺構の行とみなす名前の頭
 siteHeading,70,遺構のむき（度）：もとの GLB の奥（-z）を地図の上（北）から右回りに何度回すか。オープンデータの heading と同じ
 sitePos,0 -1.07 0,遺構モデルだけのずらし：x y z（m）。y は遺構の上下（遺構モデルの y=0 を遺構面から何m の所に置くか）。y が auto・空なら自動（いちばん広い平らな面を遺構面にする）。出土品の地点は動かない。?dev=1 の開発パネル②で横から見ながら直せる
 siteScale,1,遺構モデルの倍率（ふつうは1）
-sphereHeight,0.95,球の面：球のまん中の高さ（遺構面から m。ゲームの m で倍率を変えても同じ。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の y
-modelHeight,0.95,出土品の面：出土品がうかぶ高さ（遺構面から m。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の modelY
-cardPlace,site,掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所・むき。名札は labels の場所）／above＝出土品の真上（いつも自分の方を向く）。地点ごとに panel を above と書くとその地点だけ真上
+sphereHeight,0.3,球の面：球のまん中の高さ（遺構面から m。ゲームの m で倍率を変えても同じ）。地点ごとの差は dig_spots.csv の y
+modelHeight,0.5,出土品の面：うかんだ出土品の底の高さ（遺構面から m）。地点ごとの差は dig_spots.csv の modelY
+cardPlace,site,掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所・むき）／above＝出土品の真上（いつも自分の方を向く）。名札はどちらも labels の場所。地点ごとに panel を above と書くとその地点だけ真上
 cardHeight,0.8,カードの面（遺跡の周りの時）：カードの下のはしの高さ（遺構面から m）。地点ごとの差は panel の y
 panelSize,1.5,カードの高さ（遺跡の周りの時。m。はばは高さの約0.69倍）
-labelSize,0.145,名札の文字の大きさ（遺跡の周りの時。m）
+labelSize,0.145,名札の文字の大きさ（m）
 areaRadius,1,出土品モデルも範囲（area）もない地点で光る円の半径（m。球がまん中）。area の circle に半径を書かなかった時もこの半径
 areaBottom,-0.4,光る範囲の底の面（遺構面から m。遺構モデル上の m なので倍率で遺構と一緒に深くなる）。範囲ごとの差は dig_spots.csv の area の y=（空なら0）
 areaHeight,1.2,光る範囲の壁の高さ（範囲の底から m）

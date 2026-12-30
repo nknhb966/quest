@@ -319,8 +319,8 @@ document.body.classList.add("loading","preloading");</script>
       <div class="opt wide" id="optArtLine">
         <div class="lbl">出土品の説明パネル</div>
         <div class="seg" id="segArtLine">
-          <button data-v="on">📖 表示</button>
-          <button data-v="off" class="on">🙈 非表示</button>
+          <button data-v="on" class="on">📖 表示</button>
+          <button data-v="off">🙈 非表示</button>
         </div>
       </div>
       <div class="opt wide" id="optMode">
@@ -601,7 +601,7 @@ document.body.classList.add("loading","preloading");</script>
     </details>
     <details class="ddSec siteOnly" data-s="2"><summary>② 高さ <small>遺構面・遺構の上下・球・出土品・カード</small><b class="ddBadge"></b></summary>
       <p class="ddLead">遺構面（掘った後の遺構の中の地面）をゲームの地面（0m）にします。球・出土品・カードの高さの面と大きさもきめます。<button type="button" class="ddQ" data-q="2">？</button></p>
-      <div class="ddHelp" data-q="2" hidden>高さはどれも遺構面が0mです。どの倍率でも遺構面がゲームの地面になり、遺構面のまわりで大きくなります。<br>・遺構の上下：遺構モデルの y=0（モデルの基準）を遺構面から何m の所に置くか（遺構モデル上の m）。空なら自動で、いちばん広い平らな面を遺構面にします。「📏」も同じ方法で探して入れます。<br>・球の面・出土品の面・カードの面：遺構面から何m か（ゲームの m。倍率を変えても同じ。VR・AR では球・出土品・名札は25cm下）。地点ごとの差は ③の y（球）・modelY（出土品）・カードの高さの差で足します。名札は球の面に出します。<br>・カードの面・カードの高さ：遺跡の周りに置くカードの下のはしと高さ（出土品の真上のカードは出土品の上に出ます）。<br>・光る範囲の底：掘ると光る範囲の底の面（遺構面から。遺構モデル上の m なので、倍率を上げると遺構と一緒に深くなります）。範囲ごとの差は ③の地点の「底の差」（area の y=）で足します。<br>・名札の文字・光る範囲の壁：遺跡の周りの名札の文字の大きさと、光る範囲の壁の高さ（範囲の底から。ゲームの m）。<br>横からの絵では、線を上下にドラッグすると値が変わります。地点の ●（球）・◆（出土品）をドラッグするとその地点の差、押すとその地点をえらびます。</div>
+      <div class="ddHelp" data-q="2" hidden>高さはどれも遺構面が0mです。どの倍率でも遺構面がゲームの地面になり、遺構面のまわりで大きくなります。<br>・遺構の上下：遺構モデルの y=0（モデルの基準）を遺構面から何m の所に置くか（遺構モデル上の m）。空なら自動で、いちばん広い平らな面を遺構面にします。「📏」も同じ方法で探して入れます。<br>・球の面・出土品の面・カードの面：遺構面から何m か（ゲームの m。倍率を変えても同じ）。出土品の面は、うかんだ出土品の底の高さです。地点ごとの差は ③の y（球）・modelY（出土品）・カードの高さの差で足します。名札は球の面から labels の y の所に出します。<br>・カードの面・カードの高さ：遺跡の周りに置くカードの下のはしと高さ（出土品の真上のカードは出土品の上に出ます）。<br>・光る範囲の底：掘ると光る範囲の底の面（遺構面から。遺構モデル上の m なので、倍率を上げると遺構と一緒に深くなります）。範囲ごとの差は ③の地点の「底の差」（area の y=）で足します。<br>・名札の文字・光る範囲の壁：名札の文字の大きさと、光る範囲の壁の高さ（範囲の底から。ゲームの m）。<br>横からの絵では、線を上下にドラッグすると値が変わります。地点の ●（球）・◆（出土品）をドラッグするとその地点の差、押すとその地点をえらびます。</div>
       <div class="cfGrid" id="ddCf2"></div>
       <div class="qRow ddTools"><button type="button" id="ddSurf">📏 遺構面を線に合わせる</button><button type="button" id="ddSurfAuto">自動にする</button></div>
       <div class="ddHvBar"><div class="seg ddHvDir" id="ddHvDir"><button type="button" data-v="z">下から見る</button><button type="button" data-v="x">右から見る</button></div><button type="button" class="ddMini ddHvBig" id="ddHvBig">🔍 大きく</button></div>
@@ -678,7 +678,7 @@ document.body.classList.add("loading","preloading");</script>
       <div id="projSiteInfo" class="projInfo"></div>
       <div class="ddSub">むきと高さ <small>（直すとすぐ反映します）</small></div>
       <p class="ddLead">遺構面（掘った後の遺構の中の地面）をゲームの地面（0m）にします。横からの絵で線を上下にドラッグしても直せます。<button type="button" class="ddQ" data-q="p1">？</button></p>
-      <div class="ddHelp" data-q="p1" hidden>高さはどれも遺構面が0mです。どの倍率でも遺構面がゲームの地面になり、遺構面のまわりで大きくなります。<br>・遺構ぜんたいのむき：もとの GLB の奥（-z）を地図の上から右回りに何度回すか。出土品の地点・名札・カード・光る範囲・遺構の場所・遺跡全体の説明パネル・スタート地点もいっしょにまわります。<br>・遺構の上下：遺構モデルの y=0（モデルの基準）を遺構面から何m の所に置くか（遺構モデル上の m）。空なら自動で、いちばん広い平らな面を遺構面にします。「📏」も同じ方法で探して入れます。<br>・出土品の面：遺構面から何m にうかぶか（ゲームの m。倍率を変えても同じ。VR・AR では25cm下）。球・カードの面と地点ごとの差は、③の開発パネルの ②・③で直します。</div>
+      <div class="ddHelp" data-q="p1" hidden>高さはどれも遺構面が0mです。どの倍率でも遺構面がゲームの地面になり、遺構面のまわりで大きくなります。<br>・遺構ぜんたいのむき：もとの GLB の奥（-z）を地図の上から右回りに何度回すか。出土品の地点・名札・カード・光る範囲・遺構の場所・遺跡全体の説明パネル・スタート地点もいっしょにまわります。<br>・遺構の上下：遺構モデルの y=0（モデルの基準）を遺構面から何m の所に置くか（遺構モデル上の m）。空なら自動で、いちばん広い平らな面を遺構面にします。「📏」も同じ方法で探して入れます。<br>・出土品の面：うかんだ出土品の底が遺構面から何m か（ゲームの m。倍率を変えても同じ）。球・カードの面と地点ごとの差は、③の開発パネルの ②・③で直します。</div>
       <div class="cfGrid" id="projCf1"></div>
       <div class="qRow ddTools siteOnly"><button type="button" id="projSurf">📏 遺構面を線に合わせる</button><button type="button" id="projSurfAuto">自動にする</button></div>
       <canvas id="projTop" class="ddTop siteOnly" width="480" height="480"></canvas>
@@ -692,7 +692,7 @@ document.body.classList.add("loading","preloading");</script>
       <table id="projArtTable" class="projTable"></table>
     </div>
     <div class="projPane" data-s="3">
-      <p class="qNote">開発パネルで、遺構を真上から見た地図の番号をドラッグして場所をきめ、名前（{漢字|よみ} でふりがな）・説明・関連URL・説明パネルの画像・光る範囲を入れます（直すとすぐ保存します）。遺構モデルの場所・むき・名前・説明（地図の 🏯）と、遺跡全体の説明パネルの場所・むき・画像（地図の 🖼）もここできめます。説明パネルの画像がない出土品は、名前と説明とカードの絵から自動で作ります。</p>
+      <p class="qNote">開発パネルで、遺構を真上から見た地図の番号をドラッグして場所をきめ、名前（title。{漢字|よみ} でふりがな）・名札の短い名前（name）・名札の場所・説明・関連URL・説明パネルの画像・光る範囲を入れます（直すとすぐ保存します）。遺構モデルの場所・むき・名前・説明（地図の 🏯）と、遺跡全体の説明パネルの場所・むき・画像（地図の 🖼）もここできめます。説明パネルの画像がない出土品は、名前と説明とカードの絵から自動で作ります。</p>
       <div class="qRow"><button type="button" id="projToDev">🗺 開発パネルをひらく</button></div>
       <div id="projSpotSum" class="projInfo"></div>
     </div>
@@ -859,8 +859,8 @@ document.body.classList.add("loading","preloading");</script>
         <h3>🗺 3つのモード</h3>
         <p><b>🗺 じっくりコレクション</b>（既定）：時間制限なし・時間も計らずに、自分のペースでぜんぶを発掘します。リザルトは「コンプリート！」と獲得カードです（記録には残りません）。</p>
         <p><b>⏱ タイムアタック</b>：制限時間内にできるだけ速く発掘。<b>ぜんぶ掘り出す</b>か<b>時間切れ</b>で終了、スコア＝<b>発掘ポイント＋残り時間のボーナス</b>。<b>スコアのTOP5</b>が残ります。制限時間は<b>おすすめ設定オンで90秒</b>（オフでは60〜180秒から選べます）。</p>
-        <p><b>👀 見学</b>：発掘ポイントに<b>光る球</b>が浮かんでいます。近く（<b>約4m以内</b>）で球を<b>おす</b>とはじけて、その場所に出土品が浮かび、上に説明パネルが出ます（モデルのない地点は範囲が光ります）。探知・ブロック・むずかしさ・スターはなく、時間も計りません。ぜんぶおすと「ぜんぶ見た！」と獲得カード（じっくりコレクションと同じ。記録には残りません）。球の色は出土品モデルのある地点＝水色・ない地点＝白です（app_config.csv の sphereColorModel・sphereColorArea。トロッコの球と共通）。</p>
-        <p class="k">おし方：VR＝右手のレーザーでねらって<b>右トリガー1回</b>（素手は右手でつまむ。遠いとレーザーが球の手前で止まり「もっとちかくでおしてね」）／スマホ＝<b>球をタップ</b>／PC＝まん中の照準を合わせて<b>左クリック</b>。相棒に聞くと、いちばん近い球へ案内します。</p>
+        <p><b>👀 見学</b>：発掘ポイントに<b>光る球</b>が浮かんでいます（AR と同じ見え方）。球を<b>おす</b>とはじけて、その場所に出土品が浮かび、説明パネルが出ます（モデルのない地点は範囲が光ります）。遠くの球もおせます。おした球はまわりの光が消えて小さくうすくなって残り、そこから説明パネルへ白い線がのびます。名札ははじめから出ています。探知・ブロック・むずかしさ・スターはなく、時間も計りません。ぜんぶおすと「ぜんぶ見た！」と獲得カード（じっくりコレクションと同じ。記録には残りません）。球の色は出土品モデルのある地点＝水色・ない地点＝白です（app_config.csv の sphereColorModel・sphereColorArea。トロッコの球と共通）。</p>
+        <p class="k">おし方：VR＝右手のレーザーでねらって<b>右トリガー1回</b>（素手は右手でつまむ。ねらうとレーザーが球で止まり、球が大きく明るくなります）／スマホ＝<b>球をタップ</b>／PC＝まん中の照準を合わせて<b>左クリック</b>。相棒に聞くと、いちばん近い球へ案内します。</p>
       </section>
       <section>
         <h3>🔄 ゲームの流れ</h3>
@@ -940,7 +940,7 @@ document.body.classList.add("loading","preloading");</script>
         <p class="k"><b>むずかしさ</b>（タイムアタック・じっくりコレクション）：<b>🌱 やさしい</b>＝発掘ポイントが最初からぜんぶ見える・スターあり／<b>🙂 ふつう</b>＝いちばん近い発掘ポイントだけ見える・スターあり／<b>🔥 むずかしい</b>＝いちばん近い発掘ポイントだけ見える・スターなし。おすすめはじっくりコレクション＝やさしい／タイムアタック＝ふつう。</p>
         <p class="k"><b>相棒</b>（タイムアタック・じっくりコレクション・見学）：<b>🎯 えらぶ</b>（おすすめ。スタンバイで選ぶ。選べるのはしばいぬと犬種8種ぜんぶ）／<b>🚫 なし</b>（相棒は出ず、仲間にも加わりません。聞く・なでる・相棒えらびもなし。発掘の力はしばいぬと同じ2・2・2）／<b>🐶 しばいぬ</b>（しばいぬだけ。ステータスは2・2・2）／<b>📈 そだつしばいぬ</b>（しばいぬだけ。1・1・1から始まり、成績で育つ。くわしくは「📊 得点・カードの仕組み」へ）／<b>🎁 ランダム</b>（スタンバイで「カードをひく」。えらぶと同じ相棒の中から）。</p>
         <p class="k"><b>獲得カード</b>：<b>🎴 あり</b>／<b>🙈 なし</b>（リザルトにカードのページを出さない）。</p>
-        <p class="k"><b>出土品の説明パネル</b>：表示／非表示（おすすめはじっくりコレクション・見学＝表示／タイムアタック＝非表示）。</p>
+        <p class="k"><b>出土品の説明パネル</b>：表示／非表示（おすすめはどのモードも表示）。掘り終わった所には球が残り、そこから説明パネルへ白い線がのびます。非表示の時も、球と名札は出ます。</p>
         <p class="k">会場に合わせる設定（遺跡の大きさ・透過率）は、<b>「🛠 会場の方へ」</b>の<b>「⚙ 会場設定」</b>にあります。</p>
       </section>
       <section>
@@ -2048,12 +2048,12 @@ const APP_CFG_DEF={
     sitePos:"",                    // 遺構モデルだけのずらし：x y z（遺構モデル上の m）。y は遺構の上下（遺構モデルの y=0 を遺構面から何m の所に置くか）。y が auto・空なら自動（いちばん広い平らな面を遺構面にする）
     siteHeading:"0",               // 遺構ぜんたいのむき（度）：元の GLB の奥（-z）を、地図の上から右回りに回す角度
     siteScale:"1",                 // 遺構モデルの倍率
-    sphereHeight:"0.95",           // 球の面：球のまん中の高さ（遺構面からゲームの m。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の y
-    modelHeight:"0.95",            // 出土品の面：出土品がうかぶ高さ（遺構面からゲームの m。VR・AR では25cm下）。地点ごとの差は dig_spots.csv の modelY
+    sphereHeight:"0.3",            // 球の面：球のまん中の高さ（遺構面からゲームの m）。地点ごとの差は dig_spots.csv の y
+    modelHeight:"0.5",             // 出土品の面：出土品の底の高さ（遺構面からゲームの m）。地点ごとの差は dig_spots.csv の modelY
     cardPlace:"above",             // 掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所）／above＝出土品の真上
     cardHeight:"0.8",              // カードの面（遺跡の周りの時）：カードの下のはしの高さ（遺構面からゲームの m）。地点ごとの差は panel の y
     panelSize:"1.5",               // カードの高さ（遺跡の周りの時。ゲームの m）
-    labelSize:"0.145",             // 名札の文字の大きさ（遺跡の周りの時。ゲームの m）
+    labelSize:"0.145",             // 名札の文字の大きさ（ゲームの m）
     areaRadius:"1",                // 出土品モデルも範囲（area）もない地点で光る円の半径（遺構モデル上の m）
     areaBottom:"-0.4",             // 光る範囲の底の面（遺構面から。遺構モデル上の m）。範囲ごとの差は dig_spots.csv の area の y=
     areaHeight:"1",                // 光る範囲の壁の高さ（ゲームの m）
@@ -2338,13 +2338,12 @@ const ART_TARGET_H  = YEAR_CONFIG.artTargetH;    // 出土品モデルを高さ�
 const AREA_GLOW={
     seg:    64,     // 円のふちの角の数（円の半径は app_config.csv の areaRadius、光の壁の高さは areaHeight）
     wallTrolley: 0.6,
-    ribbon: 0.08,   // 地面のふちの線のはば（ゲームの m）
+    ribbon: 0.06,   // 地面のふちの線のはば（ゲームの m。AR と同じ）
     wall:   0.7,    // 壁のこさ（下のはし）
     fill:   0.16,   // 地面の塗りのこさ
     line:   0.9,    // ふちの線のこさ
     rise:   1000,   // 掘ってから壁が立ち上がるまで（ミリ秒）
-    pulse:  2000 }; // 明るく・暗くの1回の長さ（ミリ秒）
-function artDropY(){ return (typeof renderer!=="undefined" && renderer.xr && worldScaleXR()) ? 0.25 : 0; }   // VR/AR：出土品・名称パネル・オーラ光球を25cm下げて置く
+    pulse:  2400 }; // 明るく・暗くの1回の長さ（ミリ秒。AR と同じ）
 const GROUND_BELOW_EYE = 1.5;            // 目線から地面までの距離（高さの基準。安定判定にも使用）
 function applyXRHeight(){ if(typeof camera==="undefined"||typeof stage==="undefined") return 0;
     const cy=camera.getWorldPosition(new THREE.Vector3()).y;
@@ -2780,16 +2779,17 @@ function venueSave(){
 
 // ===== 出土品（dig_spots.csv）=====
 //   1行＝1つの出土品（1〜ART_MAX 行）。no は1からの連番（行の順番は自由。抜け・重複はエラー）
-//   no／name（名前）／model（モデル：artifactBase からの場所か URL。空＝モデルのない地点：掘ると範囲が光る）
+//   no／name（名札の短い名前）／title（カード・図鑑などに出す名前。空なら name）／model（モデル：artifactBase からの場所か URL。空＝モデルのない地点：掘ると範囲が光る）
 //   modelY（出土品の面からの差。m）／x・y・z（球の場所。x z は地図の座標・原寸の m。y は球の面からの差）
 //   image（カードの中の写真：panelBase（空なら artifactBase）からの場所か URL。空なら 3Dモデル・遺構を撮った絵）／card（カードまるごとの画像。ふつうは空）
 //   panel（遺跡の周りに立てるカード：x y z むき。x z は球から、y はカードの面からの差、むきは表のむき（地図の上＝0の右回り）。above＝出土品の真上）
-//   labels（遺跡の周りの時の名札：x y z を | でいくつでも。x z は地図の座標、y は球の面からの差）
-//   desc（カードの説明文）／url（モデルをみようの関連URL）。name・desc は {漢字|よみ} でふりがなを付けられる（カード以外ではよみを外して出す）
+//   labels（名札：x y z を | でいくつでも。x z は地図の座標、y は球の面からの差。空なら名札なし）
+//   desc（カードの説明文）／url（モデルをみようの関連URL）。title・desc は {漢字|よみ} でふりがなを付けられる（カード以外ではよみを外して出す）
+//   title の列がない前の CSV は、name を title にし、name はふりがなを外した名前にして読む
 //   area（掘ると光る範囲。| でいくつでも）：circle x z 半径（中心の x z と半径。x z を書かなければ球が中心、半径を書かなければ areaRadius）／poly x z x z …（角の x・z を順に）。
 //     y=数を足すとその範囲の底の高さの差（areaBottom から。遺構モデル上の m）。空なら範囲なし（モデルのない地点は球が中心の半径 areaRadius の円）
 //   色は番号で決まる（artColor）。読めない時は、出土品を出さない
-const DIG_COLS=["no","name","model","modelY","x","y","z","image","card","panel","labels","area","desc","url"];
+const DIG_COLS=["no","name","title","model","modelY","x","y","z","image","card","panel","labels","area","desc","url"];
 const DIG={ rows:[], saved:null, ok:false, err:"", base:"", edited:false, src:"", csv0:"" };   // saved＝dig_spots.csv の行／base＝その中身の目印／edited＝開発パネルで直した値を使っている
 //   src＝今の行の元（file＝dig_spots.csv／v2＝この端末で直した値／v1＝前の版で直した値／proj＝つくっている遺跡）／csv0＝dig_spots.csv を読んだままの書き出し（書き出していない変更の目印）
 let _mvArtMemo=null;
@@ -2880,13 +2880,15 @@ function digRowsFromCsv(txt){   // → 1〜ART_MAX 行（形が違う時は Erro
         let area=g("area"); try{ area=digAreaStr(digAreaParse(area)); }catch(e){ throw new Error("no."+no+" の area が読めません（"+e.message+"）"); }
         const ms=g("modely"), modelY=col("modely")<0 ? (y==null ? 0 : y) : (ms==="" ? 0 : parseFloat(ms));   // modelY の列がない（前の版）：出土品も球と同じ差
         if(!isFinite(modelY)) throw new Error("no."+no+" の modelY が数字ではありません");
-        rows[no-1]={ no, name:g("name"), model:g("model"), modelY, x, y, z, image:g("image"), card:g("card"), panel:digPanelNorm(g("panel")), labels:digLabelsNorm(g("labels")), area, desc:g("desc"), url:g("url") };
+        const nm=g("name"), noTitle=col("title")<0;   // title の列がない（前の版）：name を title に
+        rows[no-1]={ no, name:noTitle ? rubyPlain(nm) : nm, title:noTitle ? nm : g("title"), model:g("model"), modelY, x, y, z, image:g("image"), card:g("card"), panel:digPanelNorm(g("panel")), labels:digLabelsNorm(g("labels")), area, desc:g("desc"), url:g("url") };
     }
     return rows;
 }
 function digCardUrl(p){ p=(p||"").trim(); return !p ? "" : PROJ ? projUrl(p) : storeAbs(p); }
+function digRowTitle(r){ return r.title===undefined ? Object.assign(r, { title:r.name||"", name:rubyPlain(r.name) }) : r; }   // title がない前の版の行（この端末で直した値など）
 function applyDigRows(rows){
-    DIG.rows=rows.map(r=>Object.assign({}, r)); _mvArtMemo=null;
+    DIG.rows=rows.map(r=>digRowTitle(Object.assign({}, r))); _mvArtMemo=null;
     for(const a of [ART_ORIG, ART_DY, ART_IMGS, ART_CARDS]) a.length=rows.length;
     rows.forEach((r,i)=>{
         ART_ORIG[i]=[r.x, r.y, r.z]; ART_DY[i]=ART_DY[i]||0;
@@ -2931,7 +2933,8 @@ function digForgetEdits(){ try{ LS.removeItem(DIG_EDIT_KEY); }catch(_){ } DIG.ed
 const DIG_SPOTS_P = loadDigSpots();
 if(APP_CFG_ERR) mvShowCsvError("このアプリの設定（"+APP_CONFIG_FILE+"）をよみこめませんでした："+APP_CFG_ERR);
 function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1"); }   // {漢字|よみ} → 漢字
-function digSpotName(i){ const r=DIG.rows[i]; return (r && rubyPlain(r.name)) || ("No."+(i+1)); }
+function digSpotName(i){ const r=DIG.rows[i]; return (r && rubyPlain(r.title||r.name)) || ("No."+(i+1)); }   // 図鑑・ふりかえりマップなどの名前（title）
+function digSpotShort(i){ const r=DIG.rows[i]; return r ? rubyPlain(r.name||r.title) : ""; }   // 名札の短い名前（name）
 function digCsvOf(rows){ return DIG_COLS.join(",")+"\r\n"+rows.map((r,i)=>DIG_COLS.map(k=>csvCell(k==="no" ? i+1 : (k==="y" && r.y==null) || (k==="modelY" && !r.modelY) ? "" : r[k])).join(",")).join("\r\n")+"\r\n"; }
 function digSpotsCsv(){ return digCsvOf(digRowsNow()); }
 function digPhsPlace(){   // 遺構の中の目印を dig_spots.csv の位置へ（y は遺構面からの差。空なら遺構面）
@@ -3114,15 +3117,15 @@ const CF_MTEX_MAX=cfNum("modelTextureMax", "出土品の画像の上限（modelT
     ph:"空なら 1024", memo:"会場設定の出土品「軽い」の時の色の画像の長い辺", set:v=>cfgReloadSet("modelTextureMax", v==null ? "" : Math.round(v)) });
 const hgtSet=k=>(v, fin)=>{ cfgSet(k, v==null ? "" : +(+v).toFixed(3), fin); hvDrawAll(); if(fin) digDevDraw(); };
 const CF_SPH=cfNum("sphereHeight", "球の面（sphereHeight）", { unit:"m", step:[0.01, 0.05, 0.1], min:-5, max:5, get:()=>sphereHNow(), set:hgtSet("sphereHeight"),
-    memo:"見学の球のまん中と名札の高さ。遺構面から（ゲームの m。VR・AR は25cm下）" });
+    memo:"球のまん中の高さ。名札の高さもここから。遺構面から（ゲームの m）" });
 const CF_POP=cfNum("modelHeight", "出土品の面（modelHeight）", { unit:"m", step:[0.01, 0.05, 0.1], min:-5, max:5, get:()=>artPopY(), set:hgtSet("modelHeight"),
-    memo:"出土品がうかぶ高さ。遺構面から（ゲームの m。倍率を変えても同じ。VR・AR は25cm下）" });
+    memo:"うかんだ出土品の底の高さ。遺構面から（ゲームの m。倍率を変えても同じ）" });
 const CF_CARD_H=cfNum("cardHeight", "カードの面（cardHeight）", { unit:"m", step:[0.01, 0.05, 0.1], min:-5, max:10, get:()=>cardHNow(), set:hgtSet("cardHeight"),
     memo:"遺跡の周りに置くカードの下のはし。遺構面から（ゲームの m）" });
 const CF_PANEL_SIZE=cfNum("panelSize", "カードの高さ（panelSize）", { unit:"m", step:[0.01, 0.05, 0.25], min:0.1, max:10, get:()=>panelSizeNow(), set:hgtSet("panelSize"),
     memo:"遺跡の周りに置くカードの高さ（はばはその0.69倍）" });
 const CF_LABEL_SIZE=cfNum("labelSize", "名札の文字（labelSize）", { unit:"m", step:[0.005, 0.01, 0.05], min:0.02, max:2, get:()=>labelSizeNow(), set:hgtSet("labelSize"),
-    memo:"遺跡の周りに置く名札の文字の高さ" });
+    memo:"名札の文字の高さ" });
 const CF_EYE=cfNum("eyeHeight", "スマホ・PC の目線（eyeHeight）", { unit:"m", step:[0.01, 0.05, 0.1], min:0.1, max:5, get:()=>eyeHNow(), set:hgtSet("eyeHeight"),
     memo:"スマホ・PC でほんかくはっくつをする時の目の高さ。遺構面から（ゲームの m。倍率を変えても同じ）。VR は本当の頭の高さ" });
 const CF_AREA_B=cfNum("areaBottom", "光る範囲の底（areaBottom）", { unit:"m", step:[0.01, 0.05, 0.1], min:-10, max:10, get:()=>areaBottomNow(), set:hgtSet("areaBottom"),
@@ -3294,7 +3297,7 @@ function cfgImport(txt){
 //   前の版の項目（siteYOffset・siteY・siteRotation・artifactHeight・trolleySiteRotation）はけして、いまの項目で書く。遺構の上下（sitePos の y）は数で書く
 const CFG_MEMO={ sitePos:"遺構モデルだけのずらし：x y z（m）。y は遺構の上下（遺構モデルの y=0 を遺構面から何m に置くか）。y が auto・空なら自動（いちばん広い平らな面を遺構面にする）",
     siteHeading:"遺構のむき（度）：もとの GLB の奥（-z）を地図の上から右回りに何度回すか",
-    sphereHeight:"球の面（遺構面から m。ゲームの m で倍率を変えても同じ）", modelHeight:"出土品の面＝うかぶ高さ（遺構面から m。VR・AR では25cm下）",
+    sphereHeight:"球の面（遺構面から m。ゲームの m で倍率を変えても同じ）", modelHeight:"出土品の面＝うかんだ出土品の底（遺構面から m。ゲームの m で倍率を変えても同じ）",
     areaBottom:"光る範囲の底の面（遺構面から m。遺構モデル上の m なので倍率で遺構と一緒に深くなる）。範囲ごとの差は dig_spots.csv の area の y=（空なら0）",
     trolleySiteHeading:"トロッコ：遺構のむき（度。右回りが＋。-180〜180）" };
 function sitePosCsv(){ const p=sitePosV(); return [p.x, p.y==null ? +siteYNow() : p.y, p.z].map(v=>String(+(+v).toFixed(3))).join(" "); }   // 書き出す sitePos（y は数で）
@@ -3481,8 +3484,8 @@ function ddZoomTo(k, px, py){
 }
 function ddZoomLater(){ clearTimeout(DIGDEV.zt); DIGDEV.zt=setTimeout(ddZoomSnap, 250); }
 function ddZoomSnap(){ const z=DIGDEV.zv; if(!z || !siteRoot || !DIGDEV.open) return; DIGDEV.zsnap=digDevSnapAt(z); digDevDraw(); }
-// ---- ② 横から見た絵：遺構面（0m）・遺構の基準・出土品がうかぶ高さ・地点。線と ▲ を上下にドラッグで直す ----
-//   絵の高さは遺構モデル上の m（原寸。遺構面が0）。出土品がうかぶ高さはゲームの m なので、いまの倍率でわって描く
+// ---- ② 横から見た絵：遺構面（0m）・遺構の基準・出土品の面（底）・地点。線と ▲ を上下にドラッグで直す ----
+//   絵の高さは遺構モデル上の m（原寸。遺構面が0）。出土品の面はゲームの m なので、いまの倍率でわって描く
 //   dir："z"＝下から見る（よこ＝x）／"x"＝右から見る（よこ＝-z）
 const HV={ snaps:{} };
 function hvKey(dir, W, H){ return [siteLayoutVer, siteMode, dir, W, H].join("|"); }
@@ -3519,8 +3522,7 @@ function hvLines(){   // 横からの絵の線：{ y, col, dash, label, key（�
     const L=[{ y:0, col:"#ffb347", w:3, label:"遺構面（ゲームの地面）0m" },
         { y:sy, col:"#c8c8c8", w:1.5, dash:[6, 5], label:"遺構の基準（モデルの y=0）"+fmtM(sy)+(auto ? "（自動）" : ""), key:"siteY" },
         { y:sp/k, col:"#ffffff", w:2, label:"球の面 "+fmtM(sp)+ks, key:"sph" },
-        { y:p/k, col:"#5fe0ff", w:2, label:"出土品の面 "+fmtM(p)+ks, key:"pop" },
-        { y:(p-0.25)/k, col:"#5fe0ff", w:1.2, dash:[4, 4], label:"VR・AR "+fmtM(p-0.25) },
+        { y:p/k, col:"#5fe0ff", w:2, label:"出土品の面（底）"+fmtM(p)+ks, key:"pop" },
         { y:eyeHNow()/k, col:"#ff8fd8", w:2, dash:[2, 4], label:"スマホ・PC の目線 "+fmtM(eyeHNow())+ks, key:"eye" }];
     if(String(APP_CFG.cardPlace||"").trim()==="site"){ const c=cardHNow(), h=panelSizeNow();
         L.push({ y:c/k, col:"#ffd86a", w:2, label:"カードの面（下のはし）"+fmtM(c), key:"card" }, { y:(c+h)/k, col:"#ffd86a", w:1.2, dash:[4, 4], label:"カードの上のはし "+fmtM(c+h) }); }
@@ -3686,7 +3688,8 @@ function ddPosSet(k, v, fin){   // 地点の場所（k：0＝x・1＝y（球の�
 }
 const DD_SP_FIELDS=()=>{ const sv=k=>()=>{ const s=ddSaved(); return s ? (k==="y" ? cfNorm(s.y) : cfNorm(s[k])) : undefined; };
     return {
-    name:{ label:"名前", type:"text", ruby:true, ph:"{漢字|よみ} でふりがな", get:()=>(ddRow()||{}).name||"", set:v=>ddRowSet("name", v), base:sv("name"), wide:true },
+    title:{ label:"名前（title）", type:"text", ruby:true, ph:"{漢字|よみ} でふりがな", memo:"カード・図鑑などに出す名前", get:()=>(ddRow()||{}).title||"", set:v=>ddRowSet("title", v), base:sv("title"), wide:true },
+    name:{ label:"名札の名前（name）", type:"text", ph:"短い名前（空なら title）", memo:"名札に出す短い名前", get:()=>(ddRow()||{}).name||"", set:v=>ddRowSet("name", v), base:sv("name"), wide:true },
     x:{ label:"x（東西）", unit:"m", type:"num", step:[0.01, 0.05, 0.25], get:()=>ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][0] : null, set:(v, f)=>ddPosSet(0, v, f), base:sv("x") },
     z:{ label:"z（南北）", unit:"m", type:"num", step:[0.01, 0.05, 0.25], get:()=>ART_ORIG[DIGDEV.sel] ? ART_ORIG[DIGDEV.sel][2] : null, set:(v, f)=>ddPosSet(2, v, f), base:sv("z") },
     y:{ label:"球の高さの差（y）", unit:"m", type:"num", empty:true, step:[0.01, 0.05, 0.25], ph:"空＝0", memo:"②の球の面からの差（ゲームの m。倍率を変えても同じ）",
@@ -3696,7 +3699,7 @@ const DD_SP_FIELDS=()=>{ const sv=k=>()=>{ const s=ddSaved(); return s ? (k==="y
         set:(v, f)=>ddRowRaw("modelY", v==null ? "" : +(+v).toFixed(3), f), base:sv("modelY"), off:()=>!artHasModel(DIGDEV.sel) },
     pnX:ddPnField(0, "カードのずらし x", "球から右（+x）へ（地図の m）"), pnZ:ddPnField(2, "カードのずらし z", "球から下（+z）へ（地図の m）"),
     pnY:ddPnField(1, "カードの高さの差", "②のカードの面からの差（ゲームの m）"), pnR:ddPnField(3, "カードのむき", "表が向く方向（地図の上＝0の右回り）"),
-    labels:{ label:"名札の場所（labels）", type:"text", wide:true, ph:"x y z | x y z（空なら出土品・球の上に1つ）", memo:"地図の x z（m）と、球の面からの高さ y。遺跡の周りの時に使う（いつも見る人の方を向く）",
+    labels:{ label:"名札の場所（labels）", type:"text", wide:true, ph:"x y z | x y z（空なら名札なし）", memo:"地図の x z（m）と、球の面からの高さ y（いつも見る人の方を向く）",
         get:()=>(ddRow()||{}).labels||"", set:(v, f)=>ddRowRaw("labels", digLabelsNorm(v), f), base:sv("labels") },
     area:{ label:"✨ 光る範囲（area。ぜんぶ）", type:"text", ph:"なし（circle x z 半径 | poly x z x z … | …）", get:()=>(ddRow()||{}).area||"", wide:true, base:sv("area"),
         memo:"範囲は | で区切っていくつでも。円の x z（中心）を書かなければ球が中心。y=数でその範囲の底の差",
@@ -3714,7 +3717,7 @@ function ddRowFile(f, v){   // モデル・写真の場所を直した：すぐ�
 }
 function ddSpotSel(){   // ◀ ▶ のあいだのいちらん
     const s=document.getElementById("ddSpotSel"); if(!s) return;
-    const opts=DIG.rows.map((r, i)=>"No."+(i+1)+"　"+(rubyPlain(r.name)||"（名前なし）")+(r.model ? "" : "　📍"));
+    const opts=DIG.rows.map((r, i)=>"No."+(i+1)+"　"+(rubyPlain(r.title||r.name)||"（名前なし）")+(r.model ? "" : "　📍"));
     if(s.options.length!==opts.length) s.innerHTML=opts.map((t, i)=>'<option value="'+i+'">'+projEsc(t)+"</option>").join("");
     else opts.forEach((t, i)=>{ if(s.options[i].text!==t) s.options[i].text=t; });
     s.value=String(DIGDEV.sel);
@@ -3725,7 +3728,7 @@ function ddSpotBuild(){
     const F=DD_SP_FIELDS(), grp=(g, title)=>{ const d=document.createElement("div"); d.className="ddG"; d.dataset.g=g; if(title){ const t=document.createElement("div"); t.className="ddGT"; t.textContent=title; d.append(t); } return d; };
     const colL=document.createElement("div"), colR=document.createElement("div"); colL.className=colR.className="ddCol";
     const gA=grp("a", "名前とカード"), gB=grp("b", "位置と高さ"), gC=grp("c", "光る範囲"), gD=grp("d", "説明");
-    gA.append(cfField(F.name)); if(!PROJ) gA.append(cfField(F.model), cfField(F.image));
+    gA.append(cfField(F.title), cfField(F.name)); if(!PROJ) gA.append(cfField(F.model), cfField(F.image));
     const card=document.createElement("div"); card.className="ddCard"+(DDV.cardBig ? " big" : ""); card.innerHTML='<img alt="カード" id="ddCardImg"><button type="button" class="ddMini" id="ddCardBig"></button>';
     gA.append(card);
     gB.classList.add("siteOnly"); gB.append(ddStepSel());
@@ -3741,7 +3744,7 @@ function ddSpotBuild(){
     const an=document.createElement("div"); an.className="cfMemo"; an.id="ddAreaNote";
     const ag=document.createElement("div"); ag.className="cfGrid"; ag.append(cfField(F.aX), cfField(F.aZ), cfField(F.aR), cfField(F.aY));
     gC.append(ab, an, ag, at, cfField(F.area));
-    const gK=grp("c", "カードと名札（遺跡の周りの時）");
+    const gK=grp("c", "カードと名札");
     const pm=document.createElement("div"); pm.className="seg ddPm"; pm.innerHTML='<button type="button" data-pm="site">🃏 遺跡の周りに置く</button><button type="button" data-pm="above">⬆ 真上に出す</button>';
     pm.addEventListener("click", ev=>{ const b=ev.target.closest("button[data-pm]"); if(b) ddPanelMode(b.dataset.pm); });
     const pn=document.createElement("div"); pn.className="cfGrid"; pn.append(cfField(F.pnX), cfField(F.pnZ), cfField(F.pnY), cfField(F.pnR));
@@ -3802,7 +3805,7 @@ function ddMiniDraw(){   // 地点の入力欄の小さな横からの絵：そ�
         g.fillStyle=c; g.font="bold 12px sans-serif"; g.textAlign="left"; g.textBaseline="top"; g.fillText((row.area && AL.length>1 ? "範囲"+(DIGDEV.ak+1)+" の " : "光る範囲の ")+"底 "+fmtM(yb)+(row.area ? " ↕" : ""), 6, py+2); }
     g.beginPath(); let pen=false; xs.forEach(([t, v])=>{ if(v==null){ pen=false; return; } const [x, py]=to(t, v); if(pen) g.lineTo(x, py); else g.moveTo(x, py); pen=true; });
     g.strokeStyle="#c08a4a"; g.lineWidth=3; g.stroke();
-    [[0, "#ffb347", [], "遺構面 0m"], [sp, "#ffffff", [5, 4], "球の面"], [pop, "#5fe0ff", [5, 4], "出土品の面"]].forEach(([v, c, d, l], n)=>{ const py=to(0, v)[1]; g.setLineDash(d); g.strokeStyle=c; g.lineWidth=n ? 1.5 : 2; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke(); g.setLineDash([]);
+    [[0, "#ffb347", [], "遺構面 0m"], [sp, "#ffffff", [5, 4], "球の面"], [pop, "#5fe0ff", [5, 4], "出土品の面（底）"]].forEach(([v, c, d, l], n)=>{ const py=to(0, v)[1]; g.setLineDash(d); g.strokeStyle=c; g.lineWidth=n ? 1.5 : 2; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke(); g.setLineDash([]);
         g.fillStyle=c; g.font="bold 12px sans-serif"; g.textAlign="right"; g.textBaseline="bottom"; g.fillText(l, W-4-(n===2 && Math.abs(pop-sp)*s<14 ? 70 : 0), py-2); });
     const col="#"+artColor(i).toString(16).padStart(6, "0"), x=W/2, py=to(0, ys)[1];
     g.beginPath(); g.arc(x, py, 9, 0, Math.PI*2); g.fillStyle=col; g.fill(); g.lineWidth=2.5; g.strokeStyle="#fff"; g.stroke();
@@ -3864,7 +3867,7 @@ function ddSpotOp(a){   // ③ 地点を足す・複製・入れかえ・消す�
     const rows=digRowsNow(), i=DIGDEV.sel, r2=v=>+(+v).toFixed(2); let j=i;
     if(a==="add" || a==="dup"){ if(rows.length>=ART_MAX){ digDevStatus("地点は "+ART_MAX+" 個までです"); return; } }
     if(a==="add"){ const V=DIGDEV.zv || DIGDEV.view || { cx:0, cz:0 }, x=r2(V.cx), z=r2(V.cz), n=rows.length+1;   // 地図のまん中に足す
-        rows.push({ no:n, name:"地点"+n, model:"", modelY:"", x, y:null, z, image:"", card:"", panel:"1 0 0 270", labels:x+" 0 "+r2(z+0.4), area:"", desc:"", url:"" }); j=rows.length-1; }
+        rows.push({ no:n, name:"地点"+n, title:"", model:"", modelY:"", x, y:null, z, image:"", card:"", panel:"1 0 0 270", labels:x+" 0 "+r2(z+0.4), area:"", desc:"", url:"" }); j=rows.length-1; }
     else if(a==="dup"){ const o=rows[i]; if(!o) return; const c=Object.assign({}, o), dx=0.5;   // 0.5m右（+x）へ。名札・範囲もずらす（カードは球からのずらしなのでそのまま）
         c.x=r2(c.x+dx); c.labels=digLabelsList(c.labels).map(L=>[r2(L[0]+dx), L[1], L[2]].join(" ")).join("|");
         c.area=areaMove(c.area, (x, z)=>[r2(x+dx), z]);
@@ -4173,7 +4176,7 @@ function ddCheckPaint(){
         row.querySelector(".ddFileN").textContent=f.name;
         const s=row.querySelector(".ddFileS"); s.textContent=ids.has(f.id) ? "● 書き出していない変更があります" : ed ? "書き出し済み（この端末で直した値を使っています）" : "CSV の値のまま"; s.style.color=ids.has(f.id) ? "#ffd86a" : ""; });
     if(HGT.old && HAS_SITE) out.push('<li style="color:#ffd86a">前の版の高さ（ゲームの地面からの y）を、遺構面からの差に直して使っています。'+projEsc(APP_CONFIG_FILE)+"・"+projEsc(DIG_SPOTS_FILE.split("/").pop())+(panelsListMode() ? "・パネル" : "")+" を書き出して置きかえてください</li>");
-    const noName=DIG.rows.map((r, i)=>r.name ? 0 : i+1).filter(Boolean); if(noName.length) out.push("<li>名前のない地点：No."+noName.join("・")+"</li>");
+    const noName=DIG.rows.map((r, i)=>(r.title||r.name) ? 0 : i+1).filter(Boolean); if(noName.length) out.push("<li>名前のない地点：No."+noName.join("・")+"</li>");
     c.innerHTML=out.length ? "<ul>"+out.join("")+"</ul>" : "";
 }
 function ddViewReset(){   // 🧹 開発パネルの表示（開いている段・タブ・地図・刻み・絵の大きさ）を初めに戻す
@@ -4499,7 +4502,7 @@ function projChecks(){
         if(!f) add(2, "ng", no+"モデルのファイル（"+r.model+"）がありません");
         else (f.check && f.check.warns || []).forEach(w=>add(2, "warn", no+r.model+"："+w)); });
     if(rows.length) add(2, "ok", "出土品："+rows.length+" 個");
-    const noName=rows.map((r, i)=>!String(r.name||"").trim() ? i+1 : 0).filter(Boolean), noDesc=rows.map((r, i)=>!String(r.desc||"").trim() ? i+1 : 0).filter(Boolean);
+    const noName=rows.map((r, i)=>!String(r.title||r.name||"").trim() ? i+1 : 0).filter(Boolean), noDesc=rows.map((r, i)=>!String(r.desc||"").trim() ? i+1 : 0).filter(Boolean);
     if(noName.length) add(3, "warn", "名前がない出土品：No."+noName.join("・"));
     if(noDesc.length) add(3, "warn", "説明がない出土品：No."+noDesc.join("・"));
     const seen=new Map(); rows.forEach((r, i)=>{ const k=Math.round(r.x*10)+","+Math.round(r.z*10); seen.set(k, (seen.get(k)||[]).concat(i+1)); });
@@ -4568,13 +4571,13 @@ function projRender(){
         t.innerHTML="<tr><th>No.</th><th>名前・ファイル</th><th>しらべた結果</th><th></th></tr>"+rows.map((r, i)=>{ const f=PROJ.files.get(r.model), c=f && f.check;
             const res=!r.model ? '<span class="ok">✨ 掘ると範囲が光ります（③で範囲を描きます）</span>' : !f ? '<span class="ng">ファイルがありません</span>' : (c && c.warns.length ? c.warns.map(w=>'<div class="warn">△ '+projEsc(w)+"</div>").join("") : '<span class="ok">✓ 使えます</span>');
             const file=!r.model ? "📍 モデルのない地点" : "📦 "+projEsc(r.model)+(f ? "（"+projFmtMB(f.blob.size)+(c && c.dims ? "・"+Math.max(...c.dims)+"m" : "")+"）" : "");
-            return '<tr data-i="'+i+'"><td class="n">'+(i+1)+"</td><td>"+projEsc(rubyPlain(r.name)||"（名前なし）")+"<br><small>"+file+"</small></td><td>"+res+'</td><td class="n">'
+            return '<tr data-i="'+i+'"><td class="n">'+(i+1)+"</td><td>"+projEsc(rubyPlain(r.title||r.name)||"（名前なし）")+"<br><small>"+file+"</small></td><td>"+res+'</td><td class="n">'
                 +'<button type="button" data-a="up"'+(i ? "" : " disabled")+'>↑</button><button type="button" data-a="dn"'+(i<rows.length-1 ? "" : " disabled")+'>↓</button><button type="button" data-a="rep">'+(r.model ? "さしかえ" : "モデルを入れる")+'</button><button type="button" data-a="del">✕</button></td></tr>'; }).join("");
         $("projArtAdd").disabled=$("projAreaAdd").disabled=rows.length>=ART_MAX;
     }
     if(PRJ.step===3){
         const rows=projRows();
-        $("projSpotSum").innerHTML=projCheckHtml(cs.filter(x=>x.s===3))+(rows.length ? "<ul>"+rows.map((r, i)=>"<li>No."+(i+1)+" "+projEsc(rubyPlain(r.name)||"（名前なし）")+"："+(r.desc ? "説明あり" : '<span class="warn">説明なし</span>')
+        $("projSpotSum").innerHTML=projCheckHtml(cs.filter(x=>x.s===3))+(rows.length ? "<ul>"+rows.map((r, i)=>"<li>No."+(i+1)+" "+projEsc(rubyPlain(r.title||r.name)||"（名前なし）")+"："+(r.desc ? "説明あり" : '<span class="warn">説明なし</span>')
             +"・パネル "+(r.image ? "画像" : "自動")+(r.url ? "・関連URL あり" : "")+"</li>").join("")+"</ul>" : "");
     }
     if(PRJ.step===4){
@@ -4923,7 +4926,8 @@ async function projDeleteAll(){   // つくっている遺跡と、その記録�
         for(const f of fs){ if(rows.length>=ART_MAX){ projStatus("出土品は "+ART_MAX+" 個までです"); break; }
             const n=await projAddFile(f, "model"); if(!n){ ng++; continue; }
             const k=rows.length;
-            rows.push({ no:k+1, name:f.name.replace(/\.[^.]*$/, ""), model:n, x:+(cx+((k%5)-2)*sp).toFixed(3), y:null, z:+(cz+(Math.floor(k/5)%6-2)*sp).toFixed(3), image:"", card:"", desc:"", url:"", area:"" });
+            const x=+(cx+((k%5)-2)*sp).toFixed(3), z=+(cz+(Math.floor(k/5)%6-2)*sp).toFixed(3);
+            rows.push({ no:k+1, name:f.name.replace(/\.[^.]*$/, ""), title:"", model:n, x, y:null, z, image:"", card:"", labels:x+" 0 "+(+(z+0.4).toFixed(3)), desc:"", url:"", area:"" });
             added++; }
         if(!added) return;
         const st=document.getElementById("projStatus").textContent;
@@ -4932,13 +4936,13 @@ async function projDeleteAll(){   // つくっている遺跡と、その記録�
     on("projAreaAdd", async ()=>{   // モデルのない地点（掘ると範囲が光る。範囲は ③の開発パネルで描く）
         const rows=projRows(); if(rows.length>=ART_MAX){ projStatus("出土品は "+ART_MAX+" 個までです"); return; }
         const [cx, cz]=projSiteCenter(), k=rows.length;
-        rows.push({ no:k+1, name:"地点"+(k+1), model:"", x:+cx.toFixed(3), y:null, z:+cz.toFixed(3), image:"", card:"", desc:"", url:"", area:"" });
+        rows.push({ no:k+1, name:"地点"+(k+1), title:"", model:"", x:+cx.toFixed(3), y:null, z:+cz.toFixed(3), image:"", card:"", labels:(+cx.toFixed(3))+" 0 "+(+(cz+0.4).toFixed(3)), desc:"", url:"", area:"" });
         await projApplyRows(rows, 2); projStatus("モデルのない地点を足しました。③で場所・名前と光る範囲をきめてください"); });
     document.getElementById("projArtTable").addEventListener("click", e=>{
         const b=e.target.closest("button[data-a]"), tr=b && b.closest("tr[data-i]"); if(!tr) return;
         const i=+tr.dataset.i, rows=projRows(), a=b.dataset.a;
         if(a==="up" || a==="dn"){ const j=a==="up" ? i-1 : i+1; if(j<0 || j>=rows.length) return; [rows[i], rows[j]]=[rows[j], rows[i]]; projApplyRows(rows, 2); }
-        else if(a==="del"){ if(!confirm("No."+(i+1)+"「"+(rubyPlain(rows[i].name)||rows[i].model)+"」をけしますか？")) return; rows.splice(i, 1); projApplyRows(rows, 2); }
+        else if(a==="del"){ if(!confirm("No."+(i+1)+"「"+(rubyPlain(rows[i].title||rows[i].name)||rows[i].model)+"」をけしますか？")) return; rows.splice(i, 1); projApplyRows(rows, 2); }
         else if(a==="rep") projPickFile(".glb,model/gltf-binary", false, async fs=>{ const n=await projAddFile(fs[0], "model"); if(!n) return; rows[i].model=n; projApplyRows(rows, 2); });
     });
     on("projToDev", ()=>{ closeProj(); DIGDEV.back=true; openDigDev(); });
@@ -5523,13 +5527,15 @@ function siteSurfaceY(){   // 遺構面の高さ（遺構モデルの y）：真
 }
 function siteYAuto(){ const s=siteSurfaceY(); return s==null ? 0 : +(-s*siteScaleNow()).toFixed(3); }   // 自動の遺構の上下（いちばん広い平らな面が遺構面に来る）
 function siteYNow(){ const v=siteYCfg(); return v!=null ? v : siteYAuto(); }   // いまの遺構の上下（m）
-function artPopY(){ const v=parseFloat(APP_CFG.modelHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, -5, 5) : 0.95; }   // 出土品の面（うかぶ高さ。遺構面から。ゲームの m）
-function sphereHNow(){ const v=parseFloat(APP_CFG.sphereHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, -5, 5) : 0.95; }   // 球の面（球のまん中。遺構面から。ゲームの m）
+function artPopY(){ const v=parseFloat(APP_CFG.modelHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, -5, 5) : 0.5; }   // 出土品の面（出土品の底。遺構面から。ゲームの m）
+function sphereHNow(){ const v=parseFloat(APP_CFG.sphereHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, -5, 5) : 0.3; }   // 球の面（球のまん中。遺構面から。ゲームの m）
 function artModelDY(i){ const r=DIG.rows[i|0]; return r && isFinite(r.modelY) ? +r.modelY : 0; }   // 出土品の面からの差（dig_spots.csv の modelY）
+function artModelPlaceY(i, m){ return GROUND_Y+artPopY()+artModelDY(i)-((m && m.userData.by0)||0)*(m ? m.scale.y : 1); }   // 出土品の底が出土品の面＋modelY に来る、モデルの置き場所（y。m の今の倍率で）
+function artModelTopY(i){ const m=artModels[i|0]; return artPopY()+artModelDY(i)+((m && m.userData.bh)||0)*artScale(); }   // 出土品の上のはし（遺構面から。うかび終わった時）
 function eyeHNow(){ const v=parseFloat(APP_CFG.eyeHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, 0.1, 5) : 1.6; }   // スマホ・PC の目線の高さ（遺構面から。ゲームの m）
 function cardHNow(){ const v=parseFloat(APP_CFG.cardHeight); return isFinite(v) ? THREE.MathUtils.clamp(v, -5, 10) : 0.8; }   // カードの面（遺跡の周りの時の下のはし）
 function panelSizeNow(){ const v=parseFloat(APP_CFG.panelSize); return isFinite(v) && v>0 ? Math.min(v, 10) : 1.5; }   // カードの高さ（遺跡の周りの時）
-function labelSizeNow(){ const v=parseFloat(APP_CFG.labelSize); return isFinite(v) && v>0 ? Math.min(v, 2) : 0.145; }   // 名札の文字の大きさ（遺跡の周りの時）
+function labelSizeNow(){ const v=parseFloat(APP_CFG.labelSize); return isFinite(v) && v>0 ? Math.min(v, 2) : 0.145; }   // 名札の文字の大きさ
 function cardPlaceOf(i){   // カードの置き方：site＝遺跡の周り（panel の場所）／above＝出土品の真上。panel が above か空の地点は真上
     const r=DIG.rows[i|0], p=r ? digPanelParse(r.panel) : null;
     return (String(APP_CFG.cardPlace||"").trim()==="site" && Array.isArray(p)) ? "site" : "above";
@@ -5604,7 +5610,7 @@ function mvArtifactRows(){   // 出土品（dig_spots.csv の順）。説明・�
     if(_mvArtMemo && _mvArtMemo.csv===_mvCsvRows) return _mvArtMemo.rows;
     const csv=(_mvCsvRows||[]).filter(r=>!mvIsSiteRow(r));
     const rows=DIG.rows.map(r=>{ const u=r.model ? storeAbs(mvResolveUrl(r.model)) : "", m=u ? csv.find(c=>storeAbs(mvResolveUrl(c.path))===u) : null;
-        return { path:r.model, name:rubyPlain(r.name) || (m && m.name) || "", description:(m && m.description) || rubyPlain(r.desc), url:(m && m.url) || r.url || "" }; });
+        return { path:r.model, name:rubyPlain(r.title||r.name) || (m && m.name) || "", description:(m && m.description) || rubyPlain(r.desc), url:(m && m.url) || r.url || "" }; });
     _mvArtMemo={ csv:_mvCsvRows, rows }; return rows;
 }
 function mvSiteRows(){   // 遺構：sites.csv がある時は遺構モデルごとに1行（name・desc・link）。無い時は models.csv の遺構の行（無ければ siteUrl の1行で siteDesc・siteLink）
@@ -5709,16 +5715,17 @@ function mvShowCsvError(msg, key){   // key：同じ種類の知らせは書き�
 //   モデルのない地点は中身のない入れ物（名札・説明パネルの位置に使う。掘ると範囲が光る）
 async function loadArtModels(){
     const arts=mvArtifactRows(); let failed=0;
-    while(artModels.length>arts.length){ const o=artModels.pop(); if(o){ if(o.userData.nameLabel) stage.remove(o.userData.nameLabel); stage.remove(o); } }
+    while(artModels.length>arts.length){ const o=artModels.pop(); if(o) stage.remove(o); }
     await Promise.all(arts.map(async (row, idx)=>{
         const url=row.path ? mvResolveUrl(row.path) : "area", cur=artModels[idx];
         if(cur && cur.userData.src===url) return;
-        if(cur){ if(cur.userData.nameLabel) stage.remove(cur.userData.nameLabel); stage.remove(cur); artModels[idx]=null; }
+        if(cur){ stage.remove(cur); artModels[idx]=null; }
         if(url==="area"){ const o=new THREE.Group(); o.visible=false; o.userData.src=url; o.userData.areaOnly=true; stage.add(o); artModels[idx]=o; return; }
         if(!url){ failed++; return; }
         try{
             const o=await loadArtifactRoot(url, 1024); if(!o){ failed++; return; }
-            const size=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+            const bx=new THREE.Box3().setFromObject(o), size=bx.getSize(new THREE.Vector3());
+            o.userData.by0=bx.min.y; o.userData.bh=size.y;   // 底と高さ（倍率1の時。出土品の底を出土品の面に合わせる）
             o.scale.setScalar(ART_TARGET_H/Math.max(size.x,size.y,size.z,0.001)); o.visible=false; o.userData.src=url;
             stage.add(o); artModels[idx]=o;
         }catch(_){ failed++; }
@@ -7050,7 +7057,8 @@ function spawnTarget(tier, forcedIdx=null){
     }
     else if(ARTPOS[idx]) pos.y=GROUND_Y+ART_DY[idx];   // 出土品：dig_spots.csv の高さ
     const marker = makeMarker(); marker.position.copy(pos); marker.scale.multiplyScalar(fieldScale());   // 
-    if(GAME.view){ const t={ idx, tier, pos, diff:d, marker, block:null, outline:null, sphere:viewSphere(idx, marker), fs:1, discovered:true, progress:0, digNeed:1 }; GAME.targets.push(t); return t; }   // 見学：ブロックのかわりに光る球（はじめから見えている）
+    marker.userData.ring.visible=false;   // 出土品：足もとの輪は出さない
+    if(GAME.view){ const t={ idx, tier, pos, diff:d, marker, block:null, outline:null, sphere:viewSphere(idx), fs:1, discovered:true, progress:0, digNeed:1 }; GAME.targets.push(t); t.sphere.position.set(pos.x, viewSphereY(t), pos.z); siteLabelsAdd(idx, t); return t; }   // 見学：ブロックのかわりに光る球（はじめから見えている）
     // ボクセルの「掘れるブロック」＋照準時の枠線
     const fs=Math.min(1.0, fieldScale())*0.9;   //     // ブロックの一辺を1.5倍。あたり判定もこのブロックで拡大（カードをさがす：カードと同じくらい）
     const block=new THREE.Mesh(new THREE.BoxGeometry(DIG_BLOCK*fs, DIG_BLOCK*0.7*fs, DIG_BLOCK*fs),
@@ -7067,57 +7075,62 @@ function spawnTarget(tier, forcedIdx=null){
     GAME.recent.unshift(idx); GAME.recent=GAME.recent.slice(0,8);
     return t;
 }
-function clearAllNameLabels(){   // 名称ラベルの掃除：ただし「表示中のモデル」のラベルは残す（表示中は名称も表示するため／リザルト・スタンバイで名称が消えるのを防ぐ）
-    const rm=(m)=>{ if(m && m.userData && m.userData.nameLabel && !m.visible){ stage.remove(m.userData.nameLabel); m.userData.nameLabel=null; } };
-    if(typeof artModels!=="undefined") artModels.forEach(rm);
-}
-// 名称ラベルの表示をモデルの表示状態に毎フレーム同期：
-// モデルが表示されている間は名称も表示、モデルが消えたら名称も消す（全経路で挙動を統一）
-function syncNameLabels(){
-    const sync=(m)=>{ if(m && m.userData){ const lb=m.userData.nameLabel; if(lb) lb.visible = !!m.visible; } };
-    if(typeof artModels!=="undefined") artModels.forEach(sync);
-}
 function clearTargets(){
-    GAME.targets.forEach(t=>{ stage.remove(t.marker); if(t.block) stage.remove(t.block); if(t.outline) stage.remove(t.outline); if(t.sphere) viewSphereDrop(t.sphere); });
+    GAME.targets.forEach(t=>{ stage.remove(t.marker); if(t.block) stage.remove(t.block); if(t.outline) stage.remove(t.outline); if(t.sphere){ viewSphereDrop(t.sphere); siteLabelsDrop(t.idx); } });   // 見学：まだおしていない球の名札も消す
     GAME.targets.length=0;
     aimedTarget=null;
-    clearAllNameLabels();   // 名称ラベルも必ず消す
 }
-// ===== 見学（球をおす）：発掘ポイントのかわりに光る球。近づいておすと、その場所に出土品がうかぶ（モデルのない地点は範囲が光る）=====
-//   ねらい方：VR＝右手のレーザー（右トリガー／ハンドトラッキングは右手でつまむ）・スマホ＝球をタップ・PC＝画面のまん中をあわせてクリック
-//   おせるのは目から DIG_REACH（ブロックが光る距離）以内。遠い球は「もっとちかくで」と出す
-const VIEW_SPH={ r:0.2, hitK:1.35, bob:0.05 };   // 球の半径（m）・当たりの広さ（半径の何倍）・上下のゆれ（m）
-const VIEW_GEO={ core:new THREE.SphereGeometry(VIEW_SPH.r, 24, 16), halo:new THREE.SphereGeometry(VIEW_SPH.r*1.4, 24, 16) };
-function viewSphere(idx, marker){   // 球（出土品がうかぶ高さ。色は app_config.csv の sphereColorModel・sphereColorArea）
+// ===== 見学（球をおす）：発掘ポイントのかわりに光る球（AR と同じ見え方）。おすと、その場所に出土品がうかぶ（モデルのない地点は範囲が光る）=====
+//   ねらい方：VR＝右手のレーザー（右トリガー／ハンドトラッキングは右手でつまむ）・スマホ＝球をタップ・PC＝画面のまん中をあわせてクリック。遠くの球もおせる
+//   掘った（おした）所の球は、まわりの光を消して小さく・うすくして残す（タイムアタック・じっくりコレクションも同じ）。そこからカードへ白い線をのばす
+const VIEW_SPH={ r:0.111, hitMin:0.111, hitMax:0.22, aimK:1.2, openK:0.8, openOp:0.45, popMs:350 };   // 半径（m。AR と同じ）・当たりの半径（となりの球との間の半分を、この間で）・ねらった時の大きさ・掘った後の大きさとこさ・はじける時間
+const VIEW_GEO=new THREE.SphereGeometry(VIEW_SPH.r, 24, 16);
+let _viewHalo=null;
+function viewHaloTex(){   // 球のまわりの光（AR と同じ）
+    if(_viewHalo) return _viewHalo;
+    const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"), g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(0.35,"rgba(255,255,255,.35)"); g.addColorStop(1,"rgba(255,255,255,0)");
+    x.fillStyle=g; x.fillRect(0,0,128,128); _viewHalo=new THREE.CanvasTexture(c); return _viewHalo;
+}
+function viewSphere(idx){   // 球（色は app_config.csv の sphereColorModel・sphereColorArea）
     const col=artHasModel(idx) ? cssColorHex(APP_CFG.sphereColorModel, 0x00ffff) : cssColorHex(APP_CFG.sphereColorArea, 0xffffff);
-    const core=new THREE.Mesh(VIEW_GEO.core, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.75, depthWrite:false }));
-    const halo=new THREE.Mesh(VIEW_GEO.halo, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.2, depthWrite:false, side:THREE.BackSide, blending:THREE.AdditiveBlending }));
-    const g=new THREE.Group(); g.add(core, halo); g.userData={ core, halo }; stage.add(g);
-    marker.visible=true; marker.userData.ring.material.color.setHex(col); marker.userData.ring.material.opacity=0.4;   // 足もとの輪も球の色
+    const core=new THREE.Mesh(VIEW_GEO, new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:0.92 }));
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({ map:viewHaloTex(), color:col, transparent:true, opacity:0.55, depthWrite:false, blending:THREE.AdditiveBlending }));
+    halo.scale.setScalar(0.5);
+    const g=new THREE.Group(); g.add(core, halo); g.userData={ core, halo, ph:Math.random()*6, hitR:VIEW_SPH.hitMax, pop:-1e9 }; stage.add(g);
     return g;
 }
 function viewSphereDrop(g){ stage.remove(g); g.userData.core.material.dispose(); g.userData.halo.material.dispose(); }
-function viewSphereY(t){ return t.pos.y + sphereHNow() - artDropY(); }   // 球の面＋地点ごとの差（dig_spots.csv の y）
-function updateViewSpheres(now){   // ゆっくり上下にゆれる。ねらうと明るく（近い時は大きく脈うつ）
-    const k=now*0.0016;
-    for(const t of GAME.targets){ const g=t.sphere; if(!g) continue;
-        const on=(t===aimedTarget), near=on && !t.viewFar;
-        g.position.set(t.pos.x, viewSphereY(t)+Math.sin(k+t.idx*1.7)*VIEW_SPH.bob, t.pos.z);
-        g.scale.setScalar(near ? 1.15+0.06*Math.sin(now*0.012) : 1);
-        g.userData.core.material.opacity=near ? 1 : on ? 0.85 : 0.75;
-        g.userData.halo.material.opacity=near ? 0.55 : on ? 0.3 : 0.2;
+function viewSphereY(t){ return t.pos.y + sphereHNow(); }   // 球の面＋地点ごとの差（dig_spots.csv の y）
+function viewHitSizes(){   // 当たりの大きさ：となりの球と重ならない範囲で少し大きく（AR と同じ）
+    const T=GAME.targets.filter(t=>t.sphere);
+    T.forEach(t=>{ let near=Infinity; T.forEach(u=>{ if(u!==t) near=Math.min(near, t.pos.distanceTo(u.pos)); });
+        t.sphere.userData.hitR=Math.max(VIEW_SPH.hitMin, Math.min(VIEW_SPH.hitMax, near/2)); });
+}
+function updateViewSpheres(now){   // まわりの光がゆっくり明るく・暗く（AR と同じ）。ねらうと大きく明るく
+    for(const t of GAME.targets){ const g=t.sphere; if(!g) continue; const on=(t===aimedTarget);
+        g.position.set(t.pos.x, viewSphereY(t), t.pos.z); g.scale.setScalar(on ? VIEW_SPH.aimK : 1);
+        g.userData.halo.material.opacity=on ? 0.9 : 0.42+0.18*Math.sin(now/600+g.userData.ph);
     }
 }
+const doneSpheres=[];   // 掘った所の球
+function doneSphereAdd(t){   // 見学の球はそのまま、ほかのモードは新しく作って、掘った後の見た目にする
+    let g=t.sphere; t.sphere=null;
+    if(!g){ g=viewSphere(t.idx); g.position.set(t.pos.x, viewSphereY(t), t.pos.z); }
+    g.userData.halo.visible=false; g.userData.core.material.opacity=VIEW_SPH.openOp; g.userData.pop=performance.now();
+    doneSpheres.push(g); return g;
+}
+function doneSpheresTick(now){ doneSpheres.forEach(g=>{ const pk=(now-g.userData.pop)/VIEW_SPH.popMs; g.scale.setScalar(VIEW_SPH.openK*(pk>=0 && pk<1 ? 1+0.7*Math.sin(Math.PI*pk) : 1)); }); }   // おした時にはじける（AR と同じ）
+function doneSpheresClear(){ doneSpheres.forEach(viewSphereDrop); doneSpheres.length=0; }
 const _vwRay=new THREE.Ray(), _vwS=new THREE.Sphere(), _vwQ=new THREE.Quaternion(), _vwA=new THREE.Vector3(), _vwB=new THREE.Vector3();
 function viewPick(ray){   // 線が当たるいちばん手前の球 → { t, d：線の起点からの距離 }
-    let best=null, bd=Infinity;
+    let best=null, bd=Infinity; const k=stage.getWorldScale(_vwA).x;
     for(const t of GAME.targets){ const g=t.sphere; if(!g) continue;
-        g.getWorldPosition(_vwS.center); _vwS.radius=VIEW_SPH.r*VIEW_SPH.hitK*g.getWorldScale(_vwA).x;
+        g.getWorldPosition(_vwS.center); _vwS.radius=g.userData.hitR*k;
         if(!ray.intersectSphere(_vwS, _vwB)) continue;
         const d=_vwB.distanceTo(ray.origin); if(d<bd){ bd=d; best=t; } }
     return best ? { t:best, d:bd } : null;
 }
-function viewFarOf(t){ return t.sphere.getWorldPosition(_vwA).distanceTo(camera.getWorldPosition(_vwB)) > DIG_REACH; }   // 目から遠すぎておせない
 function viewAim(isVR){   // 今ねらっている球（aimedTarget）。VR はレーザーを球までに縮める
     let hit=null;
     if(TA.state==="run"){
@@ -7125,9 +7138,8 @@ function viewAim(isVR){   // 今ねらっている球（aimedTarget）。VR は�
         else if(GAME.desktop){ camera.getWorldPosition(_vwRay.origin); _vwRay.direction.set(0,0,-1).applyQuaternion(camera.getWorldQuaternion(_vwQ)); hit=viewPick(_vwRay); }
     }
     aimedTarget=hit ? hit.t : null;
-    if(aimedTarget) aimedTarget.viewFar=viewFarOf(aimedTarget);
     const L=rightCtrl && rightCtrl.userData.line;
-    if(L){ L.scale.z=(isVR && hit) ? Math.max(0.05, hit.d) : 5; L.material.opacity=(isVR && hit && !aimedTarget.viewFar) ? 0.95 : 0.5; }
+    if(L){ L.scale.z=(isVR && hit) ? Math.max(0.05, hit.d) : 5; L.material.opacity=(isVR && hit) ? 0.95 : 0.5; }
 }
 function viewNearest(){   // いちばん近い球（相棒に聞く）
     const o=camera.getWorldPosition(_vwA); let best=null, bd=Infinity;
@@ -7135,9 +7147,8 @@ function viewNearest(){   // いちばん近い球（相棒に聞く）
     return best;
 }
 function viewLaserReset(){ controllers.forEach(c=>{ const L=c.userData.line; if(L){ L.scale.z=5; L.material.opacity=0.5; } }); }
-function viewPress(t){   // 球をおした（遠い時は案内だけ）
+function viewPress(t){   // 球をおした
     if(!t || !t.sphere || TA.state!=="run") return false;
-    if(viewFarOf(t)){ showToast("もっとちかくでおしてね"); beep(330, 0.08, 0.25, "triangle"); vibrate(40, 0.3); return true; }
     const p=t.sphere.position; spawnSparkle({ x:p.x, y:p.y-0.72, z:p.z }, 16);   // はじけるキラキラ（spawnSparkle は0.72m上に出す）
     chord([784,1175,1568], 0.04, "sine", 0.35); vibrate(160, 0.9);
     excavate(t, true);
@@ -7154,6 +7165,7 @@ function viewTap(ndcX, ndcY, offsets){   // スマホ：タップした球をお
 function spawnAllTargets(){
     clearTargets();
     for(let i=0;i<targetN();i++){ if(!GAME.doneIdx.has(i)) spawnTarget(i, i); }
+    if(GAME.view) viewHitSizes();
     if(!GAME.view && typeof spawnStarPoint==="function" && !GAME.starUsed) spawnStarPoint();   // スターポイント1個（崩したら以後このプレイでは復活しない。見学はなし）
 }
 
@@ -7441,27 +7453,20 @@ function excavate(t, byPlayer){
     dogCelebrate();
 
     {
-        const auraColor = artColor(t.idx);   // 色（パネル・つなぐ線と対応づけ）
-        const _artDrop=artDropY();
-        const aura = addAura(t.idx, t.pos);     // 出土品：脈動オーラあり
-        if(_artDrop && aura && aura.glow) aura.glow.position.y -= _artDrop;   // 出土品を下げて置く分、オーラ光球も下げる（足元の輪は地面のまま）
-        if(!artHasModel(t.idx) && aura && aura.glow) aura.glow.visible=false;   // モデルのない地点：光の球は出さない（範囲が光る）
+        const aura = addAura(t.idx, t.pos);     // 出土品：脈動オーラあり（色はパネルのふちと対応づけ）
         addAreaGlow(t.idx);
+        const sph=doneSphereAdd(t);   // 掘った所の球（ここからカードへ線をのばす）
         const model = artModels[t.idx];
         if(model){
             model.visible=true;
-            model.position.set(t.pos.x, t.pos.y, t.pos.z);
             { const cp=camera.getWorldPosition(new THREE.Vector3()); model.rotation.set(0, Math.atan2(cp.x-t.pos.x, cp.z-t.pos.z), 0); }   // 正面をプレイヤーへ向けてから回転開始
-            model.scale.setScalar( artScale() );   // 全環境：サイト/ワールド寸法に比例
-            const my=artPopY()+artModelDY(t.idx)-_artDrop;   // 出土品の面＋地点ごとの差（modelY）
-            popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:t.pos.y, peakY:my+0.35, endY:my, t:0, dur:1.0 });
-            if(model.userData.nameLabel) stage.remove(model.userData.nameLabel);
-            if(cardPlaceOf(t.idx)!=="site" || !siteLabelsAdd(t.idx, auraColor, model)){   // 名札：出土品の下（遺跡の周りの時は labels の場所）
-                const _alw=0.54*fieldScale(), _alab=makeLabelSprite(digSpotName(t.idx), auraColor, _alw, 0), _alh=_alw*96/256;
-                _alab.position.set(t.pos.x, my-0.1-_alh/2, t.pos.z);
-                stage.add(_alab); model.userData.nameLabel=_alab; }
+            const s=artScale(); model.scale.setScalar(s);   // 全環境：サイト/ワールド寸法に比例
+            const my=artModelPlaceY(t.idx, model);   // 底が出土品の面＋地点ごとの差（modelY）に来る所
+            if(GAME.view){ model.position.set(t.pos.x, sph.position.y, t.pos.z); model.scale.setScalar(1e-4);   // 見学：AR と同じく球の所から大きくなりながら上がる
+                popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:sph.position.y, endY:my, grow:s, t:0, dur:CARD_ANIM_MS/1000 }); }
+            else { model.position.set(t.pos.x, t.pos.y, t.pos.z); popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:t.pos.y, peakY:my+0.35, endY:my, t:0, dur:1.0 }); }
         }
-        else if(cardPlaceOf(t.idx)==="site") siteLabelsAdd(t.idx, auraColor, null);
+        if(!GAME.view) siteLabelsAdd(t.idx, t);   // 名札（見学ははじめから出している）
         showInfoPanel(t.idx, t.pos, aura.color);
     }
 
@@ -7469,7 +7474,6 @@ function excavate(t, byPlayer){
     stage.remove(t.marker);
     if(t.block) stage.remove(t.block);
     if(t.outline) stage.remove(t.outline);
-    if(t.sphere){ viewSphereDrop(t.sphere); t.sphere=null; }
     if(aimedTarget===t) aimedTarget=null;
     GAME.doneIdx.add(t.idx);        // このスポットはリセットまで再出現しない
     GAME.targets = GAME.targets.filter(x=>x!==t);
@@ -7509,25 +7513,22 @@ const auraTex = (function(){
     return new THREE.CanvasTexture(cv);
 })();
 const auras=[];
-function addAura(idx, pos){
+function addAura(idx, pos){   // モデルのない地点は光の球を出さない（範囲が光る）
     const color=artColor(idx);
     const g=new THREE.Group();
-    // ふんわり光る球状のオーラ（中心は抜けているので出土品がはっきり見える）
+    // ふんわり光る球状のオーラ（中心は抜けているので出土品がはっきり見える）。うかび終わった出土品のまん中に
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTex, color, transparent:true,
         opacity:0.7, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:true}));
-    glow.scale.set(1.7,1.7,1); glow.position.y=artPopY();
+    glow.scale.set(1.7,1.7,1); glow.position.y=GROUND_Y+(artPopY()+artModelDY(idx)+artModelTopY(idx))/2-pos.y;
     glow.renderOrder=-1;                       // 出土品より先に描く＝手前で白飛びさせない
+    glow.visible=artHasModel(idx);
     g.add(glow);
-    // 足元の光の輪
-    const ring=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,32),
-        new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.55, side:THREE.DoubleSide, depthWrite:false}));
-    ring.rotation.x=-Math.PI/2; ring.position.y=0.03; g.add(ring);
     g.position.set(pos.x, pos.y, pos.z);
     stage.add(g);
-    const a={ group:g, glow, ring, color, idx, phase:Math.random()*Math.PI*2 };
+    const a={ group:g, glow, color, idx, phase:Math.random()*Math.PI*2 };
     auras.push(a); return a;
 }
-function clearAuras(){ auras.forEach(a=>stage.remove(a.group)); auras.length=0; clearAreaGlows(); }
+function clearAuras(){ auras.forEach(a=>stage.remove(a.group)); auras.length=0; clearAreaGlows(); doneSpheresClear(); }
 // ===== 掘ると光る範囲（dig_spots.csv の area）：光の壁（上ほどうすい）＋地面のふちの線とうすい塗り。壁は掘ると立ち上がり、ゆっくり明るく・暗く =====
 function cssColorHex(v, def){ const c=document.createElement("canvas").getContext("2d"); c.fillStyle="#010203"; c.fillStyle=String(v||""); const f=c.fillStyle; return f==="#010203" ? def : new THREE.Color(f).getHex(); }
 const AREA_COLOR=cssColorHex(APP_CFG.areaColor, 0xffcc33);
@@ -7655,25 +7656,38 @@ function areaMini(idx, D){   // 図鑑のホログラム：光る範囲の形を
     return g;
 }
 
-// 名札（遺跡の周りの時）：dig_spots.csv の labels の場所（x z＝地図の m・y＝球の面からの差）に、いつも見る人の方を向く札
+// 名札：dig_spots.csv の labels の場所（x z＝地図の m・y＝球の面からの差）に、いつも見る人の方を向く札（AR と同じ白い文字。名前は短い name）。labels が空の地点は出さない
 const siteLabels=[];
-function siteLabelsAdd(i, color, model){   // 作った数（0＝labels が空）
-    const r=DIG.rows[i|0], L=r ? digLabelsList(r.labels) : []; if(!L.length) return 0;
-    const em=labelSizeNow(), w=em*256/54;   // 文字の大きさ（makeLabelSprite の文字は札の高さの54/96）
-    L.forEach(q=>{ const s=makeLabelSprite(digSpotName(i), color, w, 0); s.position.copy(mapToStage(q[0], q[2], sphereHNow()+q[1]-artDropY()));
-        s.userData.idx=i; stage.add(s); siteLabels.push(s); });
-    if(model) model.userData.nameLabel=null;
-    return L.length;
+const LABEL_FONT='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif';
+function artLabelSprite(text){   // 文字の高さ＝labelSize（AR の名札と同じ見た目）
+    const em=labelSizeNow(), fs=96, pad=14, c=document.createElement("canvas"); let x=c.getContext("2d"); x.font="700 "+fs+"px "+LABEL_FONT;
+    c.width=Math.max(8, Math.ceil(x.measureText(text).width)+pad*2); c.height=fs+pad*2;
+    x=c.getContext("2d"); x.font="700 "+fs+"px "+LABEL_FONT; x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
+    x.lineWidth=fs*0.16; x.strokeStyle="rgba(0,0,0,.55)"; x.strokeText(text, c.width/2, c.height/2+fs*0.04);
+    x.fillStyle="#fff"; x.fillText(text, c.width/2, c.height/2+fs*0.04);
+    const tex=new THREE.CanvasTexture(c); if("colorSpace" in tex) tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+    s.scale.set(em*c.width/fs, em*c.height/fs, 1); s.renderOrder=3; return s;
 }
-function siteLabelsClear(){ siteLabels.forEach(s=>{ stage.remove(s); if(s.material.map) s.material.map.dispose(); s.material.dispose(); }); siteLabels.length=0; }
+function siteLabelsAdd(i, t){
+    const r=DIG.rows[i|0], L=r ? digLabelsList(r.labels) : [], name=digSpotShort(i); if(!L.length || !name) return;
+    const o=ART_ORIG[i|0]||[0,0,0], free=customWorldOn() && t;   // 遺構のない広場：球からのずらしで置く
+    L.forEach(q=>{ const s=artLabelSprite(name);
+        if(free) s.position.set(t.pos.x+q[0]-o[0], GROUND_Y+sphereHNow()+q[1], t.pos.z+q[2]-o[2]); else s.position.copy(mapToStage(q[0], q[2], sphereHNow()+q[1]));
+        s.userData.idx=i; stage.add(s); siteLabels.push(s); });
+}
+function siteLabelDispose(s){ stage.remove(s); s.material.map.dispose(); s.material.dispose(); }
+function siteLabelsDrop(i){ for(let k=siteLabels.length-1;k>=0;k--) if(siteLabels[k].userData.idx===i) siteLabelDispose(siteLabels.splice(k, 1)[0]); }
+function siteLabelsClear(){ siteLabels.forEach(siteLabelDispose); siteLabels.length=0; }
 // 説明カード（掘ると出る。出土品カードと同じ絵）：遺跡の周り＝panel の場所・むきに立てる／真上＝出土品のすぐ上で見る人の方を向く
-//   AR と同じく、出土品（モデルのない地点は球）の所から小さい状態で出て、大きくなりながら置く場所へ動く。遺跡の周りの時は白い線でつなぐ
+//   AR と同じく、掘った所の球から小さい状態で出て、大きくなりながら置く場所へ動く。球とカードは白い線でつなぐ
 const infoPanels=[];
 const CARD_ANIM_MS=2000;   // カードが置く場所に着くまで（AR と同じ）
 const cardEase=k=>k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2, 2)/2;
-let showArtInfo=false;   // 出土品の説明パネル＋つなぐ線の表示。おすすめ設定オフ＋出土品時のトグルで切替（モードを選んだ時：じっくりコレクション＝表示／タイムアタック＝非表示）
-function applyArtInfoVis(){ infoPanels.forEach(p=>{ p.visible=showArtInfo; if(p.userData.link) p.userData.link.visible=showArtInfo; }); siteLabels.forEach(s=>{ s.visible=showArtInfo; }); }
+let showArtInfo=true;   // 出土品の説明パネル＋つなぐ線の表示（おすすめはどのモードも表示）。非表示の時も掘った所の球と名札は出す
+function applyArtInfoVis(){ infoPanels.forEach(p=>{ p.visible=showArtInfo; if(p.userData.link) p.userData.link.visible=showArtInfo; }); }
 const PANEL_BASE_H = 1.725;     // 真上のカードの高さ（m）のもと
+const CARD_ABOVE_GAP = 0.15;    // 真上のカード：出土品（モデルのない地点は球）の上のはしからカードの下のはしまで（m）
 const CARD_ASP = 798*61/88/798;   // カードの横:縦（61:88）
 function showInfoPanel(idx, pos, color){
     const tex=cardTexture("artifact", idx), site=cardPlaceOf(idx)==="site";
@@ -7691,12 +7705,13 @@ function showInfoPanel(idx, pos, color){
     grp.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide, toneMapped:false })));
     grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w*1.04, h*1.04)), new THREE.LineBasicMaterial({ color })));
     grp.userData.idx=idx; grp.userData.width=w; grp.userData.height=h; grp.userData.spot=pos.clone();
-    grp.userData.linkY=artHasModel(idx) ? artPopY()+artModelDY(idx)-artDropY()+0.15 : pos.y-GROUND_Y+sphereHNow()-artDropY();   // つなぐ線の出土品（モデルのない地点は球）の側
+    grp.userData.linkY=pos.y-GROUND_Y+sphereHNow();   // つなぐ線の球の側（球のまん中。遺構面から）
+    grp.userData.topY=artHasModel(idx) ? artModelTopY(idx) : grp.userData.linkY+VIEW_SPH.r;   // 真上のカードを置く、出土品（モデルのない地点は球）の上のはし
     grp.userData.from=new THREE.Vector3(pos.x, GROUND_Y+grp.userData.linkY, pos.z); grp.userData.t0=performance.now();   // 出てくる所
     grp.position.copy(grp.userData.from); grp.scale.setScalar(1e-4);
     stage.add(grp); infoPanels.push(grp);
-    if(site){ const link=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.8 }));
-        stage.add(link); grp.userData.link=link; }
+    const link=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.8 }));
+    stage.add(link); grp.userData.link=link;
     updatePanelScale();
 }
 // パネル上の小さなラベル
@@ -7723,11 +7738,10 @@ function updatePanelScale(){
     const s = isVR ? 1.9 : (document.body.classList.contains("touch") ? 0.8 : 1.5);
     infoPanels.forEach(p=>{ if(p.userData.site) return;   // 遺跡の周りのカードは大きさ・場所が決まっている
         const h=(p.userData.height||PANEL_BASE_H)*s, sp=p.userData.spot;
-        const lift = isVR ? 0.7/3 : 0.7;   // VR/ARは0.7/3、PC/スマホは0.7上
-        p.userData.sc=s; p.userData.home=new THREE.Vector3(sp.x, GROUND_Y + p.userData.linkY - 0.15 + lift + h*0.5, sp.z);
+        p.userData.sc=s; p.userData.home=new THREE.Vector3(sp.x, GROUND_Y + p.userData.topY + CARD_ABOVE_GAP + h*0.5, sp.z);
     });
     infoPanelsTick(performance.now());
-    applyArtInfoVis();   // 表示/非表示（既定：非表示）を反映
+    applyArtInfoVis();   // 表示/非表示（既定：表示）を反映
 }
 function infoPanelsTick(now){   // カードを出てくる所から置く場所へ（大きくなりながら）
     infoPanels.forEach(p=>{ const U=p.userData; if(!U.home) return;
@@ -7933,7 +7947,7 @@ const RECO={
     segDifficulty:()=>(chosenMode==="collect") ? "easy" : "normal",   // むずかしさ：コレクション＝やさしい／タイムアタック＝ふつう
     segBuddy:"pick",
     segCard:()=>cardRareOk() ? "rare" : "on",                         // 獲得カード：レア度は 付けない
-    segArtLine:()=>(chosenMode==="collect" || chosenMode==="view") ? "on" : "off",   // 出土品の説明パネル：じっくりコレクション・見学＝表示／タイムアタック＝非表示
+    segArtLine:"on",                                                  // 出土品の説明パネル：どのモードも表示
     segSolidAt:"foot",
 };
 function recoUnlockLike(){   // 相棒の候補が仲間にした相棒：恐竜（出土品は全ての相棒）
@@ -8585,7 +8599,7 @@ function dexFoundCount(){ let n=0; for(let i=0;i<targetN();i++) if(dexData[i]&&d
 // 走行ごとにワールドの発掘結果を片付ける
 function clearRunWorld(){
     clearTargets();
-    artModels.forEach(m=>{ if(m){ m.visible=false; if(m.userData.nameLabel){ stage.remove(m.userData.nameLabel); m.userData.nameLabel=null; } } });   // 出土品：モデルと同時に名称ラベルも消す
+    artModels.forEach(m=>{ if(m) m.visible=false; });
     closeHologram();
     infoPanels.forEach(p=>{ if(p.userData.link) stage.remove(p.userData.link); stage.remove(p); }); infoPanels.length=0; siteLabelsClear();
     clearAuras();
@@ -11218,16 +11232,15 @@ function gameLoop(_t, _xrFrame){   // メイン画面の描画ループ（トロ
     // ── ポップアニメ ──
     for(let i=popAnims.length-1;i>=0;i--){
         const a=popAnims[i]; a.t+=dt; const r=Math.min(a.t/a.dur,1);
-        // 上昇→頂点→着地（イージング）
-        const y = r<0.5 ? THREE.MathUtils.lerp(a.startY,a.peakY, r*2)
+        // 上昇→頂点→着地（イージング）。見学の出土品（grow）は AR と同じく球の所から大きくなりながら上がる
+        const y = a.grow ? THREE.MathUtils.lerp(a.startY, a.endY, cardEase(r)) : r<0.5 ? THREE.MathUtils.lerp(a.startY,a.peakY, r*2)
                         : THREE.MathUtils.lerp(a.peakY,a.endY,(r-0.5)*2);
+        if(a.grow) a.obj.scale.setScalar(Math.max(1e-4, a.grow*cardEase(r)));
         a.obj.position.set(a.x, y, a.z);
         if(r>=1){ popAnims.splice(i,1); }
     }
     // 発掘済みモデルを回転
     artModels.forEach(m=>{ if(m&&m.visible) m.rotation.y+=0.005; });
-    // 名称ラベルの表示をモデルに合わせる（表示中＝名称も表示／消去＝名称も消す）
-    syncNameLabels();
     // 情報パネルをカメラへ向ける
     const camPos=camera.getWorldPosition(tmpV2);
     infoPanelsTick(now);
@@ -11239,16 +11252,15 @@ function gameLoop(_t, _xrFrame){   // メイン画面の描画ループ（トロ
         const pulse=0.85+Math.sin(now*0.003+a.phase)*0.15;
         a.glow.scale.set(1.7*pulse,1.7*pulse,1);
         a.glow.material.opacity=0.45+0.25*pulse;
-        a.ring.scale.setScalar(1+0.12*Math.sin(now*0.002+a.phase));
-        a.ring.material.opacity=0.35+0.25*pulse;
     }
-    // 出土品とパネルを結ぶ線を更新（どの説明かが一目で分かる）
+    doneSpheresTick(now);
+    // 掘った所の球とパネルを結ぶ線を更新（どの説明かが一目で分かる）
     infoPanels.forEach(p=>{
         const link=p.userData.link; if(!link) return;
         const spot=p.userData.spot; if(!spot) return;
         const h=(p.userData.height||PANEL_BASE_H)*p.scale.y;
         const pos=link.geometry.attributes.position;
-        pos.setXYZ(0, spot.x, GROUND_Y+p.userData.linkY, spot.z);       // 出土品側
+        pos.setXYZ(0, spot.x, GROUND_Y+p.userData.linkY, spot.z);       // 球の側
         pos.setXYZ(1, p.position.x, p.position.y-h*0.5, p.position.z); // パネル下端
         pos.needsUpdate=true; link.geometry.computeBoundingSphere();
     });
@@ -12467,7 +12479,7 @@ function tcTextSize(){
 
 function tcData(kind, key){   // 
     if(kind==="art"){ const i=key|0, r=DIG.rows[i]||{};   // 出土品：dig_spots.csv の名前・説明（ふりがな付き）・モデル
-        return { kind, key, layout:"art", no:i+1, name:r.name||("出土品 No."+(i+1)), info:{ feature:r.desc||"" }, model:r.model||"", photo:!!ART_IMGS[i], area:(r.model || ART_IMGS[i]) ? "" : tcAreaSig(i) }; }   // photo：image の写真を絵にする／area：モデルも写真もない地点は範囲と遺構で絵が決まる
+        return { kind, key, layout:"art", no:i+1, name:r.title||r.name||("出土品 No."+(i+1)), info:{ feature:r.desc||"" }, model:r.model||"", photo:!!ART_IMGS[i], area:(r.model || ART_IMGS[i]) ? "" : tcAreaSig(i) }; }   // photo：image の写真を絵にする／area：モデルも写真もない地点は範囲と遺構で絵が決まる
     let info=(YEAR_CONFIG.cardInfo||{})[key]||{};
     if(key==="dog"){   // しばいぬ＝companions.dog の基本の値（レベルアップ制で上がった値は使わない）
         const def=(YEAR_CONFIG.companions||{}).dog||{}, sp=def.special||{};
@@ -12541,14 +12553,14 @@ function tcPhotoSig(key){   // 写真の目印（つくっている遺跡はフ�
 }
 function tcAreaArt(key){   // モデルのない地点のカードの絵：その場所を真上から見た遺構に、光る範囲を重ねる（ゲームの WebGL で撮る）
     const S=TC_S, ols=digAreaOutlines(key).map(o=>o.ol), all=ols.flat(), cv=document.createElement("canvas"); cv.width=cv.height=S; const g=cv.getContext("2d");
-    g.fillStyle="#1d2a1e"; g.fillRect(0,0,S,S);
+    g.fillStyle="#2a2218"; g.fillRect(0,0,S,S);
     let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity; all.forEach(q=>{ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[1]); z1=Math.max(z1,q[1]); });
     if(!all.length){ const p=ART_ORIG[key|0]||[0,0,0]; x0=x1=p[0]; z0=z1=p[2]; }
     const cx=(x0+x1)/2, cz=(z0+z1)/2, r=Math.max(x1-x0, z1-z0)/2, half=Math.max(r*1.6, r+1.5, 2.5);   // 範囲のまわりもすこし見せる
     if(siteRoot){
         const mats=[], own=m=>{ const k=m.clone(), a=m.userData._sa0; if(a){ k.transparent=a.t; k.opacity=a.o; k.depthWrite=a.dw; } k.userData={}; mats.push(k); return k; };   // 会場設定の透過率は使わない
         const st=siteRoot.clone(); st.visible=true; st.traverse(o=>{ o.visible=true; if(o.isMesh && o.material) o.material=Array.isArray(o.material) ? o.material.map(own) : own(o.material); });
-        const sc=new THREE.Scene(); sc.add(st); sc.background=new THREE.Color(0x1d2a1e); sc.updateMatrixWorld(true);
+        const sc=new THREE.Scene(); sc.add(st); sc.background=new THREE.Color(0x2a2218); sc.updateMatrixWorld(true);
         const box=new THREE.Box3().setFromObject(st), cam=new THREE.OrthographicCamera(-half, half, half, -half, 0.1, (box.max.y-box.min.y)+2000);
         cam.up.set(0,0,-1); cam.position.set(cx, box.max.y+1000, cz); cam.lookAt(cx, box.max.y, cz);   // 開発パネルの地図と同じむき
         const xr=renderer.xr.enabled; renderer.xr.enabled=false;   // ヘッドセットで遊んでいる時もふつうのカメラで撮る
@@ -13041,34 +13053,11 @@ const TC_FX={
     scene:{ glow:null, vig:.2, rim:[0xfff2d8,0.6], ground:true,
         back(ctx,I,rnd){ tcScenery(ctx,I,rnd,"#3a8fe8","#d8efff"); },
         front(){ } },
-    soil:{ glow:null, vig:.34, rim:[0xfff2d8,0.4], ground:true,   // 出土品：発掘現場（土の層の壁・水糸の方眼・小石）
-        back(ctx,I,rnd){ tcSoil(ctx,I,rnd); },
-        front(ctx,I,rnd){ tcPixels(ctx, I, rnd, 70, [[255,236,200],[230,205,160]], 0.15, 0.45, 2, 5); } }
+    art:{ glow:null, vig:0, rim:[0xfff2d8,0.4], ground:false,   // 出土品：AR と同じ背景（まん中が明るい茶色の円のグラデーション）
+        back(ctx,I){ const S=I.S, u=S/512, g=ctx.createRadialGradient(S/2,300*u,40*u,S/2,S/2,380*u);
+            g.addColorStop(0,"#7a5a36"); g.addColorStop(0.6,"#4a3420"); g.addColorStop(1,"#1e140a"); ctx.fillStyle=g; ctx.fillRect(0,0,S,S); },
+        front(){ } }
 };
-function tcSoil(ctx, I, rnd){   // 発掘現場の背景
-    const S=I.S, u=S/1024, hy=Math.max(S*0.2, Math.min(S*0.4, I.hy));   // 上＝土の層の壁／下＝調べている地面
-    const wave=(y,amp)=>{ const p=[]; for(let x=0;x<=16;x++) p.push([x*S/16, y+(rnd()-0.5)*amp]); return p; };
-    const bands=["#5a4330","#7d5e3e","#6a4f35","#93714b","#4e3a29","#86663f"];
-    let top=wave(0,0);
-    for(let i=0; top[0][1]<hy; i++){
-        const y=Math.min(hy, top[0][1]+S*(0.035+rnd()*0.05)), bot=(y>=hy) ? wave(hy,0) : wave(y, S*0.012);
-        ctx.beginPath(); top.forEach((q,k)=>k? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); for(let k=bot.length-1;k>=0;k--) ctx.lineTo(bot[k][0],bot[k][1]); ctx.closePath();
-        ctx.fillStyle=bands[i%bands.length]; ctx.fill(); top=bot; }
-    ctx.fillStyle="rgba(0,0,0,.35)"; ctx.fillRect(0,hy-3*u,S,6*u);   // 壁の下のかげ
-    const fg=ctx.createLinearGradient(0,hy,0,S); fg.addColorStop(0,"#a07f57"); fg.addColorStop(1,"#6e5236");
-    ctx.fillStyle=fg; ctx.fillRect(0,hy,S,S-hy);
-    ctx.save(); ctx.beginPath(); ctx.rect(0,hy,S,S-hy); ctx.clip();
-    for(let i=0;i<260;i++){ const y=hy+rnd()*(S-hy), k=0.4+0.9*(y-hy)/(S-hy), r=(2+rnd()*7)*u*k;   // 小石（手前ほど大きい）
-        ctx.fillStyle=["rgba(70,50,32,.55)","rgba(180,150,110,.5)","rgba(120,95,65,.6)"][(rnd()*3)|0];
-        ctx.beginPath(); ctx.ellipse(rnd()*S, y, r, r*0.6, rnd()*Math.PI, 0, Math.PI*2); ctx.fill(); }
-    const sp=Math.max(I.R*1.1, 0.05), v=new THREE.Vector3(), P=(x,z)=>{ v.set(I.ctr.x+x*sp, I.groundY, I.ctr.z+z*sp).project(I.cam); return [(v.x+1)/2*S, (1-v.y)/2*S, v.z]; };
-    ctx.strokeStyle="rgba(255,250,235,.55)"; ctx.lineWidth=2*u;   // 水糸の方眼
-    for(let a=-4;a<=4;a++) for(const ab of [[a,-4,a,4],[-4,a,4,a]]){ const p=P(ab[0]-0.5,ab[1]-0.5), q=P(ab[2]-0.5,ab[3]-0.5);
-        if(p[2]>1 || q[2]>1) continue; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
-    ctx.restore();
-    const g=ctx.createRadialGradient(I.mx,I.my,0,I.mx,I.my,S*0.55); g.addColorStop(0,"rgba(255,228,170,.38)"); g.addColorStop(1,"rgba(255,228,170,0)");   // 出土品に当たるあかり
-    ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
-}
 function tcGoldRing(ctx, I){   // 足もとの金の光の輪（稲妻）
     const S=I.S, R=I.R, ring=tcGroundRing(I.cam,I.ctr,I.groundY,R), ring2=tcGroundRing(I.cam,I.ctr,I.groundY,R*0.78), ring3=tcGroundRing(I.cam,I.ctr,I.groundY,R*1.12);
     ctx.save(); tcPath(ctx, ring); ctx.fillStyle="rgba(255,190,70,.2)"; ctx.fill(); ctx.restore();
@@ -13092,7 +13081,7 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     if(kind==="art" && !artHasModel(key)) return tcAreaArt(key);   // モデルも写真もない地点
     const sk=key;   // 種類ごとの写し方
     const V=tcScaledView(TC_VIEW[kind]||TC_VIEW.dog, TC_CARD_SCALE[sk]), S=TC_S, rnd=tcRng(kind+":"+key);
-    if(!fxName) fxName=(kind==="art") ? "soil" : tcEffectFor(kind, key, tcData(kind,key,plain).score.total);   // エフェクトはスコアで決める（出土品はいつも発掘現場）
+    if(!fxName) fxName=(kind==="art") ? "art" : tcEffectFor(kind, key, tcData(kind,key,plain).score.total);   // エフェクトはスコアで決める（出土品はいつも AR と同じ背景）
     const FX=TC_FX[fxName]||TC_FX.scene;
     const built=(kind==="art") ? await tcArtModel(key) : tcBuildModel(kind, key, plain), { root, m }=built;
     tcPose(m);
@@ -13147,9 +13136,9 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     ctx.save(); ctx.shadowColor=FX.glow? "rgba(255,245,215,.85)" : "rgba(0,0,0,.25)"; ctx.shadowBlur=(FX.glow? 8 : 6)*S/1024; ctx.drawImage(src,0,0,S,S); ctx.restore();
     ctx.drawImage(src,0,0,S,S);
     if(!bgImg){ tcBodyMask(I, src); I.front=true; FX.front(ctx, I, rnd); I.front=false; }   // 手前の飾りは体（目）にかからない
-    // まわりを少し暗く
-    const g=ctx.createRadialGradient(S/2,S/2,S*0.38,S/2,S/2,S*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,"+FX.vig+")");
-    ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+    // まわりを少し暗く（出土品は暗くしない）
+    if(FX.vig){ const g=ctx.createRadialGradient(S/2,S/2,S*0.38,S/2,S/2,S*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,"+FX.vig+")");
+        ctx.fillStyle=g; ctx.fillRect(0,0,S,S); }
     return cv.toDataURL("image/jpeg", 0.92);
 }
 
@@ -13268,7 +13257,7 @@ async function tcCardCanvas(d, imgUrl, scale){
     ctx.beginPath(); tcRR(ctx,X0,Y0,A,A,16); ctx.fillStyle="#ffd86a"; ctx.fill();
     const ax=X0+5, ay=Y0+5, aw=A-10, acx=ax+aw/2;
     ctx.save(); ctx.beginPath(); tcRR(ctx,ax,ay,aw,aw,11); ctx.clip();
-    ctx.fillStyle="#0b0603"; ctx.fillRect(ax,ay,aw,aw);
+    ctx.fillStyle="#000"; ctx.fillRect(ax,ay,aw,aw);
     if(img && d.photo){   // 写真（dig_spots.csv の image）：アイコンの下に横いっぱい／アイコンの左に縦いっぱいの大きい方
         const B=ay+aw-24-58-6, fit=(x0, y0, x1, y1)=>{ const s=Math.min((x1-x0)/img.width, (y1-y0)/img.height); return { s, x:(x0+x1-img.width*s)/2, y:(y0+y1-img.height*s)/2 }; };
         const f1=fit(ax+14, ay+98, ax+aw-14, B), f2=fit(ax+14, ay+14, ax+aw-98, B), f=f1.s>=f2.s ? f1 : f2;
