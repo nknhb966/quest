@@ -1521,34 +1521,57 @@ function renderShot(sc, cam, W, H){
     for(let y=0;y<H;y++) id.data.set(px.subarray((H-1-y)*W*4, (H-y)*W*4), y*W*4);
     x.putImageData(id, 0, 0); return cv;
 }
-function cardModelArt(d){   // 出土品モデルを斜め上から撮る（土の色の上に）
+const CARD_VIEW={ fov:30, yaw:20, pitch:40, box:[0.12,0.14,0.88,0.74] };   // 出土品の写し方（VR と同じ）：yaw＝横から・pitch＝上から（度）。box＝絵の中で出土品が入る範囲（左,上,右,下の割合。名前のプレートにかからない所）
+function cardPts(o){   // 形の点（メッシュごとに3000点まで）
+    o.updateMatrixWorld(true); const pts=[], v=new THREE.Vector3();
+    o.traverseVisible(m=>{ if(!m.isMesh) return; const pa=m.geometry && m.geometry.getAttribute("position"); if(!pa) return;
+        const st=Math.max(1, Math.floor(pa.count/3000)); for(let i=0;i<pa.count;i+=st) pts.push(v.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld).clone()); });
+    return pts;
+}
+function cardExtent(cam, pts){ let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity; const v=new THREE.Vector3();
+    for(const p of pts){ v.copy(p).project(cam); x0=Math.min(x0,v.x); x1=Math.max(x1,v.x); y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); }
+    return { x0, x1, y0, y1 }; }
+function cardModelArt(d){   // 出土品モデルを斜め上から撮る（土の色の上に。box の範囲いっぱいに入る距離にして、画面の中の位置だけ合わせる）
     const src=ASSETS.models.get(d.model); if(!src) return null;
-    const sc=new THREE.Scene(), o=src.clone(true); sc.add(o); o.updateMatrixWorld(true);
-    const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return null;
-    const ctr=b.getCenter(new THREE.Vector3()), r=Math.max(1e-3, b.getSize(new THREE.Vector3()).length()/2);
-    const cam=new THREE.PerspectiveCamera(30, 1, r/50, r*50);
-    cam.position.copy(ctr).addScaledVector(new THREE.Vector3(0, 0.6, 1).normalize(), r/Math.sin(15*RAD)*1.08); cam.lookAt(ctr);
-    const shot=renderShot(sc, cam, 768, 768), cv=document.createElement("canvas"); cv.width=cv.height=512;
+    const sc=new THREE.Scene(), o=src.clone(true); sc.add(o);
+    const pts=cardPts(o), b=new THREE.Box3().setFromObject(o); if(!pts.length || b.isEmpty()) return null;
+    const V=CARD_VIEW, ctr=b.getCenter(new THREE.Vector3()), yaw=V.yaw*RAD, p=V.pitch*RAD, W=512, R=768;
+    let rad=1e-3; pts.forEach(q=>{ rad=Math.max(rad, q.distanceTo(ctr)); });
+    const cam=new THREE.PerspectiveCamera(V.fov, 1, Math.max(0.001, rad/200), rad*60);
+    const put=dd=>{ cam.clearViewOffset(); cam.position.set(ctr.x+Math.sin(yaw)*Math.cos(p)*dd, ctr.y+Math.sin(p)*dd, ctr.z+Math.cos(yaw)*Math.cos(p)*dd); cam.lookAt(ctr); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); };
+    const wx=(V.box[2]-V.box[0])*2, wy=(V.box[3]-V.box[1])*2;
+    let dd=rad/Math.sin(V.fov/2*RAD);
+    for(let k=0;k<8;k++){ put(dd); const e=cardExtent(cam, pts); dd=Math.max(rad*1.15, dd*Math.max((e.x1-e.x0)/wx, (e.y1-e.y0)/wy)); }
+    put(dd);
+    const e=cardExtent(cam, pts), tx=(V.box[0]+V.box[2])-1, ty=1-(V.box[1]+V.box[3]);
+    cam.setViewOffset(R, R, ((e.x0+e.x1)/2-tx)*R/2, -((e.y0+e.y1)/2-ty)*R/2, R, R); cam.updateProjectionMatrix();
+    const shot=renderShot(sc, cam, R, R), cv=document.createElement("canvas"); cv.width=cv.height=W;
     const x=cv.getContext("2d"), g=x.createRadialGradient(256,300,40,256,256,380);
-    g.addColorStop(0,"#7a5a36"); g.addColorStop(0.6,"#4a3420"); g.addColorStop(1,"#1e140a"); x.fillStyle=g; x.fillRect(0,0,512,512);
-    x.imageSmoothingQuality="high"; x.drawImage(shot, 0, 0, 512, 512); shot.width=shot.height=0;
+    g.addColorStop(0,"#7a5a36"); g.addColorStop(0.6,"#4a3420"); g.addColorStop(1,"#1e140a"); x.fillStyle=g; x.fillRect(0,0,W,W);
+    x.imageSmoothingQuality="high"; x.save(); x.shadowColor="rgba(0,0,0,.25)"; x.shadowBlur=3; x.drawImage(shot, 0, 0, W, W); x.restore();   // うすい影
+    x.drawImage(shot, 0, 0, W, W); shot.width=shot.height=0;
     return cv;
 }
-function cardAreaArt(d){   // 遺構を真上から見た絵（地図と同じ向き：上＝遺構の中の -z）に、光る範囲を重ねる
+function cardAreaArt(d){   // 遺構を真上から見た絵（地図と同じ向き：上＝遺構の中の -z）に光る範囲を重ねる。範囲の外とまわりを暗くして範囲を目立たせる（VR と同じ）
     if(!ASSETS.site) return null;
-    const L=areaOutlines(d), pts=[].concat(...L.map(o=>o.ol), [[d.pos[0], d.pos[2]]]);
-    let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity; pts.forEach(q=>{ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[1]); z1=Math.max(z1,q[1]); });
-    const half=Math.max(x1-x0, z1-z0, 2.5)*0.75, cxm=(x0+x1)/2, czm=(z0+z1)/2, W=512;
+    const ols=areaOutlines(d).map(o=>o.ol), all=[].concat(...ols), W=512;
+    let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity; all.forEach(q=>{ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[1]); z1=Math.max(z1,q[1]); });
+    if(!all.length){ x0=x1=d.pos[0]; z0=z1=d.pos[2]; }
+    const cxm=(x0+x1)/2, czm=(z0+z1)/2, r=Math.max(x1-x0, z1-z0)/2, half=Math.max(r*1.6, r+1.5, 2.5);   // 範囲のまわりも少し見せる
     const sc=new THREE.Scene(); sc.background=new THREE.Color(0x2a2218); sc.add(ASSETS.site.clone(true));
     const cam=new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 200);
     cam.position.set(cxm, 80, czm); cam.up.set(0,0,-1); cam.lookAt(cxm, 0, czm);
     const cv=renderShot(sc, cam, W, W), x=cv.getContext("2d");
-    const P=(px, pz)=>[(px-cxm+half)/(2*half)*W, (pz-czm+half)/(2*half)*W];
-    const col="#"+cssColor(CFG.areaColor,"#ffcc33").getHexString();
-    x.lineJoin="round"; x.shadowColor=col; x.shadowBlur=14;
-    if(L.length) L.forEach(({ ol })=>{ x.beginPath(); ol.forEach((q,i)=>{ const p=P(q[0], q[1]); i ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1]); }); x.closePath();
-        x.globalAlpha=0.25; x.fillStyle=col; x.fill(); x.globalAlpha=1; x.lineWidth=6; x.strokeStyle=col; x.stroke(); });
-    else { const p=P(d.pos[0], d.pos[2]); x.lineWidth=6; x.strokeStyle=col; x.beginPath(); x.arc(p[0], p[1], W*0.08, 0, Math.PI*2); x.stroke(); }
+    if(ols.length){
+        const col="#"+cssColor(CFG.areaColor,"#ffcc33").getHexString(), P=q=>[(q[0]-cxm+half)/(2*half)*W, (q[1]-czm+half)/(2*half)*W];
+        const path=c=>{ c.beginPath(); ols.forEach(ol=>{ ol.forEach((q,i)=>{ const p=P(q); i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1]); }); c.closePath(); }); };
+        { const sh=document.createElement("canvas"); sh.width=sh.height=W; const s=sh.getContext("2d");   // 範囲の外を少し暗く（範囲が重なってもよい）
+          s.fillStyle="rgba(0,0,0,.38)"; s.fillRect(0,0,W,W); s.globalCompositeOperation="destination-out"; path(s); s.fillStyle="#000"; s.fill(); x.drawImage(sh, 0, 0); sh.width=sh.height=0; }
+        path(x); x.globalAlpha=0.22; x.fillStyle=col; x.fill(); x.globalAlpha=1;
+        x.save(); x.lineJoin="round"; x.shadowColor=col; x.shadowBlur=W*0.03; x.strokeStyle=col; x.lineWidth=W*0.012; path(x); x.stroke(); x.stroke();
+        x.shadowBlur=0; x.strokeStyle="rgba(255,255,240,.9)"; x.lineWidth=W*0.004; x.stroke(); x.restore();
+    }
+    const v=x.createRadialGradient(W/2,W/2,W*0.4,W/2,W/2,W*0.75); v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,.45)"); x.fillStyle=v; x.fillRect(0,0,W,W);   // まわりを少し暗く
     return cv;
 }
 function cardSig(d){ return JSON.stringify([d.no, d.title, d.desc, d.image, d.model, d.areas, d.pos, CFG.cardLabel, !!(d.image && ASSETS.img.has(d.image)), !!ASSETS.site]); }
