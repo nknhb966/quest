@@ -6896,12 +6896,12 @@ function spawnTarget(tier, forcedIdx=null){
     GAME.recent.unshift(idx); GAME.recent=GAME.recent.slice(0,8);
     return t;
 }
-function clearAllNameLabels(){   // 名称ラベルの掃除：ただし「表示中のモデル」のラベルは残す（表示中は名称も表示するため／リザルト・スタンバイで名称が消えるのを防ぐ）
+function clearAllNameLabels(){   // 恐竜の名称ラベルの掃除：ただし「表示中のモデル」のラベルは残す（表示中は名称も表示するため／リザルト・スタンバイで名称が消えるのを防ぐ）
     const rm=(m)=>{ if(m && m.userData && m.userData.nameLabel && !m.visible){ stage.remove(m.userData.nameLabel); m.userData.nameLabel=null; } };
     if(typeof _dinoCacheS!=="undefined") _dinoCacheS.forEach(rm);
     if(typeof dinoDigModels!=="undefined" && dinoDigModels && dinoDigModels.forEach) dinoDigModels.forEach(rm);
 }
-// 名称ラベルの表示をモデルの表示状態に毎フレーム同期：
+// 恐竜の名称ラベルの表示をモデルの表示状態に毎フレーム同期：
 // モデルが表示されている間は名称も表示、モデルが消えたら名称も消す（全経路で挙動を統一）
 function syncNameLabels(){
     const sync=(m)=>{ if(m && m.userData){ const lb=m.userData.nameLabel; if(lb) lb.visible = !!m.visible; } };
@@ -12407,7 +12407,7 @@ function gameLoop(_t, _xrFrame){   // メイン画面の描画ループ
     }
     tickHatch(now, dt);        // 恐竜モード：たまごの揺れ＆孵化
     animateDigDinos(now, dt);  // 出てきた恐竜の足踏み・尻尾ふり・回転・上下
-    // 名称ラベルの表示をモデルに合わせる（表示中＝名称も表示／消去＝名称も消す）
+    // 恐竜の名称ラベルの表示をモデルに合わせる（表示中＝名称も表示／消去＝名称も消す）
     syncNameLabels();
 
     // ── マーカー演出 ──
@@ -18233,8 +18233,8 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     ctx.drawImage(src,0,0,S,S);
     if(!bgImg){ tcBodyMask(I, src); I.front=true; FX.front(ctx, I, rnd); I.front=false; }   // 手前の飾りは体（目）にかからない
     // まわりを少し暗く
-    const g=ctx.createRadialGradient(S/2,S/2,S*0.38,S/2,S/2,S*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,"+FX.vig+")");
-    ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+    if(FX.vig){ const g=ctx.createRadialGradient(S/2,S/2,S*0.38,S/2,S/2,S*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,"+FX.vig+")");
+        ctx.fillStyle=g; ctx.fillRect(0,0,S,S); }
     return cv.toDataURL("image/jpeg", 0.92);
 }
 
@@ -18317,7 +18317,7 @@ async function tcCardCanvas(d, imgUrl, scale){
     ctx.beginPath(); tcRR(ctx,X0,Y0,A,A,16); ctx.fillStyle="#ffd86a"; ctx.fill();
     const ax=X0+5, ay=Y0+5, aw=A-10, acx=ax+aw/2;
     ctx.save(); ctx.beginPath(); tcRR(ctx,ax,ay,aw,aw,11); ctx.clip();
-    ctx.fillStyle="#0b0603"; ctx.fillRect(ax,ay,aw,aw);
+    ctx.fillStyle="#000"; ctx.fillRect(ax,ay,aw,aw);
     if(img && d.photo){   // 写真（dig_spots.csv の image）：アイコンの下に横いっぱい／アイコンの左に縦いっぱいの大きい方
         const B=ay+aw-24-58-6, fit=(x0, y0, x1, y1)=>{ const s=Math.min((x1-x0)/img.width, (y1-y0)/img.height); return { s, x:(x0+x1-img.width*s)/2, y:(y0+y1-img.height*s)/2 }; };
         const f1=fit(ax+14, ay+98, ax+aw-14, B), f2=fit(ax+14, ay+14, ax+aw-98, B), f=f1.s>=f2.s ? f1 : f2;
