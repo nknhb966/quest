@@ -2427,6 +2427,10 @@ function warmUp(){
             renderer.compile(sc, camera); WARM.keep=sc;
         },
         ...SP.filter(s=>s.d.panel).map(s=>()=>tex(cardTex(s))),
+        ()=>{   // AR の場面（遺構・球・名札など）の描き方と絵も先に作って GPU へ送る（AR を始めた時に止まらないように）
+            renderer.compile(scene, camera);
+            scene.traverse(o=>{ if(o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x=>{ tex(x.map); tex(x.alphaMap); }); });
+        },
         ()=>ovImgLoad(),
         ()=>{ if(MV_P) return; const l=document.createElement("link"); l.rel="modulepreload"; l.href=MV_SRC[0]; document.head.appendChild(l); }   // 読んでおくだけ（動かすのは遺構表示を開いた時）
     ];
