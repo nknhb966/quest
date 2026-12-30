@@ -7244,7 +7244,7 @@ function preProgStart(nJobs){   // 準備の始め：数える項目と、それ
     PRE.tot={}; PRE.done={}; PRE.pct=0; PRE.lastSum=-1; PRE.lastT=performance.now(); preRetryShow(false);
     const nG=(typeof DOGS!=="undefined")?DOGS.length:0;
     PRE.tot={ jobs:nJobs, cards:1+nG, buddy:1, warm:1 };
-    if(EXTRAS.state!=="done") Object.assign(PRE.tot, { xExp:1, xLite:nG+1, xSh:1, xWarm:1 });
+    if(EXTRAS.state!=="done") Object.assign(PRE.tot, { xExp:1, xLite:nG+1, xCard:1, xSh:1, xWarm:1 });
     preProgShow();
 }
 function preProg(key, done, total){ if(total!=null) PRE.tot[key]=total; PRE.done[key]=done; preProgShow(); }
@@ -7294,9 +7294,23 @@ async function preExtrasRun(){
     PRE.tot.xLite=lite.length;
     for(let k=0;k<lite.length;k++){ try{ lite[k](); }catch(e){ console.warn("[じゅんび] ARのモデル", e); } preProg("xLite", k+1); await _preSleep(25); }
     await Promise.all(net);
+    await preCardTextures();
     // ④ シェーダーを先に作る → ⑤ 画面の外で一度描く（GPU へ送る）
     try{ preShaders(); await preShadersReady(); }catch(e){ console.warn("[じゅんび] シェーダー", e); } preProg("xSh", 1);
     try{ await preWarmDraw(); }catch(e){ console.warn("[じゅんび] 下描き", e); } preProg("xWarm", 1);
+}
+async function preCardTextures(){   // 出土品のカードの絵を GPU へ送っておく（初めてカードが出た時・トロッコで走っている時に止まらないように）
+    const n=DIG.rows.length; preProg("xCard", 0, Math.max(1, n));
+    for(let i=0;i<n;i++){
+        try{
+            const t=cardTexture("artifact", i);
+            for(let k=0; k<40 && !(t.image && t.image.complete!==false); k++) await _preSleep(50);   // card 列の画像は読み終わるまで待つ（最大2秒）
+            const im=t.image;
+            if(im){ if(im.decode) await im.decode().catch(()=>{}); renderer.initTexture(t); }   // 画像を開くのは裏で、GPU へ送るのはここで
+        }catch(e){ console.warn("[じゅんび] カードの絵", i, e); }
+        preProg("xCard", i+1); await _preSleep(0);
+    }
+    if(!n) preProg("xCard", 1);
 }
 function preLiteModels(){   // ARであそぶの作り置きモデル（重複なし）
     const a=[]; const add=(m)=>{ if(m && !a.includes(m)) a.push(m); };
@@ -7312,6 +7326,8 @@ function preShaderSamples(){   // 遊びの中で初めて作られる物の見�
     add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0,0,0.1)]), new THREE.LineBasicMaterial({color:0x8ff0ff, transparent:true, opacity:1, depthTest:true})));   // 場所の枠の線
     add(new THREE.Mesh(new THREE.RingGeometry(0.2,0.3,12), new THREE.MeshBasicMaterial({color:0x8ff0ff, transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false})));   // 足もとのわっか
     try{ add(makeLabelSprite("あ", 0xffffff, 0.3, 0)); }catch(_){ }                                         // 名札
+    try{ add(new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({ map:new THREE.Texture(), alphaMap:cardRoundAlpha(), transparent:true, alphaTest:0.01, toneMapped:false }))); }catch(_){ }   // 出土品の説明パネル（角の丸いカード）
+    try{ add(ovPanelMesh(new THREE.Texture(), 1, 0.1)); }catch(_){ }                                       // 遺跡全体の説明パネル（表・裏・金のふち）
     try{ lphShadowMake(); }catch(_){ }                                                                      // ARであそぶの足もとの影
     scene.add(g); EXTRAS.samples=g; return g;
 }
@@ -13752,7 +13768,7 @@ async function trolleyBuild(){
     }
     function clearWorld(){
         const drop=(o, own)=>{ if(!o) return; tScene.remove(o);
-            if(own){ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } } };
+            if(own){ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); } };   // カードの絵はメイン画面と同じなので捨てない
         models.forEach(o=>drop(o,false)); panels.forEach(o=>drop(o,true));
         spheres.forEach(o=>{ drop(o,false); o.material.dispose(); }); anchors.forEach(o=>drop(o,false)); auras.forEach(o=>drop(o,false));
         areas.forEach(g=>{ if(g){ tScene.remove(g); areaGlowDispose(g); } }); areas=[];
