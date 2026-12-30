@@ -7453,7 +7453,7 @@ function excavate(t, byPlayer){
     dogCelebrate();
 
     {
-        const aura = addAura(t.idx, t.pos);     // 出土品：脈動オーラあり（色はパネルのふちと対応づけ）
+        addAura(t.idx, t.pos);     // 出土品：脈動オーラあり
         addAreaGlow(t.idx);
         const sph=doneSphereAdd(t);   // 掘った所の球（ここからカードへ線をのばす）
         const model = artModels[t.idx];
@@ -7467,7 +7467,7 @@ function excavate(t, byPlayer){
             else { model.position.set(t.pos.x, t.pos.y, t.pos.z); popAnims.push({ obj:model, x:t.pos.x, z:t.pos.z, startY:t.pos.y, peakY:my+0.35, endY:my, t:0, dur:1.0 }); }
         }
         if(!GAME.view) siteLabelsAdd(t.idx, t);   // 名札（見学ははじめから出している）
-        showInfoPanel(t.idx, t.pos, aura.color);
+        showInfoPanel(t.idx, t.pos);
     }
 
     // ターゲット除去
@@ -7689,7 +7689,15 @@ function applyArtInfoVis(){ infoPanels.forEach(p=>{ p.visible=showArtInfo; if(p.
 const PANEL_BASE_H = 1.725;     // 真上のカードの高さ（m）のもと
 const CARD_ABOVE_GAP = 0.15;    // 真上のカード：出土品（モデルのない地点は球）の上のはしからカードの下のはしまで（m）
 const CARD_ASP = 798*61/88/798;   // カードの横:縦（61:88）
-function showInfoPanel(idx, pos, color){
+let _cardRound=null;
+function cardRoundAlpha(){   // カードの角を丸くぬく形（AR のカードと同じ丸み：縦798に対して26）
+    if(_cardRound) return _cardRound;
+    const W=256, H=Math.round(W/CARD_ASP), r=26*H/798, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
+    c.fillStyle="#000"; c.fillRect(0,0,W,H);
+    c.beginPath(); c.moveTo(r,0); c.arcTo(W,0,W,H,r); c.arcTo(W,H,0,H,r); c.arcTo(0,H,0,0,r); c.arcTo(0,0,W,0,r); c.closePath(); c.fillStyle="#fff"; c.fill();
+    return (_cardRound=new THREE.CanvasTexture(cv));
+}
+function showInfoPanel(idx, pos){
     const tex=cardTexture("artifact", idx), site=cardPlaceOf(idx)==="site";
     const grp=new THREE.Group(), r=DIG.rows[idx];
     let h, w;
@@ -7702,8 +7710,7 @@ function showInfoPanel(idx, pos, color){
     } else {
         h=PANEL_BASE_H*fieldScale()*0.5*(worldScaleXR() ? 0.4 : 1.0); w=h*CARD_ASP;   // VR/AR は0.4倍
     }
-    grp.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide, toneMapped:false })));
-    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w*1.04, h*1.04)), new THREE.LineBasicMaterial({ color })));
+    grp.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:tex, alphaMap:cardRoundAlpha(), transparent:true, alphaTest:0.01, toneMapped:false })));   // 表だけ（AR と同じく裏からは見えない）
     grp.userData.idx=idx; grp.userData.width=w; grp.userData.height=h; grp.userData.spot=pos.clone();
     grp.userData.linkY=pos.y-GROUND_Y+sphereHNow();   // つなぐ線の球の側（球のまん中。遺構面から）
     grp.userData.topY=artHasModel(idx) ? artModelTopY(idx) : grp.userData.linkY+VIEW_SPH.r;   // 真上のカードを置く、出土品（モデルのない地点は球）の上のはし
@@ -13250,7 +13257,7 @@ async function tcCardCanvas(d, imgUrl, scale){
         ctx.beginPath(); tcRR(ctx,px,py,pw,ph,18); ctx.fillStyle=tcVGrad(ctx,py,py+ph,[[0,"#4a1206"],[.6,"#2a0703"],[1,"#170302"]]); ctx.fill();
         tcText(ctx, txt, px+pw/2, py+ph/2+1, 0, { color:"#ffe9a0", outline:[3.2,"#3b1d02"], glow:[8,"rgba(255,190,60,.75)"] });
         const lx=30+TC_EDGE_IN;   // 左上の名称（cardLabel。{漢字|よみ} はふりがな）
-        tcRubyPlate(ctx, String(d.player||""), lx, py+ph/2+1, px-lx-12, { px:[22, 25], ls:1, ol:3.6, glow:9, left:true });
+        tcRubyPlate(ctx, String(d.player||""), lx, py+ph/2+1, px-lx-12, { px:[25, 29], ls:1, ol:3.6, glow:9, left:true });
     }
     // メイン画像のわく（大きさ TC_ART.size・上の位置 TC_ART.top・横は真ん中）
     const A=TC_ART.size, X0=(CW-A)/2, Y0=TC_ART.top;
