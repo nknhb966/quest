@@ -14131,7 +14131,7 @@ async function trolleyBuild(){
     const coins=[];
     function dropCoin(c){ tScene.remove(c.m); c.m.traverse(o=>{ if(o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x=>x.dispose()); }); }
     function cleanCoins(){ coins.forEach(dropCoin); coins.length=0; chips.length=sparks.length=0; debrisTick(0); }
-    // 出土品のない地点に当てた時：土のかけらと光の粒（入れ物は前もって作り、トロッコの準備で描き方も作っておく）
+    // 球に当てた・おした時：土のかけらと光の粒（入れ物は前もって作り、トロッコの準備で描き方も作っておく）
     const CHIP_MAX=120, SPARK_MAX=160, chips=[], sparks=[];
     const CHIP_COL=[0x7a5230, 0x5e3d22, 0x9a7048, 0x4a3019, 0xb08a5a].map(c=>new THREE.Color(c)), SPARK_COL=[new THREE.Color(AREA_COLOR), new THREE.Color(0xffffff)];
     const chipMesh=(()=>{ const g=new THREE.IcosahedronGeometry(1, 0), n=g.attributes.position.count, c=new Float32Array(n*3), v=new THREE.Vector3(), w=new THREE.Vector3(), L=new THREE.Vector3(0.4,1,0.3).normalize();
@@ -14147,13 +14147,13 @@ async function trolleyBuild(){
     [chipMesh, sparkMesh].forEach(M=>{ for(let k=0;k<M.count;k++) M.setColorAt(k, CHIP_COL[0]); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.count=0; M.visible=false; tScene.add(M); });
     const dQ=new THREE.Quaternion(), dM=new THREE.Matrix4(), dV=new THREE.Vector3(), dC=new THREE.Color();
     const debrisAdd=(L, max, d)=>{ if(L.length>=max) L.shift(); L.push(d); };
-    function spawnDebris(i, first){   // はじめて当てた時は模型を出して、地面の光る範囲も立ち上がる
-        if(first){ if(models[i]) models[i].visible=true; if(areas[i]) areas[i].userData.t0=performance.now(); }
-        const p=home[i], k=MS/5, gy=digGroundY()*CFG.course.scale, R=Math.random;
-        for(let n=first ? 24 : 10; n>0; n--){ const a=R()*Math.PI*2, sp=(0.4+R()*1.1)*S;
+    const DEBRIS_BIG=[24, 30], DEBRIS_SMALL=[10, 14];   // 土のかけら・光の粒の数（はじめて当てた・発掘した時／2回目から）
+    function spawnDebris(i, nc, ns){   // 球の所から土のかけら nc こ・光の粒 ns こを飛びちらせる
+        const p=spheres[i].position, k=MS/5, gy=digGroundY()*CFG.course.scale, R=Math.random;
+        for(let n=nc; n>0; n--){ const a=R()*Math.PI*2, sp=(0.4+R()*1.1)*S;
             debrisAdd(chips, CHIP_MAX, { p:p.clone(), v:new THREE.Vector3(Math.cos(a)*sp, (1.6+R()*1.6)*S, Math.sin(a)*sp), t:0, dur:1.4+R()*0.6, s:(0.05+R()*0.07)*S*k, g:1, gy,
                 col:CHIP_COL[Math.floor(R()*CHIP_COL.length)], r:new THREE.Euler(R()*6, R()*6, 0), w:4+R()*8 }); }
-        for(let n=first ? 30 : 14; n>0; n--){ const a=R()*Math.PI*2, sp=(0.2+R()*0.9)*S;
+        for(let n=ns; n>0; n--){ const a=R()*Math.PI*2, sp=(0.2+R()*0.9)*S;
             debrisAdd(sparks, SPARK_MAX, { p:p.clone(), v:new THREE.Vector3(Math.cos(a)*sp, (0.6+R()*1.6)*S, Math.sin(a)*sp), t:0, dur:0.9+R()*0.8, s:(0.18+R()*0.22)*S*k, g:0.12, gy:-Infinity,
                 col:SPARK_COL[R()<0.3 ? 1 : 0] }); }
     }
@@ -14219,7 +14219,10 @@ async function trolleyBuild(){
         const i=s.userData.idx, first=!hits[i]; hits[i]++;
         score+=first ? 5 : 1; drawHud();
         s.material.color.set(first ? 0xff4444 : 0xff8800); later(()=>s.material.color.copy(s.userData.col),160);   // 当てた：赤（はじめて）・オレンジ
-        sfxClick(); vib(80,0.9); if(sphKind(i)==="area") spawnDebris(i, first); else spawnCoin(i, first);
+        sfxClick(); sfxDig(); vib(80,0.9);
+        if(sphKind(i)!=="area") spawnCoin(i, first);
+        else if(first){ if(models[i]) models[i].visible=true; if(areas[i]) areas[i].userData.t0=performance.now(); }   // 出土品のない地点：模型を出して、地面の光る範囲も立ち上がる
+        spawnDebris(i, ...(first ? DEBRIS_BIG : DEBRIS_SMALL));
         if(first && hits.every(h=>h>0)){ score+=50; drawHud(); vib(500,1); showOverlay("🎊 +50pt!","コンプリートボーナス！"); later(hideOverlay,2500); }
     }
 
@@ -14243,8 +14246,9 @@ async function trolleyBuild(){
         const i=s.userData.idx;
         if(excIdx>=0){ sfxBlock(); s.userData.flash=performance.now()+120; return; }   // 演出中はおせない
         const L=ls[i]; if(L.state==="done" || L.state==="ready") return;
-        L.count++; L.state="accumulating"; sfxLearnClick(L.count); vib(60, 0.2+0.8*(L.count/LEARN_N));
-        if(L.count>=LEARN_N){ L.state="ready"; excQueue.push(i); sfxLearnReady(); vib(250,1); nextExc(); }
+        L.count++; L.state="accumulating"; sfxLearnClick(L.count); sfxDig(); vib(60, 0.2+0.8*(L.count/LEARN_N));
+        if(L.count>=LEARN_N){ L.state="ready"; spawnDebris(i, ...DEBRIS_BIG); excQueue.push(i); sfxLearnReady(); vib(250,1); nextExc(); }
+        else { const r=L.count/LEARN_N; spawnDebris(i, Math.round(3+5*r), Math.round(4+8*r)); }   // おすたびに少し（回数がふえるほど多く）
     }
     function learnSphere(i, now){
         const L=ls[i], s=spheres[i];
@@ -14527,9 +14531,9 @@ async function trolleyBuild(){
     const HELP={
         learning:()=>'<h4>📚 学びモード</h4><p>レールの上をすすみながら <b>球</b> をおして発掘！ぜんぶ（'+N+'こ）の出土品を発掘するまでのタイムをきそいます。</p>'
             +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>おすたびに <b style="color:#22cc44">みどり</b>にちかづく</li><li><b style="color:#ffee00">黄（点滅）</b>：発掘まち（もうすぐ！）</li><li>発掘すると球はきえて、出土品と説明パネルが出ます（モデルのない地点は、まわりの遺構を切りぬいた<b>模型</b>）</li></ul>'
-            +'<h4>⛏ 発掘のしかた</h4><ul><li>球を <b>20回</b> おすと発掘の演出（出土品カード）</li><li>演出中はトロッコも時間もとまります</li><li><b>GO</b> をおすとつぎへ</li></ul>',
+            +'<h4>⛏ 発掘のしかた</h4><ul><li>おすたびに土がとびちり、球を <b>20回</b> おすと発掘の演出（出土品カード）</li><li>演出中はトロッコも時間もとまります</li><li><b>GO</b> をおすとつぎへ</li></ul>',
         game:()=>'<h4>🎮 ゲームモード</h4><p>制限時間 <b>60秒</b> で、レールぞいにうかぶ <b>球</b> をできるだけたくさんうちましょう！</p>'
-            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>うつと <b style="color:#ff4444">赤</b>（はじめて）・<b style="color:#ff8800">オレンジ</b>（2回目から）に光ります</li><li>出土品がとびちります（モデルのない地点は、土のかけらと光のつぶ。はじめてうつと、遺構の切りぬき模型がうかびます）</li></ul>'
+            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>うつと <b style="color:#ff4444">赤</b>（はじめて）・<b style="color:#ff8800">オレンジ</b>（2回目から）に光ります</li><li>土のかけらと光のつぶがとびちります（出土品のある地点は出土品も。モデルのない地点は、はじめてうつと遺構の切りぬき模型がうかびます）</li></ul>'
             +'<h4>📊 得点</h4><ul><li>はじめてうつ：<b>+5pt</b></li><li>同じ球をもう一度：<b>+1pt</b></li><li>ぜんぶの球をうつ：<b>+50pt ボーナス🎊</b></li></ul>',
         tour:()=>'<h4>🚃 ツアーモード</h4><p>時間の制限なし。出土品（モデルのない地点は、まわりの遺構を切りぬいた模型）と説明パネルをながめながら、レールの上をのんびり走ります（球はおせません。得点もありません）。</p>'
             +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'</ul>'
