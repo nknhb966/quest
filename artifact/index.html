@@ -652,6 +652,7 @@ document.body.classList.add("loading","preloading");</script>
       </div>
       <input type="file" id="digDevFile" accept=".csv,text/csv" hidden><input type="file" id="ddCfgFile" accept=".csv,text/csv" hidden><input type="file" id="digDevSiteFile" accept=".csv,text/csv" hidden><input type="file" id="digDevPanelFile" accept=".csv,text/csv" hidden>
       <div id="ddCheck" class="ddInfo"></div>
+      <p class="ddLead siteOnly">トロッコだけの値（app_config.csv の trolley〜：コースの大きさ・形、レール・出土品・球・光る範囲・カードの高さなど）は、トロッコの開発パネルで外から見ながら直します。<button type="button" class="ddMini" id="ddTrlDev">🚃 トロッコの開発パネルへ</button></p>
     </details>
     <div id="digDevStatus"></div>
     <div class="qRow"><button type="button" id="digDevClose">閉じる</button></div>
@@ -712,7 +713,7 @@ document.body.classList.add("loading","preloading");</script>
         <div class="projField"><label for="projOutBase"><span id="projOutBaseL">出土品モデル・画像を</span> 置くフォルダの URL（最後は /）</label><input type="url" id="projOutBase" placeholder="https://…/data/"></div>
         <p class="qNote">ファイル名は ②・③に出ている名前のまま置いてください。そのサーバーがほかのサイトからの読み込みをみとめている（CORS）必要があります。</p>
       </div>
-      <p class="qNote">トロッコのコース（遺構の大きさ・むき・コースの形・スピード）は、トロッコの画面の「🛠 コースをきめる」で決めると、書き出す時に入ります。</p>
+      <p class="qNote">トロッコだけの値（コースの大きさ・形・スピード、レール・出土品・球・光る範囲・カードの高さなど）は、トロッコの画面の「🛠 開発パネル（トロッコ）」で直すと、書き出す時に入ります。</p>
       <div class="qRow" id="projReloadRow" hidden><button type="button" id="projCfgSave">🔄 読み込み直して反映する</button></div>
     </div>
     <div class="projPane" data-s="5">
@@ -760,7 +761,7 @@ document.body.classList.add("loading","preloading");</script>
         <div class="opt wide"><div class="lbl">スピード</div><div class="trlSpeedRow"><input type="range" id="trlSpeedSl" min="0.1" max="2" step="0.1" value="0.5"><b id="trlSpeedVal">0.5</b></div></div>
       </div>
       <div class="row"><button type="button" class="ghost" id="trlHelpBtn">📖 操作方法</button><button type="button" class="ghost" id="trlRecBtn">🏆 記録を見る</button></div>
-      <div class="row" id="trlSetupRow"><button type="button" class="ghost" id="trlSetupBtn">🛠 コースをきめる</button></div>
+      <div class="row" id="trlSetupRow" hidden><button type="button" class="ghost" id="trlSetupBtn">🛠 開発パネル（トロッコ）</button></div>
     </div>
   </div>
   <div id="trlTop">
@@ -776,36 +777,41 @@ document.body.classList.add("loading","preloading");</script>
     <button type="button" id="trlGo">GO → つぎへ</button>
   </div>
   <div id="trlSpeed">0 km/h</div>
-  <!-- コースをきめる：外から見ながら遺構・コースを変える（この端末に保存。あそぶことはできない） -->
+  <!-- 開発パネル（トロッコ）：外から見ながら、トロッコだけの値（app_config.csv の trolley〜）を直す。開発モードだけ。直した値は本格発掘の開発パネルと同じくこの端末に保存 -->
   <div id="trlSetup">
-    <div class="tsHead"><b>🛠 コースをきめる</b><button type="button" class="trlChip" id="trlSetupDone">✓ できた</button></div>
-    <div class="seg" id="tsCurve"><button type="button" data-v="trolley">TROLLEY</button><button type="button" data-v="coaster">COASTER</button></div>
-    <div class="tsSec">遺構</div>
-    <div class="tsRow" data-k="scale"><span class="tsL">大きさ（倍率。出土品の場所・コースもいっしょに）</span><input type="range" min="1" max="10" step="0.1"><b></b></div>
-    <div class="tsRow" data-k="rot"><span class="tsL">むき（＋＝右回り）</span><input type="range" min="-180" max="180" step="5"><b></b></div>
-    <div class="tsInfo" id="tsSite"></div>
-    <div class="tsSec">コース</div>
-    <div class="tsRow" data-k="wp"><span class="tsL">横はば（遺構の横はばの何%）</span><input type="range" min="10" max="100" step="1"><b></b></div>
-    <div class="tsRow" data-k="dp"><span class="tsL">おくゆき（遺構のおくゆきの何%）</span><input type="range" min="10" max="100" step="1"><b></b></div>
-    <div class="tsRow" data-k="h"><span class="tsL">レールの高さ（地面から）</span><input type="range" min="0.3" max="4" step="0.1"><b></b></div>
-    <div class="tsRow" data-k="amp"><span class="tsL">上下のはば（COASTER）</span><input type="range" min="0" max="3.7" step="0.1"><b></b></div>
-    <div class="tsSec">かたち（係数）</div>
-    <div id="tsCoef"></div>
-    <div class="tsInfo">1しゅうでもとにもどり、とちゅうでとまったり同じ所を2しゅうしたりしない組み合わせだけえらべます</div>
-    <div class="tsInfo" id="tsCourse"></div>
-    <div class="tsSec">出土品</div>
-    <div class="tsRow" data-k="ah"><span class="tsL">高さ（地面から。配置はほんかくはっくつと同じ）</span><input type="range" min="0" max="4" step="0.1"><b></b></div>
-    <div class="tsRow" data-k="as"><span class="tsL">大きさ（倍率。遺構の大きさを変えても変わらない）</span><input type="range" min="1" max="10" step="0.1"><b></b></div>
-    <div class="tsSec">説明パネル・球</div>
-    <div class="tsRow" data-k="ps"><span class="tsL">大きさ（遺構の大きさを変えても変わらない）</span><input type="range" min="50" max="200" step="5"><b></b></div>
-    <div class="tsSec">スピード</div>
-    <div class="tsRow" data-k="speed"><span class="tsL">はじめのスピード（<span id="tsSpeedCurve">TROLLEY</span>）</span><input type="range" min="0.1" max="2" step="0.1"><b></b></div>
-    <div class="tsSec">app_config.csv</div>
-    <div class="tsInfo">いまの値を app_config.csv のトロッコの行（trolley〜）にできます。サーバーの app_config.csv を置きかえると、どの端末でもこの値が既定になります。読みこむとこの端末の値になります。</div>
-    <div class="tsBtns"><button type="button" class="ghost" id="tsDl">⬇ ダウンロード</button><button type="button" class="ghost" id="tsLoad">📂 読みこむ</button></div>
-    <input type="file" id="tsFile" accept=".csv,text/csv,text/plain" style="display:none">
+    <div class="tsHead"><b>🛠 開発パネル（トロッコ）</b><button type="button" class="trlChip" id="trlSetupDone">✓ とじる</button></div>
+    <div id="tdBar" hidden><span id="tdBarT"></span><span class="tdBarB">
+      <span class="ddCsvB" id="tdCsvB"><button type="button" class="tdIc" id="tdUndo" title="1つ戻す">↶</button><button type="button" class="tdIc" id="tdRedo" title="やり直す">↷</button>
+      <button type="button" class="tdIc devCsvOnly" id="tdRevert" title="この端末で直したトロッコの値をけして、CSV の値に戻す（戻す先を選びます）">⟲</button>
+      <span id="tdBarEx" class="devCsvOnly"></span></span><button type="button" class="tdIc" id="tdUiTop" hidden title="開いている段・± の刻み・横からの絵の向きを初めに戻す（CSV の値と直した値は変わりません）">🧹 パネルの表示を初めに戻す</button></span></div>
+    <p class="tsInfo">地点の場所と地点ごとの高さの差（dig_spots.csv）は、本格発掘の開発パネルで直します。ここではトロッコだけの値を直します。</p>
+    <div class="tsView"><span>見ているコース</span><div class="seg" id="tsCurve"><button type="button" data-v="trolley">TROLLEY</button><button type="button" data-v="coaster">COASTER</button></div></div>
+    <div id="tdStep"></div>
+    <details class="ddSec tdSec" data-s="1"><summary>① コース <small>遺構の大きさ・むき・コースの大きさ・形・スピード</small><b class="ddBadge"></b></summary>
+      <div class="cfGrid" id="tdCf1"></div>
+      <div class="tsSec">かたち（係数）</div>
+      <div id="tsCoef"></div>
+      <div class="tsInfo">1しゅうでもとにもどり、とちゅうでとまったり同じ所を2しゅうしたりしない組み合わせだけえらべます</div>
+      <div class="cfGrid" id="tdCf1b"></div>
+      <div class="tsInfo" id="tsSite"></div>
+      <div class="tsInfo" id="tsCourse"></div>
+    </details>
+    <details class="ddSec tdSec" data-s="2"><summary>② 高さと大きさ <small>レール・目の高さ・出土品・球・光る範囲</small><b class="ddBadge"></b></summary>
+      <div class="ddHvBar"><div class="seg" id="tdHvDir"><button type="button" data-v="z">下から見る</button><button type="button" data-v="x">右から見る</button></div></div>
+      <canvas id="tdHv" width="640" height="480"></canvas>
+      <div class="tsInfo" id="tdHvInfo"></div>
+      <div class="cfGrid" id="tdCf2"></div>
+    </details>
+    <details class="ddSec tdSec" data-s="3"><summary>③ カード <small>遺跡の周りのカード・真上のカード・遺跡全体の説明パネル</small><b class="ddBadge"></b></summary>
+      <div class="cfGrid" id="tdCf3"></div>
+    </details>
+    <details class="ddSec tdSec" data-s="4"><summary>④ 確かめて書き出す<b class="ddBadge"></b></summary>
+      <p class="tsInfo">直した値は本格発掘の開発パネルと同じ app_config.csv の値です。書き出したファイルを index.html と同じ場所の app_config.csv と置きかえると、次からその内容になります。</p>
+      <div class="ddFile devCsvOnly"><div class="ddFileH"><b id="tdFileN"></b>（設定）<small id="tdFileS"></small></div><div class="ddFileB"><button type="button" id="tdEx">⬇ 書き出す</button><button type="button" id="tdIm" title="トロッコの行（trolley〜）だけ読み込みます">📂 読み込む</button><button type="button" id="tdRv" title="この端末で直したトロッコの値をけして、CSV の値に戻します">↺ 元に戻す</button></div></div>
+      <p class="tsInfo devProjOnly">つくっている遺跡：直すとすぐその遺跡に保存します。書き出すのは「新しい遺跡をつくる」の⑥です。</p>
+      <input type="file" id="tsFile" accept=".csv,text/csv,text/plain" hidden>
+    </details>
     <div class="tsInfo" id="tsMsg"></div>
-    <button type="button" class="ghost" id="tsReset">↺ コースをもとにもどす</button>
   </div>
   <div id="trlCtl">
     <button type="button" id="trlStart">▶ スタート</button><button type="button" id="trlEnd">⏹ おわる</button><button type="button" id="trlSlow">－ゆっくり</button><button type="button" id="trlFast">＋はやく</button>
@@ -859,7 +865,7 @@ document.body.classList.add("loading","preloading");</script>
         <h3>🗺 3つのモード</h3>
         <p><b>🗺 じっくりコレクション</b>（既定）：時間制限なし・時間も計らずに、自分のペースでぜんぶを発掘します。リザルトは「コンプリート！」と獲得カードです（記録には残りません）。</p>
         <p><b>⏱ タイムアタック</b>：制限時間内にできるだけ速く発掘。<b>ぜんぶ掘り出す</b>か<b>時間切れ</b>で終了、スコア＝<b>発掘ポイント＋残り時間のボーナス</b>。<b>スコアのTOP5</b>が残ります。制限時間は<b>おすすめ設定オンで90秒</b>（オフでは60〜180秒から選べます）。</p>
-        <p><b>👀 見学</b>：発掘ポイントに<b>光る球</b>が浮かんでいます（AR と同じ見え方）。球を<b>おす</b>とはじけて、その場所に出土品が浮かび、説明パネルが出ます（モデルのない地点は範囲が光ります）。遠くの球もおせます。おした球はまわりの光が消えて小さくうすくなって残り、そこから説明パネルへ白い線がのびます。名札ははじめから出ています。探知・ブロック・むずかしさ・スターはなく、時間も計りません。ぜんぶおすと「ぜんぶ見た！」と獲得カード（じっくりコレクションと同じ。記録には残りません）。球の色は出土品モデルのある地点＝水色・ない地点＝白です（app_config.csv の sphereColorModel・sphereColorArea。トロッコの球と共通）。</p>
+        <p><b>👀 見学</b>：発掘ポイントに<b>光る球</b>が浮かんでいます（AR と同じ見え方）。球を<b>おす</b>と土のかけらと光の粒がとびちり、その場所に出土品が浮かび、説明パネルが出ます（モデルのない地点は範囲が光ります）。遠くの球もおせます。おした球はまわりの光が消えて小さくうすくなって残り、そこから説明パネルへ白い線がのびます。名札ははじめから出ています。探知・ブロック・むずかしさ・スターはなく、時間も計りません。ぜんぶおすと「ぜんぶ見た！」と獲得カード（じっくりコレクションと同じ。記録には残りません）。球の色は出土品モデルのある地点＝水色・ない地点＝白です（app_config.csv の sphereColorModel・sphereColorArea。トロッコの球と共通）。</p>
         <p class="k">おし方：VR＝右手のレーザーでねらって<b>右トリガー1回</b>（素手は右手でつまむ。ねらうとレーザーが球で止まり、球が大きく明るくなります）／スマホ＝<b>球をタップ</b>／PC＝まん中の照準を合わせて<b>左クリック</b>。相棒に聞くと、いちばん近い球へ案内します。</p>
       </section>
       <section>
@@ -876,7 +882,7 @@ document.body.classList.add("loading","preloading");</script>
       </section>
       <section>
         <h3>⛏ 掘る</h3>
-        <p>反応が強い場所で<b>ブロック</b>が現れ、掘れる距離と向きが整うと<b>脈打つように光ります</b>。光っている間にブロックを掘ると土が削れ、出土すると消えます。出土品は<b>どれも同じ回数</b>で掘れ、相棒の<b>「ちから」</b>が高いほど1回で多く掘り進めます。</p>
+        <p>反応が強い場所で<b>ブロック</b>が現れ、掘れる距離と向きが整うと<b>脈打つように光ります</b>。光っている間にブロックを掘ると土のかけらと光の粒がとびちって削れ（掘り出した時は大きく）、出土すると消えます。出土品は<b>どれも同じ回数</b>で掘れ、相棒の<b>「ちから」</b>が高いほど1回で多く掘り進めます。</p>
         <p class="k">スマホ：<b>光るブロックをタップ</b>／PC：狙って左クリック／VR：狙って手（道具）を振る</p>
       </section>
       <section>
@@ -929,9 +935,10 @@ document.body.classList.add("loading","preloading");</script>
       </section>
       <section class="trlOnly">
         <h3>🎁 おまけ：トロッコでめぐる</h3>
-        <p>メイン画面の「🎁 おまけ」の<b>「🚃 トロッコでめぐる」</b>で、遺跡のまわりのレールをトロッコでめぐります（<b>「← メイン画面へ」</b>でもどります。アドレスは変わらないので、トロッコの画面で読み込み直すとメイン画面にもどります。会場の QR コードなどでアドレスの後ろに <b>?trolley=1</b> をつけて開くと、準備のあとトロッコの画面が開きます）。<b>📚 学び</b>＝球を20回おすと発掘（出土品カード）。ぜんぶ発掘するまでのタイムをきそいます。<b>🎮 ゲーム</b>＝60秒で球をうって得点をきそいます。球の色は、出土品のある地点とない地点（その場所・範囲が光る）でちがいます。<b>🚃 ツアー</b>＝時間なしでのんびりながめます。出土品はほんかくはっくつと同じ場所にうかび、説明パネルは出土品の真上でのる人の方を向きます（学びは発掘したあと）。</p>
-        <p class="k">コースは TROLLEY（なだらか）／COASTER（はげしい）。画面はのった目線で、ドラッグでまわりを見られます。ヘッドセットは「🥽 VRでのる」（トリガーで球をおす・A ボタンでスタート・B ボタンでおわる・右スティックで加速・減速。右コントローラーをゆかにあてて右スティックをおしこむとゆかの高さをあわせます。あわせた高さはメイン画面と同じ）、スマホ・PC は「▶ がめんでのる」（球をタップ・クリック。画面の下のボタンでスタート・おわる・はやく・ゆっくり）。記録（TOP5）はトロッコの画面の「🏆 記録を見る」で見られます（メイン画面の記録とは別）。</p>
-        <p class="k">トロッコの準備（レール・説明パネル）は、メイン画面の準備がおわったあとに裏ですませます（メイン画面で読んだ遺跡・出土品・カードをそのまま使うので、ページは開き直しません）。トロッコの画面の<b>「🛠 コースをきめる」</b>では、外から見ながら（ドラッグでまわす・ピンチ（ホイール）で近づく）遺構の大きさ（倍率）・むき（地図の上から右回り）と、コースの横はば・おくゆき（遺構の横はば・おくゆきの何%）・レールの高さ・COASTER の上下のはば・形（係数）、出土品の高さ・大きさ（倍率）、説明パネル・球の大きさ、はじめのスピードを変えられます。遺構の大きさを変えると、出土品の場所とコースもいっしょに大きく（小さく）なります。出土品・説明パネル・球の大きさは遺構の大きさと別に決めるので、遺構を別の物にかえても見やすい大きさにできます。係数は1しゅうでもとにもどる組み合わせだけえらべます。既定は app_config.csv の trolley〜の値で、変えた値はこの端末に保存します（「↺ コースをもとにもどす」または会場の方への「↺ 設定をもとにもどす」で app_config.csv の値にもどります）。いまの値を入れた app_config.csv のダウンロード・読みこみもできます。遺跡全体の説明パネルは trolleyOverviewImage（空なら出しません）。遺構の URL（siteUrl）が空の時は出しません。トロッコでは、遺構を三角形を約1/4にへらした形で、のる人から遠い出土品を約1/8にへらした形でえがいて軽くしています（画像はそのまま）。</p>
+        <p>メイン画面の「🎁 おまけ」の<b>「🚃 トロッコでめぐる」</b>で、遺跡のまわりのレールをトロッコでめぐります（<b>「← メイン画面へ」</b>でもどります。アドレスは変わらないので、トロッコの画面で読み込み直すとメイン画面にもどります。会場の QR コードなどでアドレスの後ろに <b>?trolley=1</b> をつけて開くと、準備のあとトロッコの画面が開きます）。<b>📚 学び</b>＝球を20回おすと発掘（出土品カード）。ぜんぶ発掘するまでのタイムをきそいます。<b>🎮 ゲーム</b>＝60秒で球をうって得点をきそいます。球の色は、出土品のある地点とない地点（その場所・範囲が光る）でちがいます。<b>🚃 ツアー</b>＝時間なしでのんびりながめます。出土品はほんかくはっくつと同じ場所にうかびます。説明パネルは、dig_spots.csv の panel に場所がある地点は遺跡の周り（ほんかくはっくつと同じ場所・むきを遺構と同じ倍率で大きく）に立ち、球から白い線がのびます。panel が空か above の地点は出土品の真上でのる人の方を向きます（学びは発掘したあと）。ツアーで出すのは出土品だけで、モデルのない地点は球と地面の光る範囲が出ます。</p>
+        <p class="k">コースは TROLLEY（なだらか）／COASTER（はげしい）。トロッコは木の箱（はば0.9m・長さ1.4m。前の板は少し高い）で、鉄の車輪でレールを走ります。画面はトロッコのうしろ寄りにのった目線（目の高さは床から1.2m。前の板と手すりが画面の下に見えます）で、ドラッグでまわりを見られます。ヘッドセットは前の板のすぐうしろにのり、目の高さは本当の頭の高さです。ヘッドセットは「🥽 VRでのる」（トリガーで球をおす・A ボタンでスタート・B ボタンでおわる・右スティックで加速・減速。右コントローラーをゆかにあてて右スティックをおしこむとゆかの高さをあわせます。あわせた高さはメイン画面と同じ）、スマホ・PC は「▶ がめんでのる」（球をタップ・クリック。画面の下のボタンでスタート・おわる・はやく・ゆっくり）。記録（TOP5）はトロッコの画面の「🏆 記録を見る」で見られます（メイン画面の記録とは別）。</p>
+        <p class="k">トロッコの準備（レール・説明パネル）は、メイン画面の準備がおわったあとに裏ですませます（メイン画面で読んだ遺跡・出土品・カードをそのまま使うので、ページは開き直しません）。説明パネルは、dig_spots.csv の panel に場所がある地点は遺跡の周りに立ち、球から白い線がのびます（panel が空の地点は出土品の真上）。遺跡全体の説明パネルは trolleyOverviewImage（空なら出しません）。遺構の URL（siteUrl）が空の時は出しません。トロッコでは、遺構を三角形を約1/4にへらした形で、のる人から遠い出土品を約1/8にへらした形でえがいて軽くしています（画像はそのまま）。</p>
+        <p class="k devOnly">開発モード（?dev=1）では、トロッコの画面の<b>「🛠 開発パネル（トロッコ）」</b>（ほんかくはっくつの開発パネルの⑤からも開けます）で、外から見ながら（ドラッグでまわす・ピンチ（ホイール）で近づく）トロッコだけの値を変えられます。①コース：遺構の大きさ（倍率）・むき、コースの横はば・おくゆき・形（係数）・はじめのスピード。②高さと大きさ：レール・COASTER の上下のはば・出土品・球・光る範囲の底と壁の高さ（どれも遺構面から）、画面（スマホ・PC）の目の高さ（トロッコの床から）と、出土品・球の大きさ（横からの絵の線をドラッグしても直せます）。③カード：遺跡の周りのカードの高さ・大きさ・むき（固定／のる人の方へ）、真上のカードと出土品のすきま、遺跡全体の説明パネル。④確かめて書き出す：app_config.csv の書き出し・読み込み・戻す。地点の場所と地点ごとの差（dig_spots.csv）はほんかくはっくつと同じ物を使います。直した値はほんかくはっくつの開発パネルと同じく、この端末で直した値として保存します（上の帯の ↶↷⟲）。</p>
       </section>
       <section>
         <h3>⚙️ 設定（おすすめ設定オフのとき）</h3>
@@ -1236,6 +1243,7 @@ document.body.classList.add("loading","preloading");</script>
     /* 開発モード（?dev=1）・新しい遺跡づくり */
     #devFoot{ display:none; width:100%; margin-top:18px; padding-top:12px; border-top:1px dashed rgba(255,216,106,.45); }
     body.dev #devFoot{ display:block; }
+    body:not(.dev) .devOnly{ display:none !important; }
     #devFoot .row{ flex-wrap:wrap; gap:8px; }
     #devFoot .ghost{ flex:1 1 40%; min-width:140px; padding:10px 4px; font-size:13px; }
     #devNow{ font-size:12px; line-height:1.6; color:#ffe9a8; text-align:left; margin:0 0 8px; }
@@ -1544,37 +1552,50 @@ document.body.classList.add("loading","preloading");</script>
     #trlOpenBtn:active{ transform:scale(.99); }
     #trl{ display:none; }
     body.trolley #trl{ display:block; }
-    body.trolley > *:not(#trl):not(canvas):not(script):not(style):not(#qLibErr):not(#mvCsvErr){ display:none !important; }   /* メイン画面の部品は出さない */
+    body.trolley > *:not(#trl):not(canvas):not(script):not(style):not(#qLibErr):not(#mvCsvErr):not(#rvModal){ display:none !important; }   /* メイン画面の部品は出さない（#rvModal：開発パネル（トロッコ）の ⟲ で使う） */
     body.trlVR #trl > *{ display:none !important; }
     #trlPanel{ display:none; }
     body.trlPanelOpen #trlPanel{ display:flex; }
     body.trlPanelOpen #trlStatBox, body.trlPanelOpen #trlGear, body.trlPanelOpen #trlSpeed, body.trlPanelOpen #trlCtl, body.trlPanelOpen #trlExc, body.trlPanelOpen #trlBig{ display:none; }
     #trlPanel .menu-inner{ padding-top:34px; }
-    #trlSetupRow{ margin-top:14px; }
-    /* コースをきめる（外から見る）：PC＝右にパネル／スマホ（たて）＝下にパネル。3D は指・マウスでまわす */
+    #trlSetupRow{ margin-top:14px; } #trlSetupRow[hidden]{ display:none; }
+    /* 開発パネル（トロッコ）（外から見る）：PC＝右にパネル／スマホ（たて）＝下にパネル。3D は指・マウスでまわす */
     #trlSetup{ display:none; }
-    body.trlSetup #trlSetup{ display:block; position:fixed; z-index:26; top:0; right:0; bottom:0; width:min(380px,100vw); box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain;
+    body.trlSetup #trlSetup{ display:block; position:fixed; z-index:26; top:0; right:0; bottom:0; width:min(440px,100vw); box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain;
         padding:max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) 14px;
-        background:rgba(12,9,32,.9); border-left:1px solid rgba(180,140,255,.35); color:#e6defa; }
-    @media (max-width:700px) and (orientation:portrait){ body.trlSetup #trlSetup{ top:auto; left:0; width:auto; height:50vh; height:50dvh; border-left:none; border-top:1px solid rgba(180,140,255,.35); border-radius:16px 16px 0 0; } }
+        background:rgba(12,9,32,.92); border-left:1px solid rgba(180,140,255,.35); color:#e6defa; }
+    @media (max-width:700px) and (orientation:portrait){ body.trlSetup #trlSetup{ top:auto; left:0; width:auto; height:55vh; height:55dvh; border-left:none; border-top:1px solid rgba(180,140,255,.35); border-radius:16px 16px 0 0; } }
     body.trlSetup #trlTop, body.trlSetup #trlSpeed, body.trlSetup #trlCtl, body.trlSetup #trlBig, body.trlSetup #trlExc{ display:none; }
-    #trlSetup .tsHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    #trlSetup .tsHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
     #trlSetup .tsHead b{ font-size:16px; color:#ffd86a; }
-    #trlSetup .seg{ margin-bottom:6px; }
-    #trlSetup .tsSec{ margin:14px 0 2px; font-size:12px; font-weight:800; letter-spacing:2px; color:#aaddff; }
-    #trlSetup .tsRow{ display:grid; grid-template-columns:minmax(0,1fr) 64px; grid-template-areas:"l l" "r v"; column-gap:10px; align-items:center; margin-top:8px; }
-    #trlSetup .tsL{ grid-area:l; font-size:12.5px; color:#d8cffa; }
-    #trlSetup .tsRow input{ grid-area:r; width:100%; min-width:0; box-sizing:border-box; }
-    #trlSetup .tsRow b{ grid-area:v; text-align:right; color:#e6c26a; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    #trlSetup .tsInfo{ margin-top:6px; font-size:11.5px; line-height:1.6; color:rgba(190,178,225,.8); }
+    #trlSetup .tsView{ display:flex; align-items:center; gap:8px; margin:8px 0; font-size:12px; color:#d8cffa; } #trlSetup .tsView .seg{ flex:1; }
+    #trlSetup .seg button{ padding:7px 4px; font-size:12px; }
+    #trlSetup .tsSec{ margin:12px 0 2px; font-size:12px; font-weight:800; letter-spacing:2px; color:#aaddff; }
+    #trlSetup .tsInfo{ margin:6px 0; font-size:11.5px; line-height:1.6; color:rgba(190,178,225,.8); }
+    #trlSetup .tsInfo, #trlSetup .cfL, #trlSetup .cfMemo, #trlSetup summary, #tdBar{ -webkit-user-select:none; user-select:none; }
+    #trlSetup button:not(.seg > button):not(.trlChip){ flex:0 0 auto; padding:6px 10px; border-radius:8px; border:1px solid rgba(180,140,255,.45); background:rgba(60,40,110,.6); color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; font-family:inherit; }
+    #trlSetup button:disabled{ opacity:.4; cursor:default; }
+    #trlSetup .cfGrid{ grid-template-columns:1fr; }
+    #trlSetup .cfIn input{ border-color:#6a5c94; background:#151030; }
+    #trlSetup .cfRow.chg .cfIn input{ border-color:#ffd86a; }
+    #trlSetup .pm{ width:34px; height:32px; padding:0 !important; font-size:17px !important; line-height:30px; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    #trlSetup .cfRv{ display:none; padding:0 6px !important; height:20px; font-size:12px !important; line-height:18px; border-radius:6px; }
+    #trlSetup .cfRow.chg .cfRv{ display:inline-block; }
+    #trlSetup .cfMemo{ color:#9f95c2; }
+    #trlSetup details.ddSec{ border-color:rgba(180,140,255,.35); }
+    #trlSetup details.ddSec > summary{ color:#e3d6ff; }
+    #trlSetup details.ddSec > :not(summary){ margin-left:10px; margin-right:10px; max-width:calc(100% - 20px); }
+    #tdBar{ position:sticky; top:-12px; z-index:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin:0 -4px 8px; padding:6px 8px; border-radius:10px; background:#3a2e10; border:1px solid #ffd86a; color:#ffe9a8; font-size:12px; }
+    #tdBar[hidden]{ display:none; }
+    #tdBar.uiOnly{ justify-content:flex-end; background:#22283a; border-color:#6b7aa6; }
+    .tdBarB{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; } #tdBarEx{ display:flex; gap:4px; }
+    #trlSetup .tdIc{ min-width:34px; padding:5px 8px !important; font-size:13px !important; }
+    #tdHv{ display:block; width:100%; height:auto; margin:6px 0 2px; border-radius:8px; touch-action:none; cursor:ns-resize; }
     #tsCoef .tsEq{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:8px; font-size:13px; color:#e6defa; }
     #tsCoef .tsEq > i{ font-style:normal; min-width:2.6em; font-size:12px; color:#d8cffa; }
     #tsCoef .tsC{ display:inline-flex; align-items:center; border:1px solid rgba(180,140,255,.45); border-radius:8px; overflow:hidden; }
-    #tsCoef .tsC button{ padding:6px 9px; border:none; background:rgba(60,40,110,.6); color:#fff; font-family:inherit; font-size:12px; cursor:pointer; }
+    #trlSetup #tsCoef .tsC button{ padding:6px 9px; border:none; border-radius:0; background:rgba(60,40,110,.6); color:#fff; font-family:inherit; font-size:12px; cursor:pointer; }
     #tsCoef .tsC b{ min-width:1.8em; text-align:center; color:#ffd86a; font-variant-numeric:tabular-nums; }
-    #tsReset{ display:block; width:100%; margin-top:14px; }
-    #trlSetup .tsBtns{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; }
-    #trlSetup .tsBtns button{ padding:8px 4px; font-size:12px; }
     #tsMsg:empty{ display:none; }
     #trlLoad{ margin:0 0 14px; font-size:13px; letter-spacing:1px; color:#c9bcff; text-align:center; }
     #trlLoad i{ display:inline-block; width:13px; height:13px; margin-right:8px; vertical-align:-2px;
@@ -2051,6 +2072,7 @@ const APP_CFG_DEF={
     sphereHeight:"0.3",            // 球の面：球のまん中の高さ（遺構面からゲームの m）。地点ごとの差は dig_spots.csv の y
     modelHeight:"0.5",             // 出土品の面：出土品の底の高さ（遺構面からゲームの m）。地点ごとの差は dig_spots.csv の modelY
     cardPlace:"above",             // 掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所）／above＝出土品の真上
+    cardFace:"fixed",              // 遺跡の周りのカードのむき：fixed＝panel のむき／player＝プレイヤーの方へ（y じくのまわりだけ）
     cardHeight:"0.8",              // カードの面（遺跡の周りの時）：カードの下のはしの高さ（遺構面からゲームの m）。地点ごとの差は panel の y
     panelSize:"1.5",               // カードの高さ（遺跡の周りの時。ゲームの m）
     labelSize:"0.145",             // 名札の文字の大きさ（ゲームの m）
@@ -2075,16 +2097,24 @@ const APP_CFG_DEF={
     overviewSize:"100",            // その大きさ（%。100＝遺構の短い方の半分の高さ）
     panelsCsv:"",                  // 遺跡全体の説明パネルを何まいでも好きな場所・むきに置く時のいちらん（例：panels.csv）。空なら上とトロッコの自動の2まい
     trolleyOverviewImage:"",       // トロッコ：遺跡全体の説明パネル（panelBase からの場所）。空なら出さない
-    // トロッコのコース・スピードの既定（「🛠 コースをきめる」で変えられる値。範囲・書き方はトロッコの TRL_CSV_T）
+    // トロッコの既定（開発パネル（トロッコ）で変えられる値。範囲・書き方は TRL_CSV_T）。高さは遺構面から（遺構モデル上の m。遺構の大きさでいっしょに大きくなる）
     trolleySiteScale:"5",          // 遺構の大きさ（倍率）
     trolleySiteHeading:"0",        // 遺構のむき（度。右回り）
     trolleyCourseWidthPct:"70",    // コースの横はば（遺構の何%）
     trolleyCourseDepthPct:"45",    // コースのおくゆき（遺構の何%）
-    trolleyRailHeight:"1.7",       // レールの高さ（遺構モデル上の m）
-    trolleyArtifactHeight:"1.5",   // 出土品の高さ（遺構モデル上の m）
+    trolleyRailHeight:"0.63",      // レールの高さ
+    trolleyArtifactHeight:"0.43",  // 出土品の高さ
+    trolleySphereHeight:"0.18",    // 球の高さ
+    trolleyAreaBottom:"-0.4",      // 光る範囲の底
+    trolleyAreaHeight:"0.72",      // 光る範囲の壁の高さ（底から）
+    trolleyCardHeight:"0.8",       // 遺跡の周りのカードの下のはし
+    trolleyCardSize:"1.5",         // 遺跡の周りのカードの高さ
+    trolleyCardFace:"fixed",       // 遺跡の周りのカードのむき（fixed＝panel のむき／player＝のる人の方へ）
     trolleyArtifactScale:"5",      // 出土品の大きさ（倍率）
-    trolleyPanelScale:"100",       // 説明パネル・球の大きさ（%）
+    trolleyPanelScale:"100",       // 球と真上のカードの大きさ（%）
+    trolleyCardGap:"1.5",          // 真上のカードと出土品のすきま（のる人から見た m。trolleyPanelScale をかける）
     trolleyCoasterAmp:"0.8",       // COASTER の上下のはば（遺構モデル上の m）
+    trolleyEyeHeight:"1.2",        // 画面（スマホ・PC）の目の高さ（トロッコの床から。のる人から見た m）
     trolleyShapeTrolley:"3 2",     // TROLLEY のかたち（係数）
     trolleyShapeCoaster:"3 4 1 4 10 17",   // COASTER のかたち（係数）
     trolleySpeedTrolley:"0.5",     // TROLLEY のはじめのスピード
@@ -2094,10 +2124,13 @@ const APP_CFG=Object.assign({}, APP_CFG_DEF);
 let APP_CFG_ERR="", APP_CFG_TXT="";
 // 高さの書き方：前の版（app_config.csv に siteY の行がない／つくっている遺跡の hv が2より前）は、dig_spots.csv・panels.csv の y が遺構モデルの y。遺構を読んだ時に遺構面からの差に直す（hgtConvert）
 //   off＝前の版の siteYOffset（遺構の高さの微調整）。自動の遺構の上下に足して siteY にする
-const HGT={ old:false, off:0, has:false, conv:false };   // 読めなかった理由（空＝読めた）／読めた文字（トロッコの「コースをきめる」で書き出す時に使う）
+const HGT={ old:false, off:0, has:false, conv:false };   // old：前の版の高さの書き方／off：前の版の siteYOffset／has：siteY・sitePos の行がある／conv：前の版の項目を直した
 // 向きの書き方：前の版（app_config.csv に siteHeading の行がない／つくっている遺跡の cw がない）は左回り（siteRotation・sites.csv と panels.csv の rotation・trolleySiteRotation）。
 //   読む時にいまの書き方（右回り）に直す（見え方は変わらない）。前の版の siteY は sitePos の y、artifactHeight は球の面・出土品の面にする
 const ROT={ old:false }, CONV_KEYS=new Set();   // CONV_KEYS：前の版の項目から直した項目（app_config.csv を書き出す時に足す）
+const TRL_NEW_KEYS=["trolleySphereHeight", "trolleyAreaBottom", "trolleyAreaHeight", "trolleyCardHeight", "trolleyCardSize", "trolleyCardFace", "trolleyCardGap", "trolleyEyeHeight"];
+const TRL_OLD=new Set();   // 前の版のトロッコの高さ（遺構モデルの y=0 から）で書いてある項目。遺構を読んだ後に遺構面からの高さに直す（trlCfgConv）
+function trlOldPick(given){ if(!TRL_NEW_KEYS.some(k=>given.has(k))) ["trolleyRailHeight", "trolleyArtifactHeight"].forEach(k=>{ if(given.has(k)) TRL_OLD.add(k); }); }
 const OLD_KEYS={ siterotation:"siteRotation", sitey:"siteY", artifactheight:"artifactHeight", trolleysiterotation:"trolleySiteRotation" };
 function headNorm(v){ v=(+v||0)%360; if(v<0) v+=360; return +v.toFixed(1); }   // 右回りのむき（0〜360）
 function cfgFromOld(C, o, given){   // o＝前の版の項目の値／given＝いまの項目で書いてあるもの（書いてある時はそちら）
@@ -2138,6 +2171,7 @@ function projSaveMeta(){ if(!PROJ) return Promise.resolve();
 if(PROJ){ for(const [k, v] of Object.entries(PROJ.cfg)) if(k in APP_CFG_DEF && String(v==null ? "" : v).trim()!=="") APP_CFG[k]=String(v).trim();
     const o=oldPick(PROJ.cfg);
     if(!PROJ.cw){ if(o.siteRotation==null) o.siteRotation=""; ROT.old=true; }
+    trlOldPick(new Set(Object.keys(PROJ.cfg).filter(k=>k in APP_CFG_DEF && String(PROJ.cfg[k]==null ? "" : PROJ.cfg[k]).trim()!=="")));
     if(Object.keys(o).length){ cfgFromOld(APP_CFG, o, new Set(Object.keys(PROJ.cfg).filter(k=>k in APP_CFG_DEF && String(PROJ.cfg[k]==null ? "" : PROJ.cfg[k]).trim()!=="")));
         Object.values(OLD_KEYS).forEach(k=>delete PROJ.cfg[k]); ["siteHeading", "sitePos", "modelHeight", "sphereHeight", "trolleySiteHeading"].forEach(k=>{ PROJ.cfg[k]=APP_CFG[k]; }); }
     if(ROT.old){ PROJ.sites.forEach(s=>{ s.rot=-(parseFloat(s.rot)||0); }); PROJ.panels.forEach(p=>{ p.rot=180-(parseFloat(p.rot)||0); }); PROJ.cw=true; }
@@ -2168,7 +2202,7 @@ if(!PROJ){
             if(k0==="sitey" || k0==="sitepos") HGT.has=true; if(k0==="siteyoffset") HGT.off=parseFloat(v)||0; if(k0==="siteheading") cw=true;
             if(OLD_KEYS[k0]) old[OLD_KEYS[k0]]=v;
             if(k && v!==""){ APP_CFG[k]=v; given.add(k); } });
-        if(!APP_CFG_ERR){ if(!cw){ ROT.old=true; if(old.siteRotation==null) old.siteRotation=""; } cfgFromOld(APP_CFG, old, given); }
+        if(!APP_CFG_ERR){ if(!cw){ ROT.old=true; if(old.siteRotation==null) old.siteRotation=""; } cfgFromOld(APP_CFG, old, given); trlOldPick(given); }
     }
     if(APP_CFG_ERR){ Object.assign(APP_CFG, APP_CFG_DEF); ROT.old=false; console.warn("[設定] "+APP_CONFIG_FILE+" を読めませんでした", APP_CFG_ERR); }
     else HGT.old=!HGT.has;
@@ -2337,7 +2371,6 @@ const ART_TARGET_H  = YEAR_CONFIG.artTargetH;    // 出土品モデルを高さ�
 // 掘ると光る範囲（dig_spots.csv の area。色は app_config.csv の areaColor）
 const AREA_GLOW={
     seg:    64,     // 円のふちの角の数（円の半径は app_config.csv の areaRadius、光の壁の高さは areaHeight）
-    wallTrolley: 0.6,
     ribbon: 0.06,   // 地面のふちの線のはば（ゲームの m。AR と同じ）
     wall:   0.7,    // 壁のこさ（下のはし）
     fill:   0.16,   // 地面の塗りのこさ
@@ -2440,7 +2473,7 @@ const IMG_BASE   = appDir(APP_CFG.artifactBase);   // 出土品モデル・model
 const PANEL_BASE = APP_CFG.panelBase ? appDir(APP_CFG.panelBase) : IMG_BASE;   // カードの写真・遺跡全体の説明パネルの画像の場所
 const DIG_FALLBACK_SCALE = parseFloat(APP_CFG.digSpotFallbackScale)||3;   // 遺構を読めない時：発掘場所（x・z）をワールド座標へ変換する倍率
 document.body.classList.toggle("noSite", !HAS_SITE);   // 遺構が無い：VR・ARでほんかくはっくつを出さない（CSS）
-const TRL_CFG_KEY="trolley_cfg_v3";   // トロッコの画面の設定（コース・モード・スピード・コースをきめる）。v2＝前の版のむき（左回り）
+const TRL_CFG_KEY="trolley_cfg_v3";   // トロッコの画面の設定（モード・コース・スピード）。前の版の course（「コースをきめる」の値）は開発パネル（トロッコ）の値に移す
 try{ const o=LS.getItem("trolley_cfg_v2"); if(o!=null){ const v=JSON.parse(o)||{}; if(v.course && v.course.rot!=null) v.course.rot=-(+v.course.rot||0);
     if(LS.getItem(TRL_CFG_KEY)==null) LS.setItem(TRL_CFG_KEY, JSON.stringify(v)); LS.removeItem("trolley_cfg_v2"); } }catch(_){ }
 const TRL_CSV_T=[   // app_config.csv のトロッコの行：[項目, course／speeds, 名前, memo]
@@ -2448,15 +2481,44 @@ const TRL_CSV_T=[   // app_config.csv のトロッコの行：[項目, course／
     ["trolleySiteHeading","course","rot","トロッコ：遺構のむき（度。右回りが＋。-180〜180）"],
     ["trolleyCourseWidthPct","course","wp","トロッコ：コースの横はば（遺構の横はばの何%。10〜100）"],
     ["trolleyCourseDepthPct","course","dp","トロッコ：コースのおくゆき（遺構のおくゆきの何%。10〜100）"],
-    ["trolleyRailHeight","course","h","トロッコ：レールの高さ（地面から。遺構モデル上の m。0.3〜4）"],
-    ["trolleyArtifactHeight","course","ah","トロッコ：出土品の高さ（地面から。遺構モデル上の m。0〜4）"],
+    ["trolleyRailHeight","course","h","トロッコ：レールの高さ（遺構面から。遺構モデル上の m。-2〜5）"],
+    ["trolleyArtifactHeight","course","ah","トロッコ：出土品の高さ（遺構面から。遺構モデル上の m。-2〜5。地点ごとの差は dig_spots.csv の modelY）"],
+    ["trolleySphereHeight","course","sh","トロッコ：球の高さ（遺構面から。遺構モデル上の m。-2〜5。地点ごとの差は dig_spots.csv の y）"],
+    ["trolleyAreaBottom","course","ab","トロッコ：光る範囲の底（遺構面から。遺構モデル上の m。-5〜5。範囲ごとの差は dig_spots.csv の area の y=）"],
+    ["trolleyAreaHeight","course","aH","トロッコ：光る範囲の壁の高さ（底から。遺構モデル上の m。0〜5）"],
+    ["trolleyCardHeight","course","ch","トロッコ：遺跡の周りのカードの下のはし（遺構面から。遺構モデル上の m。-2〜10。地点ごとの差は dig_spots.csv の panel の y）"],
+    ["trolleyCardSize","course","cs","トロッコ：遺跡の周りのカードの高さ（遺構モデル上の m。0.1〜10。はばはその0.69倍）"],
+    ["trolleyCardFace","course","face","トロッコ：遺跡の周りのカードのむき（fixed＝dig_spots.csv の panel のむき／player＝のる人の方へ。y じくのまわりだけ回す）"],
     ["trolleyArtifactScale","course","as","トロッコ：出土品の大きさ（倍率。1〜10。遺構の大きさを変えても変わらない）"],
-    ["trolleyPanelScale","course","ps","トロッコ：説明パネル・球の大きさ（%。50〜200。遺構の大きさを変えても変わらない）"],
-    ["trolleyCoasterAmp","course","amp","トロッコ：COASTER の上下のはば（遺構モデル上の m。レールの高さ−0.3 まで）"],
+    ["trolleyPanelScale","course","ps","トロッコ：球と真上のカードの大きさ（%。50〜200。遺構の大きさを変えても変わらない）"],
+    ["trolleyCardGap","course","cg","トロッコ：真上のカードの下のはしと出土品の上のはしのすきま（のる人から見た m。0〜10。trolleyPanelScale をかける）"],
+    ["trolleyCoasterAmp","course","amp","トロッコ：COASTER の上下のはば（遺構モデル上の m。0〜5。レールのいちばん低い所が遺構の基準（モデルの y=0）より0.3m上になるまで）"],
+    ["trolleyEyeHeight","course","eye","トロッコ：画面（スマホ・PC）で乗っている時の目の高さ（トロッコの床から。のる人から見た m。0.5〜3。VR は本当の頭の高さ）"],
     ["trolleyShapeTrolley","course","trolley","トロッコ：TROLLEY のかたち（係数2こ。スペースで区切る）"],
     ["trolleyShapeCoaster","course","coaster","トロッコ：COASTER のかたち（係数6こ。スペースで区切る）"],
     ["trolleySpeedTrolley","speeds","trolley","トロッコ：TROLLEY のはじめのスピード（0.1〜2）"],
     ["trolleySpeedCoaster","speeds","coaster","トロッコ：COASTER のはじめのスピード（0.1〜2）"]];
+const TRL_KEYS=TRL_CSV_T.map(x=>x[0]), TRL_MEMO=Object.fromEntries(TRL_CSV_T.map(x=>[x[0], x[3]]));
+const TRL_DEV_REOPEN=CACHE_PREFIX+"trlDevReopen";   // 開発パネル（トロッコ）で GitHub の CSV に戻して読み込み直したあと、トロッコの開発パネルを開く（sessionStorage）
+function trlCfgConv(){   // 遺構を読んだ後に1回：前の版のトロッコの高さ（遺構モデルの y=0 から）を遺構面からに直す／この端末の「コースをきめる」の値を開発パネル（トロッコ）の値に移す
+    const gy=digGroundY(), r3=v=>String(+(+v).toFixed(3));
+    TRL_OLD.forEach(k=>{
+        if(PROJ){ const v=parseFloat(APP_CFG[k]); if(isFinite(v)) APP_CFG[k]=PROJ.cfg[k]=r3(v-gy); return; }   // つくっている遺跡：その遺跡の値を直す
+        const v=parseFloat(APP_CFG_FILE[k]); if(!isFinite(v)) return;
+        const same=cfNorm(APP_CFG[k])===cfNorm(APP_CFG_FILE[k]); APP_CFG_FILE[k]=r3(v-gy); if(same) APP_CFG[k]=APP_CFG_FILE[k]; CONV_KEYS.add(k); });
+    if(PROJ && TRL_OLD.size) projSaveMeta();
+    if(TRL_OLD.size) console.log("[設定] トロッコの高さ（"+[...TRL_OLD].join("・")+"）を遺構面からの高さに直しました（遺構の基準 "+r3(-gy)+"m）");
+    TRL_OLD.clear();
+    if(PROJ) return;
+    let v=null; try{ v=JSON.parse(LS.getItem(TRL_CFG_KEY)||"null"); }catch(_){ v=null; }
+    if(!v || !v.course || typeof v.course!=="object") return;
+    const by=new Map(TRL_CSV_T.filter(x=>x[1]==="course").map(x=>[x[2], x[0]])), ch=[];
+    for(const f in v.course){ const k=by.get(f), x=v.course[f]; if(!k || x==null) continue;
+        let s=Array.isArray(x) ? x.join(" ") : (f==="h" || f==="ah") ? r3(+x-gy) : r3(x);
+        if(s!=="NaN" && s!==cfNorm(APP_CFG[k])){ APP_CFG[k]=s; ch.push(k); } }
+    delete v.course; try{ LS.setItem(TRL_CFG_KEY, JSON.stringify(v)); }catch(_){ }
+    if(ch.length){ cfgSaveEdits(ch); console.log("[トロッコ] この端末の「コースをきめる」の値（"+ch.join("・")+"）を開発パネル（トロッコ）の値に移しました"); }
+}
 const TROLLEY_AUTO = HAS_SITE && /[?&]trolley=1(&|$)/.test(location.search);   // おまけ：?trolley=1 で開いた → 準備のあとトロッコの画面へ
 if(!HAS_SITE && /[?&]trolley=/.test(location.search)) trlUrlClear();   // 遺構が無い：メイン画面のまま
 let trlOn=false, trlApi=null;   // トロッコの画面を出している／トロッコの操作（準備ができたら）
@@ -2763,7 +2825,7 @@ document.querySelectorAll("#licModal details.licFull").forEach(dt=>dt.addEventLi
 // 設定をもとにもどす（会場の方へ）：設定だけを消してページを読み込み直す（ほかの設定は読み込み直すと既定にもどる）。
 //   記録・図鑑・カード・ぬりえ・保存したデータは消さない
 async function resetAllSettings(){
-    const items=["VR・ARでほんかくはっくつ（おすすめ設定・モードなど）", "ARであそぶ（きれいさなど）", ...(HAS_SITE ? ["トロッコでめぐる（コース・モード・スピード・コースをきめる）"] : []),
+    const items=["VR・ARでほんかくはっくつ（おすすめ設定・モードなど）", "ARであそぶ（きれいさなど）", ...(HAS_SITE ? ["トロッコでめぐる（コース・モード・スピード）"] : []),
         "会場設定（"+["遺跡の大きさ・透過率", "VR のゆかの高さ合わせ"].join("・")+"）"];
     if(!await askConfirm("設定をもとにもどしますか？\n\n"+items.map(t=>"・"+t).join("\n")+"\n\n記録・図鑑・カード・ぬりえ・保存したデータはそのままです。ページを読み込み直します。")) return;
     try{ [VENUE_KEY, TRL_CFG_KEY].forEach(k=>LS.removeItem(k)); sessionStorage.removeItem("iarPaperDrop"); }catch(_){ }
@@ -3012,18 +3074,18 @@ function cfField(o){
     if(o.type==="area"){ inp.rows=2; growInit(inp); }
     else { inp.type=o.type==="num" || o.type==="seg" ? "text" : (o.type||"text"); if(o.type==="num"){ inp.inputMode="decimal"; inp.style.textAlign="right"; } }
     inp.spellcheck=false;
-    const after=fin=>{ if(o.after) o.after(fin); if(fin){ cfPaintAll(); ddDirty(); } else row._paint(); };
+    const after=fin=>{ if(o.after) o.after(fin); if(fin){ cfPaintAll(); ddDirty(); } else row._paint(); }, mark=o.mark || undoMark;   // mark：↶ の印（トロッコの開発パネルは自分の ↶）
     let pal=null, sg=null;
     if(o.color){ pal=document.createElement("input"); pal.type="color"; pal.setAttribute("aria-label", "色をえらぶ"); box.append(pal);   // 色のパレット（えらぶと文字の欄にも入る）
-        pal.addEventListener("input", ()=>{ if(!pal._m){ undoMark(); pal._m=true; } inp.value=pal.value; o.set(pal.value, false); });
+        pal.addEventListener("input", ()=>{ if(!pal._m){ mark(); pal._m=true; } inp.value=pal.value; o.set(pal.value, false); });
         pal.addEventListener("change", ()=>{ pal._m=false; o.set(pal.value, true); after(true); }); }
     if(o.type==="seg"){ sg=document.createElement("div"); sg.className="seg cfSeg";
         o.opts.forEach(([v, t])=>{ const b=document.createElement("button"); b.type="button"; b.dataset.v=v; b.textContent=t; sg.append(b); });
-        sg.addEventListener("click", ev=>{ const b=ev.target.closest("button[data-v]"); if(!b || b.dataset.v===cfNorm(o.get())) return; undoMark(); o.set(b.dataset.v, true); after(true); }); }
+        sg.addEventListener("click", ev=>{ const b=ev.target.closest("button[data-v]"); if(!b || b.dataset.v===cfNorm(o.get())) return; mark(); o.set(b.dataset.v, true); after(true); }); }
     if(o.type==="num"){
         const mk=d=>{ const b=document.createElement("button"); b.type="button"; b.className="pm"; b.textContent=d<0 ? "−" : "＋"; b.title=d<0 ? "へらす（押し続けると続けて）" : "ふやす（押し続けると続けて）";
             pmInit(b, (step, fin)=>{
-                if(step){ if(!b._marked){ undoMark(); b._marked=true; }
+                if(step){ if(!b._marked){ mark(); b._marked=true; }
                     const cur=o.get(), from=cur==null ? (o.emptyVal ? o.emptyVal() : 0) : +cur;
                     o.set(cfClamp(o, from+d*cfStep(o)), false); after(false); }
                 if(fin){ b._marked=false; o.set(o.get(), true); after(true); } });
@@ -3039,9 +3101,9 @@ function cfField(o){
         if(o.type==="num"){ if(s===""){ if(!o.empty){ row._paint(); return; } v=null; } else { v=parseFloat(s); if(!isFinite(v)){ row._paint(); return; } v=cfClamp(o, v); } }
         else v=s;
         if(cfNorm(v)===cfNorm(o.get())){ row._paint(); return; }
-        undoMark(); o.set(v, true); after(true); });
+        mark(); o.set(v, true); after(true); });
     if(o.ruby) inp.addEventListener("input", ()=>{ rb.innerHTML=rubyHtml(inp.value); });
-    rv.addEventListener("click", ()=>{ const b=o.base && o.base(); if(b===undefined) return; undoMark(); o.set(o.type==="num" && b!=="" && b!=null ? +b : (o.type==="num" ? null : b), true); after(true); });
+    rv.addEventListener("click", ()=>{ const b=o.base && o.base(); if(b===undefined) return; mark(); o.set(o.type==="num" && b!=="" && b!=null ? +b : (o.type==="num" ? null : b), true); after(true); });
     row._paint=()=>{
         if(document.activeElement!==inp){ const v=o.get(); inp.value=cfNorm(v); if(o.type==="area") growFit(inp); }
         inp.placeholder=typeof o.ph==="function" ? o.ph() : (o.ph||"");
@@ -3135,8 +3197,11 @@ const CF_AREA_H=cfNum("areaHeight", "光る範囲の壁（areaHeight）", { unit
 const CF_AREA_R=cfNum("areaRadius", "自動の円の半径（areaRadius）", { unit:"m", step:[0.05, 0.1, 0.5], min:0.1, max:20, get:()=>areaRadius(), set:(v, fin)=>{ cfgSet("areaRadius", +(+v).toFixed(3), fin); digDevDraw(); if(fin){ const G=gameCards(); if(G && G.artReset) G.artReset(); } },
     memo:"モデルも範囲もない地点の光る円（遺構モデル上の m）" });
 const CF_CARD_PLACE={ label:"カードの置き方（cardPlace）", type:"seg", opts:[["site", "🃏 遺跡の周り"], ["above", "⬆ 出土品の真上"]], wide:true,
-    memo:"遺跡の周り：地点ごとのカードの場所に立てる（その地点で「真上」にした時は真上）。トロッコはいつも真上",
+    memo:"遺跡の周り：地点ごとのカードの場所に立てる（その地点で「真上」にした時は真上）。トロッコはいつも遺跡の周り（地点で「真上」にした時は真上）",
     get:()=>String(APP_CFG.cardPlace||"").trim()==="site" ? "site" : "above", set:v=>{ cfgSet("cardPlace", v, true); digDevDraw(); ddSpotPaint(); }, base:()=>cfgBase("cardPlace") };
+const CF_CARD_FACE={ label:"遺跡の周りのカードのむき（cardFace）", type:"seg", opts:[["fixed", "📌 固定（panel のむき）"], ["player", "👤 プレイヤーの方へ"]], wide:true,
+    memo:"プレイヤーの方へ：y じくのまわりだけ回します（カードはかたむけません。白い線のつけねは動きません）。真上のカードはいつもプレイヤーの方を向きます",
+    get:()=>cardFacePlayer() ? "player" : "fixed", set:v=>{ cfgSet("cardFace", v, true); }, base:()=>cfgBase("cardFace") };
 function startSet(x, z, fin){ const r3=v=>+(+v).toFixed(3); APP_CFG.startPos=x==null ? "" : r3(x)+" "+r3(z); if(fin) cfgSaveEdits(["startPos"]); digDevDraw(); }
 const CF_START_X={ label:"スタート地点 x（startPos）", unit:"m", type:"num", empty:true, step:[0.05, 0.25, 1], ph:"空＝遺構のまん中", get:()=>{ const p=startPosV(); return p ? p[0] : null; },
     emptyVal:()=>DIGDEV.view ? DIGDEV.view.cx : 0, set:(v, fin)=>{ const p=startPosV(); startSet(v, v==null ? null : (p ? p[1] : (DIGDEV.view ? DIGDEV.view.cz : 0)), fin); }, base:()=>cfgBase("startPos") };
@@ -3155,8 +3220,8 @@ function ddSurfAuto(){ if(!siteRoot || siteYCfg()==null) return; undoMark(); set
 const UNDO={ st:[], re:[] };
 const CFG_S1=["siteUrl", "siteLiteUrl", "siteHeading", "sitePos", "siteScale", "siteMaxTris", "textureMax", "modelTextureMax"];   // ① 遺構モデル
 const CFG_S2=["sitePos", "sphereHeight", "modelHeight", "cardHeight", "areaBottom", "areaHeight", "eyeHeight"];   // ② 高さ
-const CFG_S3=["cardPlace", "panelSize", "labelSize", "areaRadius", "startPos", "startDir"];   // ③ 地図で置く
-const CFG_S4=["title", "kicker", "subtitle", "siteName", "siteTitle", "overviewDesc", "siteDesc", "cardLabel", "dataCredit", "dataLicense", "dataUrl", "areaColor", "sphereColorModel", "sphereColorArea", "overviewImage", "overviewSize", "trolleyOverviewImage"];   // ④ 文と見た目
+const CFG_S3=["cardPlace", "cardFace", "panelSize", "labelSize", "areaRadius", "startPos", "startDir"];   // ③ 地図で置く
+const CFG_S4=["title", "kicker", "subtitle", "siteName", "siteTitle", "overviewDesc", "siteDesc", "cardLabel", "dataCredit", "dataLicense", "dataUrl", "areaColor", "sphereColorModel", "sphereColorArea", "overviewImage", "overviewSize"];   // ④ 文と見た目
 const UNDO_CFG=[...new Set([...CFG_S1, ...CFG_S2, ...CFG_S3, ...CFG_S4])];
 function undoSnap(){ return JSON.stringify({ rows:digRowsNow(), sites:SITES, panels:PANELS, cfg:Object.fromEntries(UNDO_CFG.map(k=>[k, cfNorm(APP_CFG[k])])) }); }
 function undoMark(){ const s=undoSnap(); if(UNDO.st[UNDO.st.length-1]!==s){ UNDO.st.push(s); if(UNDO.st.length>80) UNDO.st.shift(); } UNDO.re.length=0; ddBarPaint(); }
@@ -3193,9 +3258,9 @@ function ddDirtyList(){   // 書き出していないファイル
     return ddFiles().filter(f=>{ if(!f.show) return false; const h=hash64(f.now()), e=ex[f.id];
         return e && e.src===f.src ? e.h!==h : h!==hash64(f.orig||""); });
 }
-function ddExport(id){   // ⬇ そのファイルを書き出す
-    const f=ddFiles().find(x=>x.id===id); if(!f) return;
-    if(id==="dig" && !DIG.rows.length){ digDevStatus("書き出す出土品がありません（CSV を読み込んでください）"); return; }
+function ddExport(id, say){   // ⬇ そのファイルを書き出す（say：知らせを出す所。なしは開発パネルの下）
+    const f=ddFiles().find(x=>x.id===id); if(!f) return; say=say || digDevStatus;
+    if(id==="dig" && !DIG.rows.length){ say("書き出す出土品がありません（CSV を読み込んでください）"); return; }
     const txt=f.now(), a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+txt], { type:"text/csv" })); a.download=f.name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
     const ex=ddExported(); ex[id]={ src:f.src, h:hash64(txt) }; try{ LS.setItem(DD_EXPORTED_KEY, JSON.stringify(ex)); }catch(_){ }
@@ -3203,7 +3268,7 @@ function ddExport(id){   // ⬇ そのファイルを書き出す
         cfg:"index.html と同じ場所の "+APP_CONFIG_FILE+" と置きかえると、次からこの内容になります",
         sites:SITES_SRC.file ? "index.html と同じ場所の "+SITES_SRC.file+" と置きかえると、次からこの内容になります" : "index.html と同じ場所に置いて、"+APP_CONFIG_FILE+" の sitesCsv に "+f.name+" と書くと使います（siteUrl は使わなくなります）",
         panels:PANELS_SRC.file ? "index.html と同じ場所の "+PANELS_SRC.file+" と置きかえると、次からこの内容になります" : "index.html と同じ場所に置いて、"+APP_CONFIG_FILE+" の panelsCsv に "+f.name+" と書くと使います" }[id];
-    digDevStatus("⬇ "+f.name+" を書き出しました。"+how); ddDirty();
+    say("⬇ "+f.name+" を書き出しました。"+how); ddDirty();
 }
 const DD_SEC_FILES={ 1:["cfg", "sites"], 2:["cfg"], 3:["cfg", "dig", "sites", "panels"], 4:["cfg"], 5:[] };
 function ddDirty(){ ddBarPaint(); ddCheckPaint(); }
@@ -3299,6 +3364,7 @@ const CFG_MEMO={ sitePos:"遺構モデルだけのずらし：x y z（m）。y �
     siteHeading:"遺構のむき（度）：もとの GLB の奥（-z）を地図の上から右回りに何度回すか",
     sphereHeight:"球の面（遺構面から m。ゲームの m で倍率を変えても同じ）", modelHeight:"出土品の面＝うかんだ出土品の底（遺構面から m。ゲームの m で倍率を変えても同じ）",
     areaBottom:"光る範囲の底の面（遺構面から m。遺構モデル上の m なので倍率で遺構と一緒に深くなる）。範囲ごとの差は dig_spots.csv の area の y=（空なら0）",
+    cardFace:"遺跡の周りのカードのむき：fixed＝dig_spots.csv の panel のむき／player＝プレイヤーの方へ（y じくのまわりだけ回す）",
     trolleySiteHeading:"トロッコ：遺構のむき（度。右回りが＋。-180〜180）" };
 function sitePosCsv(){ const p=sitePosV(); return [p.x, p.y==null ? +siteYNow() : p.y, p.z].map(v=>String(+(+v).toFixed(3))).join(" "); }   // 書き出す sitePos（y は数で）
 function cfgCsvBuild(now){
@@ -3307,12 +3373,12 @@ function cfgCsvBuild(now){
     const posY=()=>siteRoot && sitePosV().y==null;   // 遺構の上下が自動：数で書く
     const val=(k, raw, added)=>{
         if(k==="sitePos" && posY() && (added || HGT.old || HGT.conv)) return sitePosCsv();
-        return cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]) ? cfNorm(APP_CFG[k]) : raw; };
+        return cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]) || CONV_KEYS.has(k) ? cfNorm(APP_CFG[k]) : raw; };
     t.slice(1).forEach(r=>{ const k0=String(r[0]||"").trim().toLowerCase(), k=keys.get(k0);
         if(now && (k0==="siteyoffset" || OLD_KEYS[k0])) return;
-        if(k){ seen.add(k); out.push([r[0], now ? val(k, cfNorm(r[1]), false) : cfNorm(r[1]), cfNorm(r[2])]); } else out.push([r[0], cfNorm(r[1]), cfNorm(r[2])]); });
+        if(k){ seen.add(k); out.push([r[0], now ? val(k, cfNorm(r[1]), false) : cfNorm(r[1]), now && CONV_KEYS.has(k) && TRL_MEMO[k] ? TRL_MEMO[k] : cfNorm(r[2])]); } else out.push([r[0], cfNorm(r[1]), cfNorm(r[2])]); });
     if(now) Object.keys(APP_CFG_DEF).forEach(k=>{ if(seen.has(k)) return;
-        if((k==="sitePos" && (HGT.old || HGT.conv) && posY()) || cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]) || CONV_KEYS.has(k)) out.push([k, val(k, cfNorm(APP_CFG_FILE[k]), true), CFG_MEMO[k] || ""]); });
+        if((k==="sitePos" && (HGT.old || HGT.conv) && posY()) || cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]) || CONV_KEYS.has(k)) out.push([k, val(k, cfNorm(APP_CFG_FILE[k]), true), CFG_MEMO[k] || TRL_MEMO[k] || ""]); });
     return out.map(r=>r.map(v=>csvCell(v==null ? "" : v)).join(",")).join("\r\n")+"\r\n";
 }
 
@@ -3426,6 +3492,7 @@ function digDevDraw(cvArg, Varg, mini){
 }
 // ---- ③ 地図のカード（遺跡の周り）・名札・📷 スタート地点 ----
 function cardSiteOn(){ return String(APP_CFG.cardPlace||"").trim()==="site"; }
+function cardFacePlayer(){ return String(APP_CFG.cardFace||"").trim()==="player"; }   // 遺跡の周りのカードをプレイヤーの方へ回す（y じくのまわりだけ）
 function ddCardFoot(i){   // カード：まん中（地図の x z）・表のむき f・はばのむき s・はばの半分（原寸）
     const r=DIG.rows[i], p=ART_ORIG[i], q=r ? digPanelParse(r.panel) : null; if(!p || !Array.isArray(q)) return null;
     const a=THREE.MathUtils.degToRad(q[3]); return { q, c:[p[0]+q[0], p[2]+q[2]], f:[Math.sin(a), -Math.cos(a)], s:[Math.cos(a), Math.sin(a)], hw:panelSizeNow()*CARD_ASP/2 };
@@ -3781,7 +3848,7 @@ function ddSpotPaint(){
     { const q=digPanelParse(row.panel), on=Array.isArray(q) ? "site" : "above", glob=String(APP_CFG.cardPlace||"").trim()==="site";
       box.querySelectorAll(".ddPm button[data-pm]").forEach(b=>b.classList.toggle("on", b.dataset.pm===on));
       const n=document.getElementById("ddPmNote"); if(n) n.textContent=glob ? (on==="site" ? "金色の線（カード）を地図でドラッグしても動かせます" : "この地点のカードは出土品の真上に出ます")
-        : "いまは ③のカードの置き方が「出土品の真上」なので、どの地点も真上に出ます（ここの値は「遺跡の周り」にした時に使います）"; }
+        : "いまは ③のカードの置き方が「出土品の真上」なので、どの地点も真上に出ます（ここの値は「遺跡の周り」にした時とトロッコで使います）"; }
     ddAreaPaint(); ddCardPaint(); ddMiniDraw();
 }
 let _ddCardT=0;
@@ -4133,7 +4200,7 @@ function digDevPanelTable(){
 // ---- ④ 文と見た目（app_config.csv の項目）----
 const CFG_RUBY=new Set(["title", "subtitle", "siteName", "siteTitle", "overviewDesc", "siteDesc", "cardLabel"]);   // {漢字|よみ} のふりがなを使う項目
 const CFG_COLOR={ areaColor:0xffcc33, sphereColorModel:0x00ffff, sphereColorArea:0xffffff };   // 色のパレットを付ける項目（初めの色）
-const CFG_RELOAD=new Set(["areaColor", "overviewImage", "trolleyOverviewImage", "siteUrl", "siteLiteUrl", "siteMaxTris", "textureMax", "modelTextureMax"]);   // 読み込み直すと画面に出る項目
+const CFG_RELOAD=new Set(["areaColor", "overviewImage", "siteUrl", "siteLiteUrl", "siteMaxTris", "textureMax", "modelTextureMax"]);   // 読み込み直すと画面に出る項目
 const CFG_BOOT=Object.assign({}, APP_CFG);   // 読み込んだ時の値（読み込み直しがいるかくらべる）
 function cfgLive(k){   // ④ の項目を直した：すぐ画面に出せる物は出す
     if(k==="cardLabel"){ CARD_LABEL.artifact=APP_CFG.cardLabel; const G=gameCards(); if(G && G.artReset) G.artReset(); ddCardLater(); }
@@ -4144,7 +4211,7 @@ function cfgLive(k){   // ④ の項目を直した：すぐ画面に出せる�
 function cfgReloadNeed(){ return [...CFG_RELOAD].some(k=>cfNorm(APP_CFG[k])!==cfNorm(CFG_BOOT[k])); }
 function cfgFields4(){
     const L=PROJ_CFG_FIELDS.filter(([k])=>k in APP_CFG_DEF && !(PROJ && k==="siteDesc")).map(([k, lb, type])=>[k, lb, type]);   // つくっている遺跡の遺構の説明は ①の遺構ごと
-    if(!PROJ) L.push(["overviewImage", "ほんかくはっくつの遺跡全体の説明パネルの画像（panelBase からの場所か URL。遺構の両はしに自動で2まい）"], ["trolleyOverviewImage", "トロッコの遺跡全体の説明パネルの画像（コースの左右に自動で2まい）"]);
+    if(!PROJ) L.push(["overviewImage", "ほんかくはっくつの遺跡全体の説明パネルの画像（panelBase からの場所か URL。遺構の両はしに自動で2まい）"]);   // トロッコの trolleyOverviewImage は開発パネル（トロッコ）の③
     return L.map(([k, lb, type])=>({ label:lb, type:type==="url" || type==="area" ? type : "text", reload:CFG_RELOAD.has(k), ruby:CFG_RUBY.has(k), color:CFG_COLOR[k],
         memo:k.startsWith("sphereColor") ? "次にあそぶ時から" : "", ph:cfNorm(APP_CFG_DEF[k]) ? "空なら "+APP_CFG_DEF[k] : "",
         get:()=>cfNorm(APP_CFG[k]), set:v=>{ cfgSet(k, v, true); cfgLive(k); const r=document.getElementById(PROJ && PRJ.open ? "projReloadRow" : "ddReloadRow"); if(r) r.hidden=!cfgReloadNeed(); },
@@ -4203,7 +4270,7 @@ let _ddBuilt=false;
 function ddBuild(){   // 段の入力欄を作る（開くたびに作り直す：つくっている遺跡とふつうで項目がちがう）
     cfBuild("ddCf1", [ddStepSel(), ...(PROJ ? [] : [CF_SITE_URL, CF_SITE_LITE]), CF_SITE_HEAD, CF_SITE_X, CF_SITE_Z, CF_SITE_SCALE, CF_SITE_TRIS, CF_TEX_MAX, CF_MTEX_MAX]);
     cfBuild("ddCf2", [ddStepSel(), CF_SITE_Y, CF_SPH, CF_POP, CF_CARD_H, CF_PANEL_SIZE, CF_LABEL_SIZE, CF_AREA_B, CF_AREA_H, CF_EYE]);
-    cfBuild("ddCf3", [CF_CARD_PLACE, CF_AREA_R, CF_START_X, CF_START_Z, CF_START_DIR]); ddLiteInfo();
+    cfBuild("ddCf3", [CF_CARD_PLACE, CF_CARD_FACE, CF_AREA_R, CF_START_X, CF_START_Z, CF_START_DIR]); ddLiteInfo();
     cfBuild("ddCf4", cfgFields4());
     const sp=document.getElementById("ddSpot"); if(sp) sp._n=-1;
     if(_ddBuilt) return; _ddBuilt=true;
@@ -4318,6 +4385,7 @@ function devSiteReady(){   // 遺構が読めた：開いている開発パネ�
 
     on("ddReload", ()=>{ try{ sessionStorage.setItem(DIGDEV_REOPEN, "1"); }catch(_){ } location.reload(); });
     on("ddReload1", ()=>{ try{ sessionStorage.setItem(DIGDEV_REOPEN, "1"); }catch(_){ } location.reload(); });
+    on("ddTrlDev", ()=>{ trlDevOpen(); });
     on("ddLiteEach", ()=>ddLiteExport(false)); on("ddLiteMerge", ()=>ddLiteExport(true));
     on("ddAdd", ()=>ddSpotOp("add")); on("ddDup", ()=>ddSpotOp("dup")); on("ddUp", ()=>ddSpotOp("up")); on("ddDown", ()=>ddSpotOp("down")); on("ddDel", ()=>ddSpotOp("del"));
     const sel=document.getElementById("ddSpotSel"); if(sel) sel.addEventListener("change", ()=>ddSelect(+sel.value));
@@ -4627,12 +4695,10 @@ function projExportPlan(){
         siteLiteUrl:!(simple && sites.length) ? "" : lite.has(sites[0].url) ? (same ? dir+lite.get(sites[0].url) : String(PROJ.out.siteUrl||"").replace(/(\.glb)?(?=$|[?#])/i, "_lite.glb")) : (sites[0].liteUrl||""),
         siteDesc:simple && sites.length ? sites[0].desc : "", siteLink:simple && sites.length ? sites[0].link : "",
         artifactBase:same ? dir : PROJ.out.artifactBase, panelBase:"", modelsCsv:"", digSpotsCsv:APP_CFG_DEF.digSpotsCsv, trolleyOverviewImage:ov, overviewImage:sov, panelsCsv:panels.length ? PROJ_PANELS_CSV : "" });
-    let tv={}; try{ tv=JSON.parse(LS.getItem(TRL_CFG_KEY)||"{}")||{}; }catch(_){ tv={}; }   // トロッコの「コースをきめる」で決めた値
-    TRL_CSV_T.forEach(([key, g, k])=>{ const v=tv[g] && tv[g][k]; if(v!=null) vals[key]=Array.isArray(v) ? v.join(" ") : String(+(+v).toFixed(2)); });
     return { same, dir, vals, dig:digCsvOf(rows.map(r=>Object.assign({}, r, { card:"" }))), sites:!simple && sites.length ? sitesCsvOf(sites.map(x=>Object.assign(x, { liteUrl:liteOf(x), url:at(x.url) }))) : "", panels:panels.length ? panelsCsvOf(panels) : "", files:[...used].map(([name, to])=>name.startsWith("lite:") ? { name:name.slice(5), to, lite:true } : { name, to }) };
 }
 async function projCfgCsv(vals){   // メモはこのアプリの app_config.csv から（無い項目はトロッコの説明）
-    const memo=new Map([...TRL_CSV_T.map(x=>[x[0], x[3]]), ...Object.entries(CFG_MEMO)]);
+    const memo=new Map([...Object.entries(TRL_MEMO), ...Object.entries(CFG_MEMO)]);
     try{ const r=await fetch(new URL(APP_CONFIG_FILE, location.href).href, { cache:"no-cache" });
         if(r.ok) csvParse(await r.text()).slice(1).forEach(x=>{ const k=String(x[0]||"").trim(); if(k && x[2]) memo.set(k, x[2]); }); }catch(_){ }
     return "key,value,memo\r\n"+Object.keys(APP_CFG_DEF).map(k=>[k, vals[k], memo.get(k)||""].map(csvCell).join(",")).join("\r\n")+"\r\n";
@@ -7149,7 +7215,7 @@ function viewNearest(){   // いちばん近い球（相棒に聞く）
 function viewLaserReset(){ controllers.forEach(c=>{ const L=c.userData.line; if(L){ L.scale.z=5; L.material.opacity=0.5; } }); }
 function viewPress(t){   // 球をおした
     if(!t || !t.sphere || TA.state!=="run") return false;
-    const p=t.sphere.position; spawnSparkle({ x:p.x, y:p.y-0.72, z:p.z }, 16);   // はじけるキラキラ（spawnSparkle は0.72m上に出す）
+    digFx.burst(t.sphere.position, ...DIGFX_BIG, { sz:0.6, gy:t.pos.y });   // 球の所から土のかけらと光の粒
     chord([784,1175,1568], 0.04, "sine", 0.35); vibrate(160, 0.9);
     excavate(t, true);
     return true;
@@ -7208,10 +7274,8 @@ function preloadEverything(done){
             // パーティクルプール事前生成（初回発掘時のSprite/Mesh/Material生成スパイクを回避）
             try{
                 const _P={x:0,y:-100000,z:0};   // 画面外で生成
-                if(typeof spawnDirt==="function") spawnDirt(_P, 24);
                 if(typeof spawnSparkle==="function") spawnSparkle(_P, 12);
                 if(typeof spawnHearts==="function") spawnHearts(_P, 8);
-                if(typeof dirtPool!=="undefined") for(const d of dirtPool){ d.alive=false; d.mesh.visible=false; }
                 if(typeof sparkles!=="undefined") for(const s of sparkles){ s.alive=false; s.spr.visible=false; }
                 if(typeof hearts!=="undefined") for(const h of hearts){ h.alive=false; h.spr.visible=false; }
             }catch(_){}
@@ -7281,7 +7345,9 @@ function preloadFinish(){
     PRELOAD_DONE=true; document.body.classList.remove("preloading"); preRetryShow(false);
     const el=document.getElementById("loadingPct"); if(el) el.textContent="100%";
     requestTitleDraw(1000);
-    if(HAS_SITE) setTimeout(()=>{ trlPrep().catch(e=>console.warn("[じゅんび] トロッコ", e)); if(TROLLEY_AUTO) trlOpen(); }, 300);   // おまけ：トロッコの準備（裏で）
+    if(HAS_SITE) setTimeout(()=>{ trlPrep().catch(e=>console.warn("[じゅんび] トロッコ", e));
+        let reo=false; try{ reo=DEV_MODE && !!sessionStorage.getItem(TRL_DEV_REOPEN); sessionStorage.removeItem(TRL_DEV_REOPEN); }catch(_){ }
+        if(reo) trlDevOpen("🌐 トロッコの値を GitHub の今の CSV に戻しました"); else if(TROLLEY_AUTO) trlOpen(); }, 300);   // おまけ：トロッコの準備（裏で）
 }
 const _preSleep=(ms)=>new Promise(r=>setTimeout(r,ms));
 async function preExtrasRun(){
@@ -7461,6 +7527,7 @@ function excavate(t, byPlayer){
         isNew:true };
     if(typeof dexPanel!=="undefined") dexPanel.showIdx(t.idx);   // VR の図鑑：掘ったもののページへ
     saveDex(dexData); refreshDexHTML();
+    if(!GAME.view) digFxAt(t, DIGFX_BIG);   // 掘り出した（見学は球をおした所から：viewPress）
     sfxExcavate(); vibrate(400,1.0);
     bubble.say(line("found"), 2600, true);
     GAME.dogHappyUntil = performance.now()+2600;   // 喜びセリフを言い終わるまで：嗅がない・移動しない・他セリフを言わない
@@ -7594,7 +7661,7 @@ function areaGlowTick(list, now){   // 壁の立ち上がりと明るさのゆ�
 }
 function areaGlowDispose(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
 const areaGlows=[];
-function areaHeightNow(){ const v=parseFloat(APP_CFG.areaHeight); return v>0 ? Math.min(10, v) : 1; }   // 光の壁の高さ（ゲームの m。トロッコは遺構の大きさ×wallTrolley）
+function areaHeightNow(){ const v=parseFloat(APP_CFG.areaHeight); return v>0 ? Math.min(10, v) : 1; }   // 光の壁の高さ（ゲームの m。トロッコは trolleyAreaHeight）
 function areaGamePts(idx){   // 範囲ごとのふち（ゲームの x・z。遺構と同じ倍率・場所）。なければ null
     const L=digAreaOutlines(idx); if(!L.length) return null;
     world.updateMatrix(); const v=new THREE.Vector3();
@@ -7721,7 +7788,7 @@ function showInfoPanel(idx, pos){
         const P=digPanelParse(r.panel), q=ART_ORIG[idx]||[0,0,0];
         h=panelSizeNow(); w=h*CARD_ASP;
         grp.userData.home=mapToStage(q[0]+P[0], q[2]+P[2], cardHNow()+P[1]+h/2); grp.userData.sc=1;
-        grp.rotation.y=world.rotation.y+Math.PI-THREE.MathUtils.degToRad(P[3]);
+        grp.userData.yaw=grp.rotation.y=world.rotation.y+Math.PI-THREE.MathUtils.degToRad(P[3]);
         grp.userData.site=true;
     } else {
         h=PANEL_BASE_H*fieldScale()*0.5*(worldScaleXR() ? 0.4 : 1.0); w=h*CARD_ASP;   // VR/AR は0.4倍
@@ -9124,35 +9191,58 @@ function updateAim(isVR){
     GAME.targets.forEach(t=>{ if(t.outline) t.outline.visible=(t===hit && t.discovered); });
 }
 
-// 土しぶき（掘るたびに少し飛び出る）
-const dirtPool=[];
-const dirtMat=new THREE.MeshStandardMaterial({color:0x7a5c3a, roughness:1});
-function spawnDirt(pos, n=8){
-    for(let i=0;i<n;i++){
-        let d=dirtPool.find(x=>!x.alive);
-        if(!d){
-            const s=0.05+Math.random()*0.05;
-            d={ mesh:new THREE.Mesh(new THREE.BoxGeometry(s,s,s), dirtMat), v:new THREE.Vector3(), life:0, alive:false };
-            stage.add(d.mesh); dirtPool.push(d);
-        }
-        const a=Math.random()*Math.PI*2, sp=0.8+Math.random()*1.4;
-        d.mesh.position.set(pos.x+(Math.random()-0.5)*0.3, GROUND_Y+0.12, pos.z+(Math.random()-0.5)*0.3);
-        d.v.set(Math.cos(a)*sp*0.35, 1.6+Math.random()*1.5, Math.sin(a)*sp*0.35);
-        d.mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
-        d.mesh.visible=true; d.life=0.9+Math.random()*0.4; d.alive=true;
-    }
+// 掘る・おす時の土のかけらと光の粒（ほんかくはっくつ・見学・トロッコ・ARであそぶで同じ。入れ物と描き方は前もって作る）
+const DIGFX_BIG=[24, 30], DIGFX_SMALL=[10, 14];   // 土のかけら・光の粒の数（掘り出した・はじめて当てた時／掘るたび・2回目から）
+const DIGFX_CHIP=[0x7a5230, 0x5e3d22, 0x9a7048, 0x4a3019, 0xb08a5a].map(c=>new THREE.Color(c));
+const DIGFX_SPARK=[new THREE.Color(AREA_COLOR), new THREE.Color(0xffffff)];   // 光る範囲の色（areaColor）と白
+let _digFxRes=null;
+function digFxRes(){   // 形・描き方・光の粒の絵（どの入れ物も同じ物を使うので、描き方は1回作ればよい）
+    if(_digFxRes) return _digFxRes;
+    const g=new THREE.IcosahedronGeometry(1, 0), P=g.attributes.position, n=P.count, c=new Float32Array(n*3), a=new THREE.Vector3(), b=new THREE.Vector3(), e=new THREE.Vector3(), L=new THREE.Vector3(0.4,1,0.3).normalize();
+    for(let k=0;k<n;k+=3){ a.fromBufferAttribute(P, k); b.fromBufferAttribute(P, k+1).sub(a); e.fromBufferAttribute(P, k+2).sub(a);   // 面ごとの明るさ（上から光が当たったように）
+        const v=0.5+0.5*Math.max(0, e.cross(b).normalize().negate().dot(L)); for(let j=0;j<3;j++) c.set([v,v,v], (k+j)*3); }
+    g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    const cv=document.createElement("canvas"); cv.width=cv.height=64; const x=cv.getContext("2d"), gr=x.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(0.25,"rgba(255,255,255,.7)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,64,64);
+    const t=new THREE.CanvasTexture(cv); try{ renderer.initTexture(t); }catch(_){ }
+    return (_digFxRes={ chipGeo:g, chipMat:new THREE.MeshBasicMaterial({ vertexColors:true, fog:false }), sparkGeo:new THREE.PlaneGeometry(1,1),
+        sparkMat:new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false, fog:false }) });
 }
-function updateDirt(dt){
-    for(const d of dirtPool){
-        if(!d.alive) continue;
-        d.life-=dt;
-        d.v.y-=6.5*dt;
-        d.mesh.position.addScaledVector(d.v, dt);
-        d.mesh.rotation.x+=dt*6; d.mesh.rotation.z+=dt*4;
-        if(d.mesh.position.y<GROUND_Y+0.02){ d.mesh.position.y=GROUND_Y+0.02; d.v.set(0,0,0); }
-        if(d.life<=0){ d.alive=false; d.mesh.visible=false; }
-    }
+function digFxMake(parent, getCam){   // parent の中に入れ物を作る。burst(場所, 土のかけらの数, 光の粒の数, { u:速さと大きさの倍率, sz:かけら・粒の大きさの倍率, gy:はねる地面の高さ, low:低く横へ })
+    const R=digFxRes(), CHIP_MAX=120, SPARK_MAX=160, chips=[], sparks=[];
+    const mk=(g, m, n)=>{ const M=new THREE.InstancedMesh(g, m, n); for(let k=0;k<n;k++) M.setColorAt(k, DIGFX_CHIP[0]);
+        M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.count=0; M.visible=false; parent.add(M); return M; };
+    const chipMesh=mk(R.chipGeo, R.chipMat, CHIP_MAX), sparkMesh=mk(R.sparkGeo, R.sparkMat, SPARK_MAX);
+    const q=new THREE.Quaternion(), q2=new THREE.Quaternion(), m=new THREE.Matrix4(), v=new THREE.Vector3(), c=new THREE.Color();
+    const add=(L, max, d)=>{ if(L.length>=max) L.shift(); L.push(d); };
+    const fx={
+        burst(p, nc, ns, o={}){
+            const u=o.u||1, k=u*(o.sz||1), gy=o.gy==null ? -Infinity : o.gy, low=!!o.low, Rn=Math.random;
+            for(let n=nc; n>0; n--){ const a=Rn()*Math.PI*2, sp=(low ? 0.9+Rn()*1.3 : 0.4+Rn()*1.1)*u;
+                add(chips, CHIP_MAX, { p:new THREE.Vector3(p.x, p.y, p.z), v:new THREE.Vector3(Math.cos(a)*sp, (low ? 0.6+Rn()*0.8 : 1.6+Rn()*1.6)*u, Math.sin(a)*sp), t:0, dur:1.4+Rn()*0.6,
+                    s:(0.05+Rn()*0.07)*k, G:9.8*u, gy, col:DIGFX_CHIP[Math.floor(Rn()*DIGFX_CHIP.length)], r:new THREE.Euler(Rn()*6, Rn()*6, 0), w:4+Rn()*8 }); }
+            for(let n=ns; n>0; n--){ const a=Rn()*Math.PI*2, sp=(low ? 0.6+Rn()*1.2 : 0.2+Rn()*0.9)*u;
+                add(sparks, SPARK_MAX, { p:new THREE.Vector3(p.x, p.y, p.z), v:new THREE.Vector3(Math.cos(a)*sp, (low ? 0.3+Rn()*0.6 : 0.6+Rn()*1.6)*u, Math.sin(a)*sp), t:0, dur:0.9+Rn()*0.8,
+                    s:(0.18+Rn()*0.22)*k, G:9.8*u*0.12, gy:-Infinity, col:DIGFX_SPARK[Rn()<0.3 ? 1 : 0] }); }
+        },
+        tick(dt){
+            if(!chips.length && !sparks.length && !chipMesh.visible && !sparkMesh.visible) return;
+            for(const L of [chips, sparks]) for(let k=L.length-1;k>=0;k--){ const d=L[k]; d.t+=dt; if(d.t>=d.dur){ L.splice(k,1); continue; }
+                d.v.y-=d.G*dt; d.p.addScaledVector(d.v, dt);
+                if(d.p.y<d.gy+d.s){ d.p.y=d.gy+d.s; if(d.v.y<0) d.v.y*=-0.3; d.v.x*=0.7; d.v.z*=0.7; d.w*=0.7; } }   // 地面ではねる
+            chips.forEach((d,k)=>{ d.r.x+=d.w*dt; d.r.y+=d.w*0.6*dt; q.setFromEuler(d.r);
+                m.compose(d.p, q, v.setScalar(Math.max(0.0001, d.s*Math.min(1, (d.dur-d.t)/0.35)))); chipMesh.setMatrixAt(k, m); chipMesh.setColorAt(k, d.col); });   // 消える前に小さくなる
+            if(sparks.length){ getCam().getWorldQuaternion(q); parent.getWorldQuaternion(q2); q.premultiply(q2.invert()); }   // 光の粒は見ている人の方へ
+            sparks.forEach((d,k)=>{ const a=1-d.t/d.dur; m.compose(d.p, q, v.setScalar(d.s*(0.5+0.5*a))); sparkMesh.setMatrixAt(k, m); sparkMesh.setColorAt(k, c.copy(d.col).multiplyScalar(a)); });
+            for(const [M, L] of [[chipMesh, chips], [sparkMesh, sparks]]){ M.count=L.length; M.visible=L.length>0; if(L.length){ M.instanceMatrix.needsUpdate=true; M.instanceColor.needsUpdate=true; } }
+        },
+        clear(){ chips.length=sparks.length=0; fx.tick(0); },
+        shift(d){ for(const L of [chips, sparks]) for(const q of L){ q.p.add(d); q.gy+=d.y; } }   // まとめて動かす（地面ごと）
+    };
+    return fx;
 }
+const digFx=digFxMake(stage, ()=>camera);   // ほんかくはっくつ・見学
+function digFxAt(t, n){ digFx.burst({ x:t.pos.x, y:t.pos.y+0.12, z:t.pos.z }, n[0], n[1], { sz:0.6, gy:t.pos.y }); }   // 掘る所（ブロック）から（かけら・粒は球やブロックに合わせて小さめ）
 
 /* 掘れる条件（距離＋向き）が整ったブロックを判定。整っている間は脈動発光する。 */
 let anyDigReady=false;
@@ -9223,7 +9313,7 @@ function updateBlockGlow(now){
 function doDig(t){
     t.progress += companionStats().power;   // POWER:ちから
     sfxDig();
-    spawnDirt(t.pos, 8);
+    digFxAt(t, DIGFX_SMALL);
     // 掘るほどブロックが削れていく
     if(t.block){
         const left=Math.max(0, 1 - t.progress/t.digNeed);
@@ -9234,7 +9324,7 @@ function doDig(t){
         if(t.outline){ t.outline.scale.copy(t.block.scale); t.outline.position.copy(t.block.position); }
     }
     if(t.progress>=t.digNeed){
-        if(t.isStar){ triggerSpecial(); clearStarPoint(); }   // スターポイント：崩すと無条件でSPECIAL発動→消滅
+        if(t.isStar){ digFxAt(t, DIGFX_BIG); triggerSpecial(); clearStarPoint(); }   // スターポイント：崩すと無条件でSPECIAL発動→消滅
         else excavate(t, true);   // プレイヤーの手動発掘
     }
 }
@@ -9314,13 +9404,13 @@ function triggerSpecial(){
         // 発見：まだ見つけていない所を見つける（犬＝2〜5／ほか＝個数±1・最大6）
         verb="発見";
         const n=Math.min(sp ? specialCount(sp.discN,6) : 2+((Math.random()*4)|0), undisc.length);
-        for(let i=0;i<n;i++){ discoverTarget(undisc[i], true); starBurst(undisc[i].pos); done++; }
+        for(let i=0;i<n;i++){ discoverTarget(undisc[i], true); starBurst(undisc[i]); done++; }
     } else {
         // 発掘：まだ見つけていない所を優先して掘り出す（犬＝2／ほか＝個数±1・最大6）。見つける所が残っていない時の発見もこちら
         verb="発掘";
         const ordered=undisc.concat(shuffleArr(GAME.targets.filter(t=>t.discovered && !t.done)));
         const n=Math.min(sp ? specialCount(sp.digN,6) : 2, ordered.length);
-        for(let i=0;i<n;i++){ const t=ordered[i]; if(!t.discovered){ t.discovered=true; if(t.marker)t.marker.visible=true; } starBurst(t.pos); excavate(t); done++; }
+        for(let i=0;i<n;i++){ const t=ordered[i]; if(!t.discovered){ t.discovered=true; if(t.marker)t.marker.visible=true; } excavate(t); done++; }
     }
     // 明確な演出：DISCOVER=水色、DISCOVER_AND_DIG=金色。対象数ぶん点滅＆鳴らす
     specialBurst((verb==="発掘")?"dig":"discover", Math.max(1,done));
@@ -9331,7 +9421,7 @@ function triggerSpecial(){
     GAME.dogHappyUntil = performance.now()+3200;   // 言い終わるまで：嗅がない・移動しない・他セリフを言わない・撫でられない
     if(typeof dogCelebrate==="function") dogCelebrate();
 }
-function starBurst(pos){ if(typeof spawnDirt==="function") spawnDirt(pos, 16); }
+function starBurst(t){ digFxAt(t, DIGFX_SMALL); }   // SPECIAL で見つけた所
 // SPECIAL演出：モード別の色＋対象数ぶんの点滅と効果音（気持ちよさ優先）
 function specialBurst(mode, count){
     const dig=(mode==="dig");
@@ -9581,7 +9671,7 @@ function updateSparkles(dt){
 }
 
 /* ===================================================== * メインループ * ===================================================== */
-const tmpV=new THREE.Vector3(), tmpV2=new THREE.Vector3();
+const tmpV=new THREE.Vector3(), tmpV2=new THREE.Vector3(), tmpV3=new THREE.Vector3();
 const _cq=new THREE.Quaternion();
 function camQuat(){ return camera.getWorldQuaternion(_cq); } // カメラのワールド回転（スナップ回転込み）
 let lastTime=performance.now();
@@ -11267,7 +11357,9 @@ function gameLoop(_t, _xrFrame){   // メイン画面の描画ループ（トロ
     // 情報パネルをカメラへ向ける
     const camPos=camera.getWorldPosition(tmpV2);
     infoPanelsTick(now);
-    infoPanels.forEach(p=>{ if(!p.userData.site) p.lookAt(camPos); });   // 真上のカードは自分（カメラ）の方を向く（高い位置でも見下ろす向きに）
+    const faceP=cardFacePlayer(), camL=faceP && infoPanels.length ? stage.worldToLocal(tmpV3.copy(camPos)) : null;
+    infoPanels.forEach(p=>{ if(!p.userData.site) p.lookAt(camPos);   // 真上のカードは自分（カメラ）の方を向く（高い位置でも見下ろす向きに）
+        else p.rotation.set(0, camL ? Math.atan2(camL.x-p.position.x, camL.z-p.position.z) : p.userData.yaw, 0); });   // 遺跡の周りのカード：cardFace が player なら y じくのまわりだけプレイヤーの方へ
     areaGlowTick(areaGlows, now);   // 掘った範囲の光
     if(SITE_OV.grp) SITE_OV.grp.visible=!!(siteRoot && siteRoot.visible && world.visible && world.parent===stage);
     // オーラの脈動（発掘後ずっと光り続ける）
@@ -11335,7 +11427,7 @@ function gameLoop(_t, _xrFrame){   // メイン画面の描画ループ（トロ
             if(GAME._bsKey!==key){ GAME._bsKey=key; updateBuddyStandbyUI(); }
             else { const bs=document.getElementById("buddyStandby"); if(bs && bs.style.display==="none") bs.style.display=""; else if(!bs) updateBuddyStandbyUI(); } }
         else { GAME._bsKey=null; const bs=document.getElementById("buddyStandby"); if(bs && bs.style.display!=="none") bs.style.display="none"; } }   // 入室中の①スタンバイUIを保証
-    updateDirt(dt);
+    digFx.tick(dt);
     updateHearts(dt);
     updateSparkles(dt);
     updateWorldAura(dt);
@@ -13494,10 +13586,10 @@ window.TCARD={ game:{ image:gcImage, texture:gcTexture, src:gcSrc, fresh:gcFresh
  *  ・🎮 ゲーム：60秒で球をうつ（はじめて＋5・2回目から＋1・ぜんぶうつと＋50）
  *  ・球の色：出土品モデルのある地点／ない地点（掘ると範囲が光る）で分ける（app_config.csv の sphereColorModel・sphereColorArea）
  *  ・🚃 ツアー：時間なし。出土品をながめながらのんびり
- *  ・コース：TROLLEY（なだらか）／COASTER（はげしい）。🛠 コースをきめる（外から見る画面）で遺構の大きさ（倍率）・むき、コースの大きさ（遺構の何%）・高さ・形（係数）、出土品の高さ・大きさ、説明パネル・球の大きさ、はじめのスピードを変える
+ *  ・コース：TROLLEY（なだらか）／COASTER（はげしい）。🛠 開発パネル（トロッコ。開発モードだけ・外から見る画面）で遺構の大きさ・むき、コースの大きさ・形、レール・出土品・球・光る範囲・カードの高さと大きさ、はじめのスピードを変える
  *    既定は app_config.csv の trolley〜。この端末で変えた値はこの端末に保存。app_config.csv のダウンロード・読みこみもできる
  *  ・軽く：遺構は約1/4・のる人から遠い出土品は約1/8に三角形をへらした形（meshoptimizer。lib/meshoptimizer/）
- *  ・出土品はほんかくはっくつと同じ発掘場所（開発パネルで直した所も）。説明パネルは出土品の真上でのる人の方を向く
+ *  ・出土品はほんかくはっくつと同じ発掘場所（開発パネルで直した所も）。説明パネルは panel に場所がある地点は遺跡の周り（遺構と同じ倍率・むきは panel。球から白い線）、ない地点は出土品の真上でのる人の方を向く
  *  ・ヘッドセット＝VR（トリガー・A・B・右スティック。床キャリブレーションはメイン画面と同じ）／スマホ・PC＝画面のボタン・球をタップ（PC はキーも）
  *  ・記録（TOP5）は学び・ゲーム × TROLLEY・COASTER ごと。メイン画面の記録とは別
  * ===================================================== */
@@ -13513,9 +13605,10 @@ async function trlOpen(){
     if(b.classList.contains("trolley")) trlApi.enter();
 }
 function trlClose(){ if(trlOn && trlApi) trlApi.leave(); else { document.body.classList.remove("trolley","trlPanelOpen"); trlUrlClear(); } }
+async function trlDevOpen(msg){ if(!DEV_MODE) return; if(DIGDEV.open) closeDigDev(); await trlOpen(); if(trlOn && trlApi) trlApi.dev(msg); }   // 開発パネル（トロッコ）を開く（本格発掘の開発パネルの⑤から）
 async function trolleyBuild(){
     const $=id=>document.getElementById(id);
-    const S=5, GAME_SEC=60, LEARN_N=20, LASER_MAX=25, EYE=1.2, LOOK_D=2*S;   // EYE：画面の目の高さ（トロッコの床から。VR で座った時と同じくらい）／LOOK_D：画面で見る少し先
+    const S=5, GAME_SEC=60, LEARN_N=20, LASER_MAX=25, EYE_Z=0.5, LOOK_D=2*S;   // EYE_Z：画面の目の前後（トロッコのまん中からうしろへ。前の板が画面の下に見える）／LOOK_D：画面で見る少し先
     const ttl=rubyPlain(APP_CFG.siteName||"")+"VRコースター";
     $("trlTitle").textContent=ttl;
     const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -13578,18 +13671,19 @@ async function trolleyBuild(){
         return liteBusy;
     }
 
-    // ---- 設定（コース・モード・スピード・コースをきめる。カメラはのった目線）----
-    //   コースをきめる：遺構の大きさ（倍率）・むき（度）／コースの横はば・おくゆき（遺構の何%）・レールと出土品の高さ・COASTER の上下のはば（遺構モデル上の m。遺構の大きさでいっしょに変わる）・係数／はじめのスピード
-    //   既定は app_config.csv の trolley〜（書いていない・おかしい時は APP_CFG_DEF）。この端末では既定とちがう値だけ保存する
+    // ---- 設定（コース・モード・スピード。カメラはのった目線）----
+    //   コース：app_config.csv の trolley〜（開発パネル（トロッコ）で直す。書いていない・おかしい時は APP_CFG_DEF）。高さは遺構面から（遺構モデル上の m。遺構の大きさでいっしょに変わる）
+    //   スピード：この端末では既定とちがう値だけ保存する
     const CFG_KEY=TRL_CFG_KEY, MODES=["learning","game","tour"], CURVES=["trolley","coaster"], SPEED_RANGE=[0.1,2];
-    const COURSE_RANGE={ scale:[1,10], rot:[-180,180], wp:[10,100], dp:[10,100], h:[0.3,4], ah:[0,4], as:[1,10], ps:[50,200], amp:[0,3.7] };
+    const COURSE_RANGE={ scale:[1,10], rot:[-180,180], wp:[10,100], dp:[10,100], h:[-2,5], ah:[-2,5], sh:[-2,5], ab:[-5,5], aH:[0,5], ch:[-2,10], cs:[0.1,10], cg:[0,10], as:[1,10], ps:[50,200], amp:[0,5], eye:[0.5,3] };
     const clampTo=(r, x)=>Math.min(r[1], Math.max(r[0], x));
     const coefOk=(k, a)=>Array.isArray(a) && a.length===COEF_MAX[k].length && a.every((x,i)=>Number.isInteger(x) && x>=1 && x<=COEF_MAX[k][i]) && shapeOk(k, a);
     function courseFrom(v, base){   // v の値（書いていない・おかしい所は base）
         const c=JSON.parse(JSON.stringify(base)); if(!v || typeof v!=="object") return c;
         for(const k in COURSE_RANGE){ const x=parseFloat(v[k]); if(isFinite(x)) c[k]=clampTo(COURSE_RANGE[k], x); }
         for(const k in COEF_MAX) if(coefOk(k, v[k])) c[k]=v[k].slice();
-        c.amp=Math.min(c.amp, Math.max(0, c.h-0.3)); return c;
+        if(v.face==="fixed" || v.face==="player") c.face=v.face;
+        return c;
     }
     function speedFrom(v, base){ const o={}; CURVES.forEach(k=>{ const x=parseFloat(v && v[k]); o[k]=isFinite(x) ? clampTo(SPEED_RANGE, x) : base[k]; }); return o; }
     function cfgFrom(get, base){   // app_config.csv の形（項目 → 値の文字）から
@@ -13598,15 +13692,19 @@ async function trolleyBuild(){
             if(s!=="") v[g][k]=(g==="course" && k in COEF_MAX) ? s.split(/\s+/).map(Number) : s; });
         return { course:courseFrom(v.course, base.course), speeds:speedFrom(v.speeds, base.speeds) };
     }
-    const CFG_DEF=cfgFrom(k=>APP_CFG[k], cfgFrom(k=>APP_CFG_DEF[k], { course:{}, speeds:{} }));
-    const CFG={ curve:"trolley", mode:"game", course:courseFrom(null, CFG_DEF.course), speeds:speedFrom(null, CFG_DEF.speeds) };
+    trlCfgConv();
+    let CFG_DEF=null, mySpeeds={};   // CFG_DEF：app_config.csv の値（開発パネルで直した値も）／mySpeeds：せっていのスピードでこの端末で変えた値
+    const CFG={ curve:"trolley", mode:"game", course:null, speeds:null };
     try{ const v=JSON.parse(LS.getItem(CFG_KEY)||"{}");
         if(CURVES.includes(v.curve)) CFG.curve=v.curve;
         if(MODES.includes(v.mode)) CFG.mode=v.mode;
-        CFG.course=courseFrom(v.course, CFG_DEF.course); CFG.speeds=speedFrom(v.speeds, CFG_DEF.speeds); }catch(_){ }
+        if(v.speeds && typeof v.speeds==="object") mySpeeds=v.speeds; }catch(_){ }
+    const trlCfgSig=()=>TRL_KEYS.map(k=>cfNorm(APP_CFG[k])).join("|"); let cfgSig="";   // cfgSig：コースを作った時の値（本格発掘の開発パネルで直した時に作り直す）
+    function cfgSync(){ cfgSig=trlCfgSig(); CFG_DEF=cfgFrom(k=>APP_CFG[k], cfgFrom(k=>APP_CFG_DEF[k], { course:{}, speeds:{} })); CFG.course=CFG_DEF.course; CFG.speeds=speedFrom(mySpeeds, CFG_DEF.speeds); }
+    cfgSync();
     const speed=()=>CFG.speeds[CFG.curve];
     const cfgDiff=(a, b)=>{ const o={}; for(const k in a) if(JSON.stringify(a[k])!==JSON.stringify(b[k])) o[k]=a[k]; return o; };
-    const cfgSave=()=>{ try{ LS.setItem(CFG_KEY, JSON.stringify({ curve:CFG.curve, mode:CFG.mode, speeds:cfgDiff(CFG.speeds, CFG_DEF.speeds), course:cfgDiff(CFG.course, CFG_DEF.course) })); }catch(_){ } };
+    const cfgSave=()=>{ mySpeeds=cfgDiff(CFG.speeds, CFG_DEF.speeds); try{ LS.setItem(CFG_KEY, JSON.stringify({ curve:CFG.curve, mode:CFG.mode, speeds:mySpeeds })); }catch(_){ } };
 
     // ---- 記録（TOP5）：学び＝タイム（はやい順）／ゲーム＝得点（たかい順）----
     const MEDALS=["🥇","🥈","🥉","4.","5."];
@@ -13623,8 +13721,8 @@ async function trolleyBuild(){
     }
 
     // ---- コース：遺構の横はば・おくゆきの何%（layoutWorld）。dig_spots.csv が変わったら作り直す（buildWorld）・発掘場所が変わったら置き直す（layoutWorld）----
-    //   のる人から見た m：RX・RZ：コースの横はば・おくゆきの半分／RH：レールの高さ／AH：出土品の高さ／AMP：COASTER の上下のはば／MS：出土品の大きさ（倍率）／PS：説明パネル・球の大きさ（1＝100%）。MS・PS は遺構の倍率と別
-    let ROWS=[], N=0, RX=1, RZ=1, RH=0, AH=0, SPH_Y=0, AMP=0, MS=S, PS=1, curveLen=1;
+    //   のる人から見た m：RX・RZ：コースの横はば・おくゆきの半分／RH：レールの高さ／AMP：COASTER の上下のはば／MS：出土品の大きさ（倍率）／PS：球と真上のカードの大きさ（1＝100%）。MS・PS は遺構の倍率と別
+    let ROWS=[], N=0, RX=1, RZ=1, RH=0, AMP=0, MS=S, PS=1, curveLen=1;
     const curve={ v:new THREE.Vector3(), a:new THREE.Vector3(), b:new THREE.Vector3(),
         getPointAt(t){ const c=CFG.course[CFG.curve], p=planAt(CFG.curve, c, t);
             if(CFG.curve==="trolley") return this.v.set(p[0]*RX, RH, p[1]*RZ);
@@ -13642,21 +13740,54 @@ async function trolleyBuild(){
         const p=new THREE.Vector3(), q=new THREE.Vector3().copy(curve.getPointAt(0)); curveLen=0;
         for(let k=1;k<=400;k++){ p.copy(curve.getPointAt(k/400)); curveLen+=p.distanceTo(q); q.copy(p); }
         railGrp=new THREE.Group();
-        railGrp.add(new THREE.Mesh(new RollerCoasterGeometry(curve, Math.round(THREE.MathUtils.clamp(curveLen/0.3, 300, 1500))), new THREE.MeshPhongMaterial({ vertexColors:true })));   // 約30cmごと
-        const lf=new THREE.Mesh(new RollerCoasterLiftersGeometry(curve, 50), new THREE.MeshPhongMaterial()); lf.position.y=0.1; railGrp.add(lf);
+        railGrp.add(new THREE.Mesh(railColor(new RollerCoasterGeometry(curve, Math.round(THREE.MathUtils.clamp(curveLen/0.3, 300, 1500)))), new THREE.MeshPhongMaterial({ vertexColors:true })));   // 約30cmごと
+        const lf=new THREE.Mesh(new RollerCoasterLiftersGeometry(curve, 50), new THREE.MeshPhongMaterial({ color:0x8a6440 })); lf.position.y=0.1; railGrp.add(lf);   // 支柱は木の色
         tScene.add(railGrp);
     }
-    const train=new THREE.Mesh(new THREE.BoxGeometry(0.1*S,0.1*S,0.2*S), new THREE.MeshBasicMaterial({ color:0xee7777 }));
+    const RAIL_COL=[new THREE.Color(0x6a6a70), new THREE.Color(0x4a3222)];   // レール（鉄）／枕木とまん中の管（こげ茶）
+    function railColor(g){   // RollerCoasterGeometry の色（白＝レール、黄＝枕木とまん中の管）をトロッコらしい色に。形は同じ
+        const a=g.attributes.color; for(let i=0;i<a.count;i++){ const c=RAIL_COL[a.getZ(i)<0.5 ? 1 : 0]; a.setXYZ(i, c.r, c.g, c.b); }
+        return g;
+    }
+    function cartGeo(){   // 木のトロッコ（板の箱・鉄の帯・前の手すり・鉄の車輪）。1つの形にまとめて1回で描く（色は頂点の色。画像なし）
+        const W=0.9, L=1.4, T=0.04, HS=0.55, HF=0.7, P=[], Nm=[], Cl=[], col=new THREE.Color();   // はば・長さ・板のあつさ・横とうしろの壁・前の板（床から。床はトロッコの位置）
+        const WOOD=[0xa47243, 0x87592f, 0x976838], IRON=0x2e2e33;
+        const add=(g, hex, x, y, z)=>{ g=g.toNonIndexed(); g.translate(x, y, z); col.setHex(hex); const n=g.attributes.position.count;
+            P.push(...g.attributes.position.array); Nm.push(...g.attributes.normal.array); for(let i=0;i<n;i++) Cl.push(col.r, col.g, col.b); g.dispose(); };
+        const box=(w, h, d, hex, x, y, z)=>add(new THREE.BoxGeometry(w, h, d), hex, x, y, z);
+        const rod=(r, len, seg, hex, x, y, z)=>add(new THREE.CylinderGeometry(r, r, len, seg).rotateZ(Math.PI/2), hex, x, y, z);   // 横（x）向きの棒・車輪
+        for(let k=0;k<5;k++) box(W/5, 0.04, L, k%2 ? 0x634226 : 0x74502e, -W/2+W/10*(2*k+1), -0.02, 0);   // 床（板5まい）
+        for(let k=0;k<3;k++){ const h=HS/3, y=h*(k+0.5);
+            [-1, 1].forEach(s=>box(T, h, L, WOOD[k], s*(W/2-T/2), y, 0));   // 横の壁（板3まい）
+            box(W-2*T, h, T, WOOD[(k+1)%3], 0, y, L/2-T/2); }   // うしろの壁
+        for(let k=0;k<4;k++){ const h=HF/4; box(W-2*T, h, T, WOOD[(k+2)%3], 0, h*(k+0.5), -L/2+T/2); }   // 前の板（少し高い）
+        [-1, 1].forEach(s=>{
+            box(T+0.02, 0.03, L+0.02, IRON, s*(W/2-T/2), HS+0.015, 0);   // 上のふちの鉄の帯
+            box(0.05, HS+0.03, 0.05, IRON, s*W/2, (HS+0.03)/2, L/2); box(0.05, HF+0.03, 0.05, IRON, s*W/2, (HF+0.03)/2, -L/2);   // 角の鉄
+            [-0.25, 0.25].forEach(z=>box(0.012, HS, 0.05, IRON, s*(W/2+0.006), HS/2, z));   // 横の壁の鉄の帯
+            box(0.05, HS, 0.012, IRON, s*0.22, HS/2, L/2+0.006); box(0.05, HF, 0.012, IRON, s*0.22, HF/2, -L/2-0.006);   // 前とうしろの鉄の帯
+            box(0.03, 0.05, 0.03, IRON, s*0.33, HF+0.055, -L/2+T/2);   // 手すりの柱
+            box(0.06, 0.05, L-0.1, 0x3a3025, s*0.32, -0.065, 0);   // 床の下のはり
+            [-0.45, 0.45].forEach(z=>rod(0.065, 0.04, 12, 0x3c3c42, s*0.2, -0.11, z)); });   // 車輪（レールの上。レールははば±0.2・高さは床の0.2下）
+        box(W+0.02, 0.03, T+0.02, IRON, 0, HS+0.015, L/2-T/2); box(W+0.02, 0.03, T+0.02, IRON, 0, HF+0.015, -L/2+T/2);   // うしろと前の上のふち
+        rod(0.018, 0.72, 8, IRON, 0, HF+0.08, -L/2+T/2);   // 前の手すり（前の板のすぐ上）
+        [-0.45, 0.45].forEach(z=>rod(0.015, 0.7, 8, IRON, 0, -0.11, z));   // 車じく
+        const g=new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(Nm, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(Cl, 3));
+        return g;
+    }
+    const train=new THREE.Mesh(cartGeo(), new THREE.MeshPhongMaterial({ vertexColors:true, shininess:8 }));   // レールと同じ描き方（新しいシェーダーを作らない）
     tScene.add(train);
-    const xrRig=new THREE.Group(); train.add(xrRig);   // VR：コントローラーをトロッコにのせる
-    const vrGrp=new THREE.Group(); train.add(vrGrp);   // VR の時だけ見せる（画面では HTML で出す）
+    const seat=new THREE.Group(); seat.position.z=-0.4; train.add(seat);   // VR でのる所（前の板のすぐうしろ。トロッコはレールの上でまん中のまま）
+    const xrRig=new THREE.Group(); seat.add(xrRig);   // VR：コントローラーをトロッコにのせる
+    const vrGrp=new THREE.Group(); seat.add(vrGrp);   // VR の時だけ見せる（画面では HTML で出す）
     const cam=new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 1000);
     addEventListener("resize", ()=>{ cam.aspect=innerWidth/innerHeight; if(setupOn && orbit) setupView(false); cam.updateProjectionMatrix(); });
 
-    // スピードメーター（トロッコの前）
+    // スピードメーター（前の板）
     const mCv=document.createElement("canvas"); mCv.width=256; mCv.height=128;
     const mCtx=mCv.getContext("2d"), mTex=new THREE.CanvasTexture(mCv); mTex.colorSpace=THREE.SRGBColorSpace;
-    { const m=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.18), new THREE.MeshBasicMaterial({ map:mTex })); m.position.set(0,0.4,-0.45); m.rotation.x=-Math.PI/2; vrGrp.add(m); }
+    { const m=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.18), new THREE.MeshBasicMaterial({ map:mTex })); m.position.set(0,0.55,-0.18); m.rotation.x=-1; vrGrp.add(m); }   // 前の板の内がわに立てかける（上へ向ける）
     let accelState=0, glow=0;
     function drawMeter(kmh){
         mCtx.clearRect(0,0,256,128); mCtx.fillStyle="rgba(0,0,0,0.65)"; mCtx.fillRect(0,0,256,128);
@@ -13675,9 +13806,9 @@ async function trolleyBuild(){
         return { ctx:cv.getContext("2d"), tex, mesh };
     }
     const EXP_LY=1.8, EXP_LZ=-1.65;
-    const HUD=vrPanel(1024,512,1.0,0.5,0.56,0.10,-0.95), SB=vrPanel(1024,1024,0.8,0.8,-0.56,0.10,-0.95);
-    const HUDT=vrPanel(768,160,0.75,0.15625,0.435,0.1645,-0.948); HUDT.mesh.renderOrder=1;   // 学びのタイム（HUD の上に重ねる。0.1秒ごとに書き直すので小さく）
-    const SAY=vrPanel(1024,256,1.12,0.28,0,0.5,-0.88); SAY.mesh.visible=false;   // 知らせ（床キャリブレーションなど）
+    const HUD=vrPanel(1024,512,1.1,0.55,0.75,0.30,-1.5), SB=vrPanel(1024,1024,0.88,0.88,-0.75,0.30,-1.5);   // 前の板の向こうの下（座っても前の板と手すりにかくれない所）
+    const HUDT=vrPanel(768,160,0.825,0.171875,0.6125,0.37095,-1.498); HUDT.mesh.renderOrder=1;   // 学びのタイム（HUD の上に重ねる。0.1秒ごとに書き直すので小さく）
+    const SAY=vrPanel(1024,256,1.12,0.28,0,0.62,-0.88); SAY.mesh.visible=false;   // 知らせ（床キャリブレーションなど）
     let sayUntil=0;
     function vrSay(t, ms){
         if(!t){ SAY.mesh.visible=false; sayUntil=0; return; }
@@ -13720,11 +13851,15 @@ async function trolleyBuild(){
     }
     const planeOf=(tex, w, a)=>{ const asp=a || ((tex.image && tex.image.width && tex.image.height) ? tex.image.width/tex.image.height : 1);   // 画像の縦横比のまま（a＝決まった横:縦）
         const m=new THREE.Mesh(new THREE.PlaneGeometry(w, w/asp), new THREE.MeshBasicMaterial({ map:tex, transparent:true, toneMapped:false, side:THREE.DoubleSide })); m.userData.h=w/asp; return m; };
-    const worldKey=()=>JSON.stringify([DIG.rows.map(r=>[r.model, r.area]), artModels.map(o=>o ? o.uuid : "")]);   // 説明パネル（カード）の絵はカードの仕組みが描き直す
-    const posKey=()=>JSON.stringify(ART_ORIG.map(p=>[p[0], p[2]]));   // 発掘場所（メイン画面の。開発パネルで直すと変わる）
+    const sitePlane=tex=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(CARD_ASP, 1), new THREE.MeshBasicMaterial({ map:tex, alphaMap:cardRoundAlpha(), transparent:true, alphaTest:0.01, toneMapped:false }));   // 遺跡の周りのカード（高さ1。メイン画面と同じく角が丸く、裏からは見えない）
+        m.userData.site=true; m.userData.link=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.8 }));
+        return m; };
+    const worldKey=()=>JSON.stringify([DIG.rows.map(r=>[r.model, r.area, digPanelNorm(r.panel)]), artModels.map(o=>o ? o.uuid : "")]);   // 説明パネル（カード）の絵はカードの仕組みが描き直す
+    const posKey=()=>JSON.stringify([ART_ORIG.map(p=>[p[0], p[1], p[2]]), DIG.rows.map(r=>r.modelY), digGroundY()]);   // 発掘場所と地点ごとの高さの差・遺構面（メイン画面の開発パネルで直すと変わる）
     // 遺跡全体の説明パネル：panels.csv のパネル（show が both・trolley。遺構の大きさ・むきについていく）。いちらんが無い時は trolleyOverviewImage をコースの左右に1まいずつ
     const ovPanels=[], ovTex=new Map();   // ovTex：画像の URL → テクスチャ（Promise）
-    let ovSig=-1, ovList=false, TF=null;   // ovSig：作った時の panelsVer／TF：遺構の大きさ・むき（layoutWorld で決める）
+    let ovSig="", ovGen=0, ovList=false, TF=null;   // ovSig：作った時の panelsVer と画像（ovKey）／TF：遺構の大きさ・むき（layoutWorld で決める）
+    const ovKey=()=>panelsVer+"|"+cfNorm(APP_CFG.trolleyOverviewImage);
     const ovTexOf=url=>{ const b=ovBoardOn(url), key=b ? url+"|"+ovBoardSig() : url;   // overviewDesc がある時は板にする
         if(!ovTex.has(key)) ovTex.set(key, loadTex(url, 2048).then(t=>{ if(!b) return t; const o=ovBoardTex(t.image); t.dispose(); return o; })
             .catch(e=>{ console.warn("[トロッコ] 全体の説明パネルを読めません", url, e); return null; }));
@@ -13736,14 +13871,14 @@ async function trolleyBuild(){
             p.scale.setScalar(sz*TF.sc*PS); p.position.set(q[0]-TF.cx, ((P.y==null ? sz*0.6 : P.y)+gy)*TF.sc, q[1]-TF.cz); panelRot(p, P, TF.th); });
     }
     function buildOverview(){   // 作り直す（開発パネルでパネルを直した時も）
-        ovSig=panelsVer; ovList=panelsListMode(); const ver=ovSig;
+        ovSig=ovKey(); ovList=panelsListMode(); const ver=++ovGen, img=APP_CFG.trolleyOverviewImage ? panelUrl(APP_CFG.trolleyOverviewImage) : "";
         ovPanels.splice(0).forEach(p=>{ tScene.remove(p); p.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); });
-        if(!ovList) return OVERVIEW_IMG ? ovTexOf(OVERVIEW_IMG).then(tex=>{ if(!tex || ver!==ovSig) return;
+        if(!ovList) return img ? ovTexOf(img).then(tex=>{ if(!tex || ver!==ovGen) return;
             for(const sd of [1,-1]){ const p=planeOf(tex, 3.2*S); p.rotation.order="ZYX"; p.rotation.set(0, -sd*Math.PI/2, sd*THREE.MathUtils.degToRad(70)); tScene.add(p); ovPanels.push(p); }
             placeOverview(); }) : Promise.resolve();
-        return Promise.all(PANELS.filter(P=>P.show!=="game" && panelUrl(P.image)).map(P=>ovTexOf(panelUrl(P.image)).then(tex=>{ if(!tex || ver!==ovSig) return;
+        return Promise.all(PANELS.filter(P=>P.show!=="game" && panelUrl(P.image)).map(P=>ovTexOf(panelUrl(P.image)).then(tex=>{ if(!tex || ver!==ovGen) return;
             const im=tex.image, p=ovPanelMesh(tex, im && im.width && im.height ? im.width/im.height : 1, 1); p.userData.P=P; tScene.add(p); ovPanels.push(p); })))
-            .then(()=>{ if(ver===ovSig) placeOverview(); });
+            .then(()=>{ if(ver===ovGen) placeOverview(); });
     }
     // 遺構（メイン画面と形・画像を共有）：siteGrp の中で遺構の中心を原点に。大きさ・むきは siteGrp で変える
     const siteGrp=new THREE.Group(); tScene.add(siteGrp);
@@ -13775,7 +13910,7 @@ async function trolleyBuild(){
     const cutMat=new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.DoubleSide });
     const cuts=new Map();   // 地点の番号 → { key, grp, fx, w }（grp：模型／fx：光る範囲の動き）
     const cutWanted=i=>DIG.rows[i] && !DIG.rows[i].model;
-    const cutKey=i=>JSON.stringify([SITE.ver, digAreaOutlines(i).map(o=>[o.ol, o.a.y||0]), digGroundY(), areaHeightNow()]);
+    const cutKey=i=>JSON.stringify([SITE.ver, digAreaOutlines(i).map(o=>[o.ol, o.a.y||0]), digGroundY(), CFG.course.aH]);
     function cutWorldPos(s){   // 遺構の点を dig_spots.csv の座標で（1回だけ）
         if(s.wp) return s.wp;
         const p=s.g.attributes.position, e=s.mw.elements, a=new Float32Array(p.count*3);
@@ -13851,7 +13986,7 @@ async function trolleyBuild(){
         [[U[0],U[2]], [U[1],U[2]], [U[1],U[3]], [U[0],U[2]], [U[1],U[3]], [U[0],U[3]]].forEach(q=>put(q[0], yb, q[1], CUT_UNDER));   // 下の面（遺構の面がある所だけ）
         const wg=new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); wg.setAttribute("color", new THREE.Float32BufferAttribute(wc, 3));
         grp.add(new THREE.Mesh(wg, cutMat));
-        const gl=areaGlowBuild(L.map(o=>({ ol:o.ol.map(q=>[(q[0]-cx)*f, (q[1]-cz)*f]), y:(base+(o.a.y||0)-yb)*f })), areaHeightNow()*AREA_GLOW.wallTrolley*f, AREA_GLOW.ribbon*f*2, AREA_COLOR);
+        const gl=areaGlowBuild(L.map(o=>({ ol:o.ol.map(q=>[(q[0]-cx)*f, (q[1]-cz)*f]), y:(base+(o.a.y||0)-yb)*f })), CFG.course.aH*f, AREA_GLOW.ribbon*f*2, AREA_COLOR);
         const fx=gl.userData; gl.userData={}; fx.t0=null; grp.add(gl);   // 光る範囲（userData は模型を写す時にいっしょに写さない）
         const o=new THREE.Group(); o.add(grp); o.scale.setScalar(S); o.updateMatrixWorld(true);
         const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new THREE.Vector3());
@@ -13881,7 +14016,7 @@ async function trolleyBuild(){
     function clearWorld(){
         const drop=(o, own)=>{ if(!o) return; tScene.remove(o);
             if(own){ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); } };   // カードの絵はメイン画面と同じなので捨てない
-        models.forEach(o=>drop(o,false)); panels.forEach(o=>drop(o,true));
+        models.forEach(o=>drop(o,false)); panels.forEach(o=>{ drop(o,true); if(o && o.userData.link) drop(o.userData.link,true); });
         spheres.forEach(o=>{ drop(o,false); o.material.dispose(); }); anchors.forEach(o=>drop(o,false)); auras.forEach(o=>drop(o,false));
         areas.forEach(g=>{ if(g){ tScene.remove(g); areaGlowDispose(g); } }); areas=[];
     }
@@ -13906,28 +14041,33 @@ async function trolleyBuild(){
             o.userData.bw=Math.hypot(sz.x, sz.z)/2; o.userData.bh=sz.y/2; o.userData.c=bb.getCenter(new THREE.Vector3());   // 画面の発掘で置く大きさ（回してもはみ出さない横はば・高さの半分）・中心
             o.visible=false; tScene.add(o); models[i]=o; });
         layoutWorld(); liteFill();
-        ROWS.forEach((r,i)=>{   // 説明パネル＝出土品カード（メイン画面と同じ絵。いつも出土品の真上）
-            const p=planeOf(cardTexture("artifact", i), 1.5*S, CARD_ASP); panels[i]=p; placePanel(i);
-            p.visible=(setupOn || CFG.mode!=="learning" || ls[i].state==="done"); tScene.add(p); });
+        ROWS.forEach((r,i)=>{   // 説明パネル＝出土品カード（メイン画面と同じ絵）。panel に場所がある地点は遺跡の周り、ない地点は出土品の真上
+            const tex=cardTexture("artifact", i), p=Array.isArray(digPanelParse(r.panel)) ? sitePlane(tex) : planeOf(tex, 1.5*S, CARD_ASP); panels[i]=p; placePanel(i);
+            p.visible=(setupOn || CFG.mode!=="learning" || ls[i].state==="done"); tScene.add(p); if(p.userData.link){ p.userData.link.visible=p.visible; tScene.add(p.userData.link); } });
         return Promise.resolve();
     }
     function areaShown(i){ return setupOn || CFG.mode!=="learning" || (ls[i] && ls[i].state==="done"); }   // 説明パネルと同じ
     function layoutAreas(xf, sc, cx, cz){   // 掘ると光る範囲：遺構の大きさ・むきに合わせて作りなおす（地面＝遺構の地面の高さ）
         areas.forEach(g=>{ if(g){ tScene.remove(g); areaGlowDispose(g); } }); areas=ROWS.map(()=>null);
-        const gy=digGroundY(), B=areaBottomNow();
+        const gy=digGroundY(), B=CFG.course.ab;
         ROWS.forEach((r,i)=>{ const L=digAreaOutlines(i); if(!L.length) return;
-            const g=areaGlowBuild(L.map(o=>({ ol:o.ol.map(q=>{ const p=xf(q[0], q[1]); return [p[0]-cx, p[1]-cz]; }), y:(B+(o.a.y||0)+gy)*sc })), areaHeightNow()*AREA_GLOW.wallTrolley*sc, AREA_GLOW.ribbon*sc, AREA_COLOR);
+            const g=areaGlowBuild(L.map(o=>({ ol:o.ol.map(q=>{ const p=xf(q[0], q[1]); return [p[0]-cx, p[1]-cz]; }), y:(B+(o.a.y||0)+gy)*sc })), CFG.course.aH*sc, AREA_GLOW.ribbon*sc, AREA_COLOR);
             g.userData.t0=-1e9; g.visible=areaShown(i); tScene.add(g); areas[i]=g; });
     }
-    function placePanel(i){   // 出土品の真上（パネルの下のはしを出土品の上のはしより少し上に）。むきはまいフレームのる人の方へ（y じくだけ）
+    function placePanel(i){   // 遺跡の周り：panel の場所・むきで、遺構と同じ倍率で大きく（球から白い線。trolleyCardFace が player の時はまいフレームのる人の方へ）／真上：パネルの下のはしを出土品の上のはしより少し上に（むきはまいフレームのる人の方へ）
         const p=panels[i], m=models[i]; if(!p) return;
-        const top=AH+(m ? (m.userData.c.y+m.userData.bh)*MS/S : 0.5*MS);
-        p.scale.setScalar(PS); p.position.set(home[i].x, top+0.3*S*PS+p.userData.h*PS/2, home[i].z);
+        if(p.userData.site){ const C=CFG.course, P=digPanelParse(ROWS[i].panel), q=ART_ORIG[i], sc=TF.sc, h=C.cs*sc, t=TF.xf(q[0]+P[0], q[2]+P[2]), by=(digGroundY()+C.ch+P[1])*sc, s=spheres[i].position;
+            p.scale.setScalar(h); p.position.set(t[0]-TF.cx, by+h/2, t[1]-TF.cz);
+            p.userData.yaw=TF.th+Math.PI-THREE.MathUtils.degToRad(P[3]); p.rotation.set(0, p.userData.yaw, 0);   // fixed のむきはメイン画面と同じ（遺構のむき＋panel の4つめ）
+            const L=p.userData.link.geometry; L.attributes.position.setXYZ(0, s.x, s.y, s.z); L.attributes.position.setXYZ(1, p.position.x, by, p.position.z); L.attributes.position.needsUpdate=true; L.computeBoundingSphere();
+            return; }
+        const top=home[i].y+(m ? (m.userData.c.y+m.userData.bh)*MS/S : 0.5*MS);
+        p.scale.setScalar(PS); p.position.set(home[i].x, top+CFG.course.cg*PS+p.userData.h*PS/2, home[i].z);
     }
-    function layoutWorld(){   // 遺構の大きさ・むきとコースの大きさを決めて、遺構・出土品・球・説明パネル・レールを置く
-        const C=CFG.course, sc=C.scale, th=-THREE.MathUtils.degToRad(C.rot), cs=Math.cos(th), sn=Math.sin(th);
+    function layoutWorld(noCut){   // 遺構の大きさ・むきとコースの大きさを決めて、遺構・出土品・球・説明パネル・レールを置く（noCut：切り抜き模型は作り直さない。開発パネルの ± を押している間）
+        const C=CFG.course, sc=C.scale, th=-THREE.MathUtils.degToRad(C.rot), cs=Math.cos(th), sn=Math.sin(th), gy=digGroundY();
         const xf=(x,z)=>{ const a=(x-SITE.c0[0])*sc, b=(z-SITE.c0[1])*sc; return [a*cs+b*sn, -a*sn+b*cs]; };   // siteGrp と同じ（C.rot は右回り）
-        cutFill();
+        if(!noCut) cutFill();
         const T=ROWS.map((r,i)=>xf(ART_ORIG[i][0], ART_ORIG[i][2])); posSig=posKey();
         let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity;
         const add=(a,b)=>{ x0=Math.min(x0,a); x1=Math.max(x1,a); z0=Math.min(z0,b); z1=Math.max(z1,b); };
@@ -13935,13 +14075,16 @@ async function trolleyBuild(){
         else { T.forEach(p=>add(p[0], p[1])); if(!isFinite(x0)) x0=x1=z0=z1=0; x0-=sc; x1+=sc; z0-=sc; z1+=sc; }   // 遺構がない時：出土品の広がり＋1m
         const cx=(x0+x1)/2, cz=(z0+z1)/2; SITE.hx=Math.max(0.5, (x1-x0)/2); SITE.hz=Math.max(0.5, (z1-z0)/2);
         siteGrp.scale.setScalar(sc); siteGrp.rotation.set(0, th, 0); siteGrp.position.set(-cx, 0, -cz);   // 大きさを変えた遺構のまん中＝コースのまん中
-        RX=C.wp/100*SITE.hx; RZ=C.dp/100*SITE.hz; RH=C.h*sc; AH=C.ah*sc; AMP=C.amp*sc; MS=C.as; PS=C.ps/100; SPH_Y=AH-0.25*S*PS;
-        T.forEach((p,i)=>{ const x=p[0]-cx, z=p[1]-cz;
-            home[i].set(x, AH, z); auras[i].position.set(x, AH, z); anchors[i].position.set(x, SPH_Y, z); spheres[i].position.set(x, SPH_Y, z);
+        RX=C.wp/100*SITE.hx; RZ=C.dp/100*SITE.hz; RH=(C.h+gy)*sc; AMP=Math.min(C.amp, ampMax())*sc; MS=C.as; PS=C.ps/100;   // 高さは遺構面（遺構モデルの y＝gy）から
+        TF={ xf, sc, cx, cz, th };
+        T.forEach((p,i)=>{ const x=p[0]-cx, z=p[1]-cz, sy=(C.sh+gy+(ART_ORIG[i][1]||0))*sc;   // 地点ごとの差（dig_spots.csv の y・modelY）も遺構の大きさでいっしょに
+            home[i].set(x, (C.ah+gy+artModelDY(i))*sc, z); auras[i].position.copy(home[i]); anchors[i].position.set(x, sy, z); spheres[i].position.set(x, sy, z);
             const m=models[i]; if(m){ m.position.copy(home[i]); m.scale.setScalar(MS); }
             placePanel(i); });
-        TF={ xf, sc, cx, cz, th }; layoutAreas(xf, sc, cx, cz); placeOverview(); buildRail();
+        layoutAreas(xf, sc, cx, cz); placeOverview(); buildRail();
     }
+
+    function ampMax(){ return Math.max(0, CFG.course.h+digGroundY()-0.3); }   // COASTER の上下のはば：レールのいちばん低い所が遺構の基準（モデルの y=0）より0.3m上まで
 
     // ---- 状態 ----
     const timers=new Set(); let mainInterval=0;
@@ -14121,8 +14264,8 @@ async function trolleyBuild(){
 
     // ---- 出土品・球の見え方（モードごと）----
     function applyMode(){
-        const m=setupOn ? "tour" : CFG.mode;   // コースをきめる：ぜんぶ見せる
-        models.forEach((o,i)=>{ if(!o) return; o.position.copy(home[i]); o.scale.setScalar(MS); o.rotation.set(0,0,0); o.visible=(m==="tour"); });
+        const m=setupOn ? "tour" : CFG.mode;   // 開発パネル（トロッコ）：ぜんぶ見せる
+        models.forEach((o,i)=>{ if(!o) return; o.position.copy(home[i]); o.scale.setScalar(MS); o.rotation.set(0,0,0); o.visible=(m==="tour" && !o.userData.cut); });   // ツアーは出土品だけ（切りぬき模型は出さない）
         panels.forEach((p,i)=>{ if(p) p.visible=(m!=="learning" || ls[i].state==="done"); });
         areas.forEach((g,i)=>{ if(g) g.visible=areaShown(i); });
         spheres.forEach(s=>{ s.visible=true; s.scale.setScalar(PS); s.userData.flash=0; s.material.color.copy(s.userData.col); s.material.opacity=m==="learning" ? 0.82 : 0.78; });
@@ -14130,44 +14273,10 @@ async function trolleyBuild(){
     function dropMirror(){ if(mirror){ tScene.remove(mirror); mirror=null; } }
     const coins=[];
     function dropCoin(c){ tScene.remove(c.m); c.m.traverse(o=>{ if(o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x=>x.dispose()); }); }
-    function cleanCoins(){ coins.forEach(dropCoin); coins.length=0; chips.length=sparks.length=0; debrisTick(0); }
-    // 球に当てた・おした時：土のかけらと光の粒（入れ物は前もって作り、トロッコの準備で描き方も作っておく）
-    const CHIP_MAX=120, SPARK_MAX=160, chips=[], sparks=[];
-    const CHIP_COL=[0x7a5230, 0x5e3d22, 0x9a7048, 0x4a3019, 0xb08a5a].map(c=>new THREE.Color(c)), SPARK_COL=[new THREE.Color(AREA_COLOR), new THREE.Color(0xffffff)];
-    const chipMesh=(()=>{ const g=new THREE.IcosahedronGeometry(1, 0), n=g.attributes.position.count, c=new Float32Array(n*3), v=new THREE.Vector3(), w=new THREE.Vector3(), L=new THREE.Vector3(0.4,1,0.3).normalize();
-        for(let k=0;k<n;k+=3){ v.fromBufferAttribute(g.attributes.position, k+1).sub(w.fromBufferAttribute(g.attributes.position, k));   // 面ごとの明るさ（上から光が当たったように）
-            const nn=new THREE.Vector3().fromBufferAttribute(g.attributes.position, k+2).sub(w).cross(v).normalize().negate(), b=0.5+0.5*Math.max(0, nn.dot(L));
-            for(let j=0;j<3;j++) c.set([b,b,b], (k+j)*3); }
-        g.setAttribute("color", new THREE.BufferAttribute(c, 3));
-        return new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors:true }), CHIP_MAX); })();
-    const sparkMesh=(()=>{ const cv=document.createElement("canvas"); cv.width=cv.height=64; const x=cv.getContext("2d"), gr=x.createRadialGradient(32,32,0,32,32,32);
-        gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(0.25,"rgba(255,255,255,.7)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,64,64);
-        const t=new THREE.CanvasTexture(cv); try{ renderer.initTexture(t); }catch(_){ }
-        return new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false }), SPARK_MAX); })();
-    [chipMesh, sparkMesh].forEach(M=>{ for(let k=0;k<M.count;k++) M.setColorAt(k, CHIP_COL[0]); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.count=0; M.visible=false; tScene.add(M); });
-    const dQ=new THREE.Quaternion(), dM=new THREE.Matrix4(), dV=new THREE.Vector3(), dC=new THREE.Color();
-    const debrisAdd=(L, max, d)=>{ if(L.length>=max) L.shift(); L.push(d); };
-    const DEBRIS_BIG=[24, 30], DEBRIS_SMALL=[10, 14];   // 土のかけら・光の粒の数（はじめて当てた・発掘した時／2回目から）
-    function spawnDebris(i, nc, ns){   // 球の所から土のかけら nc こ・光の粒 ns こを飛びちらせる
-        const p=spheres[i].position, k=MS/5, gy=digGroundY()*CFG.course.scale, R=Math.random;
-        for(let n=nc; n>0; n--){ const a=R()*Math.PI*2, sp=(0.4+R()*1.1)*S;
-            debrisAdd(chips, CHIP_MAX, { p:p.clone(), v:new THREE.Vector3(Math.cos(a)*sp, (1.6+R()*1.6)*S, Math.sin(a)*sp), t:0, dur:1.4+R()*0.6, s:(0.05+R()*0.07)*S*k, g:1, gy,
-                col:CHIP_COL[Math.floor(R()*CHIP_COL.length)], r:new THREE.Euler(R()*6, R()*6, 0), w:4+R()*8 }); }
-        for(let n=ns; n>0; n--){ const a=R()*Math.PI*2, sp=(0.2+R()*0.9)*S;
-            debrisAdd(sparks, SPARK_MAX, { p:p.clone(), v:new THREE.Vector3(Math.cos(a)*sp, (0.6+R()*1.6)*S, Math.sin(a)*sp), t:0, dur:0.9+R()*0.8, s:(0.18+R()*0.22)*S*k, g:0.12, gy:-Infinity,
-                col:SPARK_COL[R()<0.3 ? 1 : 0] }); }
-    }
-    function debrisTick(dts){
-        const G=9.8*S;
-        for(const L of [chips, sparks]) for(let k=L.length-1;k>=0;k--){ const d=L[k]; d.t+=dts; if(d.t>=d.dur){ L.splice(k,1); continue; }
-            d.v.y-=G*d.g*dts; d.p.addScaledVector(d.v, dts);
-            if(d.p.y<d.gy+d.s){ d.p.y=d.gy+d.s; if(d.v.y<0) d.v.y*=-0.3; d.v.x*=0.7; d.v.z*=0.7; d.w*=0.7; } }   // 地面ではねる
-        chips.forEach((d,k)=>{ d.r.x+=d.w*dts; d.r.y+=d.w*0.6*dts; dQ.setFromEuler(d.r);
-            dM.compose(d.p, dQ, dV.setScalar(Math.max(0.0001, d.s*Math.min(1, (d.dur-d.t)/0.35)))); chipMesh.setMatrixAt(k, dM); chipMesh.setColorAt(k, d.col); });
-        cam.getWorldQuaternion(dQ);   // 光の粒はのる人の方へ
-        sparks.forEach((d,k)=>{ const a=1-d.t/d.dur; dM.compose(d.p, dQ, dV.setScalar(d.s*(0.5+0.5*a))); sparkMesh.setMatrixAt(k, dM); sparkMesh.setColorAt(k, dC.copy(d.col).multiplyScalar(a)); });
-        for(const [M, L] of [[chipMesh, chips], [sparkMesh, sparks]]){ M.count=L.length; M.visible=L.length>0; if(L.length){ M.instanceMatrix.needsUpdate=true; M.instanceColor.needsUpdate=true; } }
-    }
+    function cleanCoins(){ coins.forEach(dropCoin); coins.length=0; fx.clear(); }
+    // 球に当てた・おした時：土のかけらと光の粒（ほかの体験と同じ digFxMake。描き方はメイン画面の準備で作ってある）
+    const fx=digFxMake(tScene, ()=>cam);
+    function spawnDebris(i, nc, ns, low){ fx.burst(spheres[i].position, nc, ns, { u:S, sz:MS/5, gy:digGroundY()*CFG.course.scale, low }); }   // 球の所から（low：低く横へ）
     function resetAll(){   // いまの回をやめて、スタート前にもどす（リザルトの画面は閉じない）
         clearTimers(); railStop(); cleanCoins(); hideOverlay(); excHide(); hideVrResult(); dropMirror();
         phase="idle"; score=0; timeLeft=GAME_SEC; hits.fill(0); got.length=0; tourRun=false;
@@ -14207,12 +14316,12 @@ async function trolleyBuild(){
     function spawnCoin(i, first){   // 出土品が噴水のように飛びちる
         const src=models[i]; if(!src) return;
         if(first) src.visible=true;
-        const c=src.clone(); lodSet(c, true); c.scale.setScalar(MS*0.7); c.position.copy(home[i]);
+        const c=src.clone(); lodSet(c, true); c.scale.setScalar(MS); c.position.copy(home[i]);
         const cl=m=>{ const k=m.clone(); k.transparent=true; return k; };
         c.traverse(o=>{ if(o.isMesh && o.material) o.material=Array.isArray(o.material) ? o.material.map(cl) : cl(o.material); });
         tScene.add(c);
         const a=Math.random()*Math.PI*2, sp=(0.5+Math.random()*1.2)*S;
-        coins.push({ m:c, p:home[i].clone(), vx:Math.cos(a)*sp, vz:Math.sin(a)*sp, vy:(2+Math.random()*1.5)*S, t:0, dur:2 });
+        coins.push({ m:c, p:home[i].clone(), vx:Math.cos(a)*sp, vz:Math.sin(a)*sp, vy:(3+Math.random()*1.5)*S, t:0, dur:2 });
     }
     function gameHit(s){
         if(phase!=="playing") return;
@@ -14220,9 +14329,10 @@ async function trolleyBuild(){
         score+=first ? 5 : 1; drawHud();
         s.material.color.set(first ? 0xff4444 : 0xff8800); later(()=>s.material.color.copy(s.userData.col),160);   // 当てた：赤（はじめて）・オレンジ
         sfxClick(); sfxDig(); vib(80,0.9);
-        if(sphKind(i)!=="area") spawnCoin(i, first);
-        else if(first){ if(models[i]) models[i].visible=true; if(areas[i]) areas[i].userData.t0=performance.now(); }   // 出土品のない地点：模型を出して、地面の光る範囲も立ち上がる
-        spawnDebris(i, ...(first ? DEBRIS_BIG : DEBRIS_SMALL));
+        const n=first ? DIGFX_BIG : DIGFX_SMALL;
+        if(sphKind(i)!=="area"){ spawnCoin(i, first); spawnDebris(i, Math.round(n[0]/2), Math.round(n[1]/2), true); }   // 出土品のある地点：土と光は低く横へ（数は半分）。上では出土品が見える
+        else { if(first){ if(models[i]) models[i].visible=true; if(areas[i]) areas[i].userData.t0=performance.now(); }   // 出土品のない地点：模型を出して、地面の光る範囲も立ち上がる
+            spawnDebris(i, ...n); }
         if(first && hits.every(h=>h>0)){ score+=50; drawHud(); vib(500,1); showOverlay("🎊 +50pt!","コンプリートボーナス！"); later(hideOverlay,2500); }
     }
 
@@ -14247,7 +14357,7 @@ async function trolleyBuild(){
         if(excIdx>=0){ sfxBlock(); s.userData.flash=performance.now()+120; return; }   // 演出中はおせない
         const L=ls[i]; if(L.state==="done" || L.state==="ready") return;
         L.count++; L.state="accumulating"; sfxLearnClick(L.count); sfxDig(); vib(60, 0.2+0.8*(L.count/LEARN_N));
-        if(L.count>=LEARN_N){ L.state="ready"; spawnDebris(i, ...DEBRIS_BIG); excQueue.push(i); sfxLearnReady(); vib(250,1); nextExc(); }
+        if(L.count>=LEARN_N){ L.state="ready"; spawnDebris(i, ...DIGFX_BIG); excQueue.push(i); sfxLearnReady(); vib(250,1); nextExc(); }
         else { const r=L.count/LEARN_N; spawnDebris(i, Math.round(3+5*r), Math.round(4+8*r)); }   // おすたびに少し（回数がふえるほど多く）
     }
     function learnSphere(i, now){
@@ -14291,7 +14401,7 @@ async function trolleyBuild(){
     const ease=t=>t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
     const excOff=new THREE.Vector3(), EXC_FILL=0.45;   // 出土品を場所（#trlExcSpot）の幅・高さの9わり（半分で0.45）に
     function excTarget(m, out){   // 飛んでくる先：VR＝トロッコの前の下／画面＝出土品の場所（#trlExcSpot）にちょうどおさまる所
-        if(renderer.xr.isPresenting || !m){ out.set(0,0.4,-1.4).applyMatrix4(train.matrixWorld); return; }
+        if(renderer.xr.isPresenting || !m){ out.set(0,0.4,-1.4).applyMatrix4(seat.matrixWorld); return; }
         const sp=$("trlExcSpot").getBoundingClientRect(), cr=renderer.domElement.getBoundingClientRect();
         if(sp.width<8 || sp.height<8 || !cr.width || !cr.height){ out.set(0,-0.3*S,-3*S); cam.localToWorld(out); return; }
         const tanH=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)), k=(cr.height/2)/(EXC_FILL*tanH), bw=m.userData.bw||S, bh=m.userData.bh||S;
@@ -14337,7 +14447,7 @@ async function trolleyBuild(){
         if(panels[i]) panels[i].visible=true;
         if(areas[i]){ areas[i].visible=true; areas[i].userData.t0=performance.now(); }   // 掘った範囲が立ち上がって光る
         const m=models[i]; if(m){ m.position.copy(home[i]); m.scale.setScalar(MS); m.rotation.set(0,0,0); m.visible=true;
-            const h=m.clone(), k=Math.min(1, 7/Math.max(1,N-1)); lodSet(h, true); h.position.set(N>1 ? -0.8+(doneCount-1)*(1.6/(N-1)) : 0, 0.22, -0.78); h.scale.setScalar(S*0.13*k*(m.userData.cut ? CUT_HAND : 1)); handGrp.add(h); }
+            const h=m.clone(), k=Math.min(1, 7/Math.max(1,N-1)); lodSet(h, true); h.position.set(N>1 ? -0.8+(doneCount-1)*(1.6/(N-1)) : 0, 0.45, -0.8); h.scale.setScalar(S*0.13*k*(m.userData.cut ? CUT_HAND : 1)); handGrp.add(h); }
         spheres[i].visible=false;
         velocity=0; velTarget=0.00008*speed(); learnResume();
         excIdx=-1; excStep=0; excModel=null; dropMirror();
@@ -14393,7 +14503,7 @@ async function trolleyBuild(){
             if(d<Math.max(28, rad+12) && d<bd){ bd=d; best=s; } }
         if(best) (CFG.mode==="learning" ? learnHit : gameHit)(best);
     }
-    // ドラッグでまわりを見る（はなして3秒たつとゆっくり前にもどる）。コースをきめる時は OrbitControls でまわす
+    // ドラッグでまわりを見る（はなして3秒たつとゆっくり前にもどる）。開発パネル（トロッコ）の時は OrbitControls でまわす
     const look={ yaw:0, pitch:0, at:0, p:null };
     const cv=renderer.domElement;
     cv.addEventListener("pointerdown", e=>{
@@ -14419,7 +14529,7 @@ async function trolleyBuild(){
         if(setupOn){ orbit=new OrbitControls(cam, cv); setupView(true); }
         else { cam.clearViewOffset(); look.yaw=look.pitch=0; camInit=true; }
     }
-    function setupView(fit){   // コースをきめる：パネルにかくれない所のまん中に遺構を見せる（fit：ぜんぶ入るきょりにもどす）
+    function setupView(fit){   // 開発パネル（トロッコ）：パネルにかくれない所のまん中に遺構を見せる（fit：ぜんぶ入るきょりにもどす）
         const W=innerWidth, H=innerHeight, r=$("trlSetup").getBoundingClientRect(), sheet=r.width>=W*0.9;
         const P=sheet ? 0 : Math.max(0, W-r.left), Q=sheet ? Math.max(0, H-r.top) : 0;
         cam.aspect=W/H; cam.setViewOffset(W, H, P/2, Q/2, W, H);
@@ -14428,9 +14538,9 @@ async function trolleyBuild(){
         const d=1.35*R/(tanH*Math.max(0.2, Math.min(cam.aspect*(W-P)/W, (H-Q)/H)));
         orbit.target.set(0, RH*0.5, 0); cam.position.set(0, RH*0.5+0.6*d, 0.8*d); orbit.update();
     }
-    function rideCam(dts, now){   // 目はトロッコの上（VR で座った時の高さ）、向きは少し先のレールへなめらかに（カーブで急にふられない）
-        train.updateMatrixWorld(); eye.set(0,EYE,0).applyMatrix4(train.matrixWorld);
-        ahead.copy(curve.getPointAt((progress+LOOK_D/curveLen)%1)); ahead.y+=0.2+EYE;
+    function rideCam(dts, now){   // 目はトロッコのうしろ寄り（高さは trolleyEyeHeight）、向きは少し先のレールへなめらかに（カーブで急にふられない）
+        const eh=CFG.course.eye; train.updateMatrixWorld(); eye.set(0,eh,EYE_Z).applyMatrix4(train.matrixWorld);
+        ahead.copy(curve.getPointAt((progress+LOOK_D/curveLen)%1)); ahead.y+=0.2+eh;
         camM.lookAt(eye, ahead, UP); camQT.setFromRotationMatrix(camM);
         if(camInit){ camQ.copy(camQT); camInit=false; } else camQ.slerp(camQT, 1-Math.exp(-dts/0.35));
         if(!look.p && now-look.at>3000){ const k=Math.exp(-dts/0.9); look.yaw*=k; look.pitch*=k; }
@@ -14449,7 +14559,7 @@ async function trolleyBuild(){
         $("trlStart").textContent=isT ? "▶ はしる" : "▶ スタート"; $("trlEnd").textContent=isT ? "⏸ とめる" : "⏹ おわる";
     }
     function setCurve(e){ const b=e.target.closest("button[data-v]"); if(!b || b.dataset.v===CFG.curve) return;
-        CFG.curve=b.dataset.v; buildRail(); resetAll(); cfgSave(); paintCfg(); if(setupOn) paintSetup(); }
+        CFG.curve=b.dataset.v; buildRail(); resetAll(); cfgSave(); paintCfg(); if(setupOn) tdPaint(); }
     $("trlSegCurve").onclick=setCurve;
     $("trlSegMode").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(!b || b.disabled || b.dataset.v===CFG.mode) return;
         CFG.mode=b.dataset.v; resetAll(); cfgSave(); paintCfg(); };
@@ -14459,83 +14569,215 @@ async function trolleyBuild(){
     $("trlGear").onclick=openPanel;
     $("trlScreen").onclick=closePanel;
 
-    // ---- コースをきめる（外から見ながら遺構の大きさ・むきとコースの大きさ・高さ・形を変える。この端末に保存）----
-    const TS_FMT={ scale:v=>"×"+v.toFixed(1), rot:v=>(v>0 ? "+" : "")+v+"°", wp:v=>v+"%", dp:v=>v+"%",
-        h:v=>"約"+(v*CFG.course.scale).toFixed(1)+"m", ah:v=>"約"+(v*CFG.course.scale).toFixed(1)+"m", as:v=>"×"+v.toFixed(1), ps:v=>v+"%", amp:v=>"±約"+(v*CFG.course.scale).toFixed(1)+"m", speed:v=>v.toFixed(1) };   // 高さ・はばはのる人から見た m
+    // ---- 開発パネル（トロッコ）：外から見ながら、トロッコだけの値（app_config.csv の trolley〜）を直す。開発モードだけ ----
+    //   直した値は本格発掘の開発パネルと同じく app_config.csv の値としてこの端末に保存（つくっている遺跡はその遺跡に）。↶ ↷ はトロッコの値だけ
+    const TD_KEYS=[...TRL_KEYS, "trolleyOverviewImage"], TD={ st:[], re:[], drag:null, dir:"z" };
+    const TD_SEC={ 1:["trolleySiteScale", "trolleySiteHeading", "trolleyCourseWidthPct", "trolleyCourseDepthPct", "trolleyShapeTrolley", "trolleyShapeCoaster", "trolleySpeedTrolley", "trolleySpeedCoaster"],
+        2:["trolleyRailHeight", "trolleyCoasterAmp", "trolleyEyeHeight", "trolleyArtifactHeight", "trolleySphereHeight", "trolleyAreaBottom", "trolleyAreaHeight", "trolleyArtifactScale", "trolleyPanelScale"],
+        3:["trolleyCardHeight", "trolleyCardSize", "trolleyCardFace", "trolleyPanelScale", "trolleyCardGap", "trolleyOverviewImage"] };
+    const tdMsg=t=>{ $("tsMsg").textContent=t; };
+    const tdSnap=()=>JSON.stringify(TD_KEYS.map(k=>cfNorm(APP_CFG[k])));
+    function tdMark(){ const s=tdSnap(); if(TD.st[TD.st.length-1]!==s){ TD.st.push(s); if(TD.st.length>80) TD.st.shift(); } TD.re.length=0; tdBarPaint(); }
+    function tdUndo(d){
+        const A=d<0 ? TD.st : TD.re, B=d<0 ? TD.re : TD.st, cur=tdSnap();
+        let s=null; while(A.length){ s=A.pop(); if(s!==cur) break; s=null; }
+        if(!s){ tdBarPaint(); return; }
+        B.push(cur); JSON.parse(s).forEach((v, i)=>{ APP_CFG[TD_KEYS[i]]=v; }); cfgSaveEdits(TD_KEYS); tdSync(true, true); cfPaintAll();
+        tdMsg(d<0 ? "↶ 1つ戻しました" : "↷ やり直しました");
+    }
+    let tdReq=0;
+    function tdSync(fin, ov){   // APP_CFG のトロッコの値 → コース・置き方・画面（fin＝false：± を押している間・ドラッグ中は切り抜き模型を作り直さない）
+        cfgSync(); if(ov) buildOverview();
+        if(fin){ cancelAnimationFrame(tdReq); tdReq=0; layoutWorld(); applyMode(); tdAfter(); }
+        else if(!tdReq) tdReq=requestAnimationFrame(()=>{ tdReq=0; layoutWorld(true); applyMode(); tdAfter(); });
+        paintCfg();
+    }
+    function tdAfter(){ tdInfo(); tdHvDraw(); tdBarPaint(); tdCoefPaint(); }
+    const tdVal=k=>{ const v=parseFloat(APP_CFG[k]); return isFinite(v) ? v : parseFloat(APP_CFG_DEF[k]); };
+    const tdNum=(k, lb, unit, step, min, max, memo)=>({ label:lb+"（"+k+"）", unit, type:"num", step, min, max, memo, mark:tdMark, get:()=>tdVal(k), base:()=>cfgBase(k),
+        set:(v, fin)=>{ cfgSet(k, v==null ? "" : +(+v).toFixed(3), fin); tdSync(fin); } });
+    const tdSpeed=(k, curve)=>Object.assign(tdNum(k, curve.toUpperCase()+" のはじめのスピード", "", [0.05, 0.1, 0.5], 0.1, 2, "トロッコの画面の「せってい」のスピードのはじめの値"),
+        { set:(v, fin)=>{ cfgSet(k, +(+v).toFixed(2), fin); delete mySpeeds[curve]; tdSync(fin); if(fin) cfgSave(); } });
+    const tdShape=(k, kind)=>({ label:kind.toUpperCase()+" のかたち（"+k+"）", type:"text", mark:tdMark, memo:"係数 "+COEF_MAX[kind].length+"こ（スペースで区切る）。上の ◀ ▶ でも変えられます",
+        get:()=>CFG.course[kind].join(" "), base:()=>cfgBase(k),
+        set:(v, fin)=>{ const a=String(v).trim().split(/\s+/).map(Number);
+            if(!coefOk(kind, a)){ tdMsg("その係数は使えません（"+COEF_MAX[kind].map(m=>"1〜"+m).join("・")+"の整数で、1しゅうでもとにもどる組み合わせ）"); cfPaintAll(); return; }
+            cfgSet(k, a.join(" "), fin); tdSync(fin); } });
+    const TD_F={
+        1:[tdNum("trolleySiteScale", "遺構の大きさ", "倍", [0.1, 0.5, 1], 1, 10, "出土品の場所・コース・高さもいっしょに大きくなる"),
+            tdNum("trolleySiteHeading", "遺構のむき", "度", [1, 5, 15], -180, 180, "右回りが＋"),
+            tdNum("trolleyCourseWidthPct", "コースの横はば", "%", [1, 5, 10], 10, 100, "遺構の横はばの何%"),
+            tdNum("trolleyCourseDepthPct", "コースのおくゆき", "%", [1, 5, 10], 10, 100, "遺構のおくゆきの何%")],
+        "1b":[tdShape("trolleyShapeTrolley", "trolley"), tdShape("trolleyShapeCoaster", "coaster"), tdSpeed("trolleySpeedTrolley", "trolley"), tdSpeed("trolleySpeedCoaster", "coaster")],
+        2:[tdNum("trolleyRailHeight", "レールの高さ", "m", [0.01, 0.05, 0.25], -2, 5, "遺構面から（遺構モデル上の m）"),
+            tdNum("trolleyCoasterAmp", "COASTER の上下のはば", "m", [0.01, 0.05, 0.25], 0, 5, "遺構モデル上の m。レールのいちばん低い所が遺構の基準（モデルの y=0）より0.3m上になるまで"),
+            tdNum("trolleyEyeHeight", "画面の目の高さ", "m", [0.01, 0.05, 0.25], 0.5, 3, "スマホ・PC で乗っている時。トロッコの床から（のる人から見た m）。VR は本当の頭の高さ"),
+            tdNum("trolleyArtifactHeight", "出土品の高さ", "m", [0.01, 0.05, 0.25], -2, 5, "遺構面から（遺構モデル上の m）。地点ごとの差は dig_spots.csv の modelY"),
+            tdNum("trolleySphereHeight", "球の高さ", "m", [0.01, 0.05, 0.25], -2, 5, "球のまん中。遺構面から（遺構モデル上の m）。地点ごとの差は dig_spots.csv の y"),
+            tdNum("trolleyAreaBottom", "光る範囲の底", "m", [0.01, 0.05, 0.25], -5, 5, "遺構面から（遺構モデル上の m）。範囲ごとの差は dig_spots.csv の area の y="),
+            tdNum("trolleyAreaHeight", "光る範囲の壁の高さ", "m", [0.01, 0.05, 0.25], 0, 5, "底から（遺構モデル上の m）"),
+            tdNum("trolleyArtifactScale", "出土品の大きさ", "倍", [0.1, 0.5, 1], 1, 10, "遺構の大きさを変えても変わらない"),
+            tdNum("trolleyPanelScale", "球と真上のカードの大きさ", "%", [1, 5, 10], 50, 200, "遺構の大きさを変えても変わらない")],
+        3:[tdNum("trolleyCardHeight", "遺跡の周りのカードの下のはし", "m", [0.01, 0.05, 0.25], -2, 10, "遺構面から（遺構モデル上の m）。地点ごとの差は dig_spots.csv の panel の y"),
+            tdNum("trolleyCardSize", "遺跡の周りのカードの高さ", "m", [0.01, 0.05, 0.25], 0.1, 10, "遺構モデル上の m（はばはその0.69倍）。遺構の大きさでいっしょに大きくなる"),
+            { label:"遺跡の周りのカードのむき（trolleyCardFace）", type:"seg", opts:[["fixed", "📌 固定（panel のむき）"], ["player", "👤 のる人の方へ"]], wide:true, mark:tdMark,
+                memo:"のる人の方へ：y じくのまわりだけ回します（カードはかたむけません。白い線のつけねは動きません）",
+                get:()=>CFG.course.face==="player" ? "player" : "fixed", set:v=>{ cfgSet("trolleyCardFace", v, true); tdSync(true); }, base:()=>cfgBase("trolleyCardFace") },
+            tdNum("trolleyPanelScale", "球と真上のカードの大きさ", "%", [1, 5, 10], 50, 200, "dig_spots.csv の panel が空か above の地点のカード"),
+            tdNum("trolleyCardGap", "真上のカードと出土品のすきま", "m", [0.05, 0.1, 0.5], 0, 10, "のる人から見た m。球と真上のカードの大きさ（%）をかける"),
+            { label:"遺跡全体の説明パネルの画像（trolleyOverviewImage）", type:"url", wide:true, mark:tdMark, memo:"panelBase からの場所か URL。空なら出さない（panels.csv を使う時は panels.csv のパネル）",
+                get:()=>cfNorm(APP_CFG.trolleyOverviewImage), set:v=>{ cfgSet("trolleyOverviewImage", v, true); tdSync(true, true); }, base:()=>cfgBase("trolleyOverviewImage") }] };
+    ["1", "1b", "2", "3"].forEach(s=>cfBuild("tdCf"+s, TD_F[s]));
+    $("tdStep").append(ddStepSel()); $("tdStep").addEventListener("click", ()=>setTimeout(tdBarPaint, 0));
     const COEF_ROWS={ trolley:[["よこ",["sin(",0,"t)"]], ["おく",["sin(",1,"t)"]]],
         coaster:[["よこ",["sin(",0,"t)・cos(",1,"t)"]], ["おく",["sin(",2,"t)・sin(",3,"t)"]], ["上下",["sin(",4,"t)＋cos(",5,"t)"]]] };
-    const tsRows=[...$("trlSetup").querySelectorAll(".tsRow")];
-    function paintSetup(){
-        const C=CFG.course; paintSeg("tsCurve", CFG.curve); $("tsSpeedCurve").textContent=CFG.curve.toUpperCase();
-        tsRows.forEach(r=>{ const k=r.dataset.k, sl=r.querySelector("input"), v=k==="speed" ? speed() : C[k];
-            if(k==="amp"){ sl.max=Math.max(0, C.h-0.3).toFixed(1); r.style.display=CFG.curve==="coaster" ? "" : "none"; }
-            sl.value=v; r.querySelector("b").textContent=TS_FMT[k](v); });
-        const c=C[CFG.curve];
+    function tdCoefPaint(){
+        const c=CFG.course[CFG.curve];
         $("tsCoef").innerHTML=COEF_ROWS[CFG.curve].map(([lbl, parts])=>'<div class="tsEq"><i>'+lbl+'</i>'+parts.map(p=>typeof p==="number"
             ? '<span class="tsC"><button type="button" data-i="'+p+'" data-d="-1">◀</button><b>'+c[p]+'</b><button type="button" data-i="'+p+'" data-d="1">▶</button></span>' : p).join("")+'</div>').join("");
-        paintSetupInfo();
     }
-    function paintSetupInfo(){
+    $("tsCoef").onclick=e=>{ const b=e.target.closest("button[data-i]"); if(!b) return;
+        const kind=CFG.curve, c=CFG.course[kind], i=+b.dataset.i, d=+b.dataset.d, mx=COEF_MAX[kind][i];
+        for(let n=1, v=c[i]; n<mx; n++){ v=(v-1+d+mx)%mx+1; const t=c.slice(); t[i]=v;   // 1しゅうでもどれない数はとばす
+            if(shapeOk(kind, t)){ tdMark(); cfgSet(kind==="trolley" ? "trolleyShapeTrolley" : "trolleyShapeCoaster", t.join(" "), true); tdSync(true); cfPaintAll(); return; } } };
+    $("tsCurve").onclick=setCurve;
+    function tdInfo(){
+        const sc=CFG.course.scale, r1=v=>Math.round(v*10)/10;
         $("tsSite").textContent="のる人から見た遺構：横約"+Math.round(SITE.hx*2)+"m × おく約"+Math.round(SITE.hz*2)+"m";
         $("tsCourse").textContent="コース：横約"+Math.round(RX*2)+"m × おく約"+Math.round(RZ*2)+"m ・1しゅう約"+Math.round(curveLen)+"m";
+        $("tdHvInfo").textContent="絵の高さは遺構モデル上の m で、遺構面が0mです。トロッコでは遺構の大きさ（"+sc+"倍）をかけた高さになります（のる人から見て遺構面から：レール約"+r1(CFG.course.h*sc)+"m・出土品約"+r1(CFG.course.ah*sc)+"m・球約"+r1(CFG.course.sh*sc)+"m）。絵のたては引きのばしています。"
+            +(CFG.curve==="coaster" ? "COASTER の上下のはばは、いまは "+fmtM(Math.min(CFG.course.amp, ampMax()))+" まで。" : "")+"● 球・◆ 出土品は地点ごとの差（dig_spots.csv の y・modelY）を足した高さです。";
     }
-    let layReq=0;
-    const relayout=()=>{ if(layReq) return; layReq=requestAnimationFrame(()=>{ layReq=0; layoutWorld(); applyMode(); paintSetupInfo(); }); };
-    tsRows.forEach(r=>{ const k=r.dataset.k, sl=r.querySelector("input");
-        sl.oninput=()=>{ const x=parseFloat(sl.value); if(!isFinite(x)) return;
-            if(k==="speed"){ CFG.speeds[CFG.curve]=clampTo(SPEED_RANGE, x); cfgSave(); paintSetup(); paintCfg(); return; }
-            const C=CFG.course; C[k]=x; if(k==="h") C.amp=Math.min(C.amp, Math.max(0, C.h-0.3));
-            cfgSave(); paintSetup(); relayout(); }; });
-    $("tsCurve").onclick=setCurve;
-    $("tsCoef").onclick=e=>{ const b=e.target.closest("button[data-i]"); if(!b) return;
-        const c=CFG.course[CFG.curve], i=+b.dataset.i, d=+b.dataset.d, mx=COEF_MAX[CFG.curve][i];
-        for(let n=1, v=c[i]; n<mx; n++){ v=(v-1+d+mx)%mx+1; const t=c.slice(); t[i]=v;   // 1しゅうでもどれない数はとばす
-            if(shapeOk(CFG.curve, t)){ c[i]=v; cfgSave(); buildRail(); paintSetup(); return; } } };
-    function setupApply(course, speeds){ CFG.course=course; CFG.speeds=speeds; cfgSave(); layoutWorld(); applyMode(); paintSetup(); paintCfg(); setupView(true); }
-    $("tsReset").onclick=()=>{ if(!confirm("コースとはじめのスピードを app_config.csv の値にもどしますか？")) return;
-        setupApply(courseFrom(null, CFG_DEF.course), speedFrom(null, CFG_DEF.speeds)); tsMsg(""); };
-    // app_config.csv：いまの app_config.csv にトロッコの値を入れてダウンロード・読みこみ（この端末の値に）
-    const tsMsg=t=>{ $("tsMsg").textContent=t; };
-    const csvValue=([, g, k])=>{ const v=CFG[g][k]; return Array.isArray(v) ? v.join(" ") : String(+v.toFixed(2)); };
-    const csvLines=rows=>rows.map(r=>r.map(csvCell).join(",")).join("\r\n")+"\r\n";
-    $("tsDl").onclick=()=>{   // 読めた app_config.csv のトロッコの行をいまの値に（ない行は後ろに足す）
-        const by=new Map(TRL_CSV_T.map(x=>[x[0].toLowerCase(), x])), done=new Set();
-        const rows=(APP_CFG_TXT ? csvParse(APP_CFG_TXT) : [["key","value","memo"]]).map((r,i)=>{ const x=i ? by.get(String(r[0]||"").trim().toLowerCase()) : null; if(!x) return r;
-            done.add(x[0]); const a=r.slice(); a[1]=csvValue(x); return a; });
-        TRL_CSV_T.forEach(x=>{ if(!done.has(x[0])) rows.push([x[0], csvValue(x), x[3]]); });
-        const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+csvLines(rows)], { type:"text/csv" }));
-        a.download=APP_CONFIG_FILE; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-        tsMsg("ダウンロードしました。サーバーの "+APP_CONFIG_FILE+" と置きかえてください。");
-    };
-    $("tsLoad").onclick=()=>{ $("tsFile").value=""; $("tsFile").click(); };
+    // 横からの絵：遺構（本格発掘の開発パネルの②と同じ絵）にトロッコの高さの線。線を上下にドラッグして直す
+    const TD_HV={ rail:"trolleyRailHeight", amp:"trolleyCoasterAmp", eye:"trolleyEyeHeight", art:"trolleyArtifactHeight", sph:"trolleySphereHeight", ab:"trolleyAreaBottom", at:"trolleyAreaHeight", card:"trolleyCardHeight", ct:"trolleyCardSize" };
+    function tdLines(){
+        const C=CFG.course, gy=digGroundY(), ac=mapHex(AREA_COLOR), a=Math.min(C.amp, ampMax());
+        const L=[{ y:0, col:"#ffb347", w:3, label:"遺構面 0m" }, { y:-gy, col:"#c8c8c8", w:1.5, dash:[6, 5], label:"遺構の基準（モデルの y=0）"+fmtM(-gy) },
+            { y:C.h, col:"#c9a0ff", w:2.5, label:"レール "+fmtM(C.h), key:"rail" }];
+        if(CFG.curve==="coaster") L.push({ y:C.h+a, col:"#c9a0ff", w:1.2, dash:[4, 4], label:"COASTER の上下 ±"+fmtM(a), key:"amp" }, { y:C.h-a, col:"#c9a0ff", w:1.2, dash:[4, 4], label:"" });
+        L.push({ y:C.h+(0.2+C.eye)/C.scale, col:"#9dff9d", w:1.5, dash:[2, 3], label:"画面の目（トロッコの床から "+C.eye.toFixed(2)+"m）", key:"eye" });   // 床はレールの0.2m上（のる人から見た m を遺構の大きさでわる）
+        L.push({ y:C.ah, col:"#5fe0ff", w:2, label:"出土品 "+fmtM(C.ah), key:"art" }, { y:C.sh, col:"#ffffff", w:2, label:"球 "+fmtM(C.sh), key:"sph" },
+            { y:C.ab, col:ac, w:2, dash:[9, 4], label:"光る範囲の底 "+fmtM(C.ab), key:"ab" }, { y:C.ab+C.aH, col:ac, w:1.2, dash:[3, 5], label:"光る範囲の上のはし "+fmtM(C.ab+C.aH), key:"at" },
+            { y:C.ch, col:"#ffd86a", w:2, label:"遺跡の周りのカードの下のはし "+fmtM(C.ch), key:"card" }, { y:C.ch+C.cs, col:"#ffd86a", w:1.2, dash:[4, 4], label:"カードの上のはし "+fmtM(C.ch+C.cs), key:"ct" });
+        return L;
+    }
+    function tdMarks(){ const C=CFG.course, out=[];
+        ART_ORIG.forEach((q, i)=>{ if(i>=N) return; const h=TD.dir==="z" ? q[0] : -q[2];
+            if(artHasModel(i)) out.push({ key:"mdl", i, h, y:C.ah+artModelDY(i) });
+            out.push({ key:"spot", i, h, y:C.sh+(q[1]||0) }); });
+        return out;
+    }
+    function tdHvMap(W, H){   // 横は遺構がぜんぶ入る大きさ、たては線と印がぜんぶ入る大きさ（たてを引きのばす）
+        const S=siteRoot ? hvSnap(TD.dir, W, H) : null, ys=[...tdLines().map(l=>l.y), ...tdMarks().map(m=>m.y)], Y0=Math.min(...ys)-0.35, Y1=Math.max(...ys)+0.45;
+        let sx, hc;
+        if(S){ sx=S.s; hc=S.hc; }
+        else { const hs=tdMarks().map(m=>m.h), h0=Math.min(-1, ...hs), h1=Math.max(1, ...hs); sx=W/(h1-h0+2); hc=(h0+h1)/2; }
+        const sy=H/(Y1-Y0), yc=(Y0+Y1)/2;
+        return { S, sx, sy, hc, yc, to:(h, y)=>[W/2+(h-hc)*sx, H/2-(y-yc)*sy], fy:py=>yc+(H/2-py)/sy };
+    }
+    function tdHvDraw(){
+        const cv=$("tdHv"); if(!cv || !cv.offsetParent) return;
+        const g=cv.getContext("2d"), W=cv.width, H=cv.height, M=TD.drag ? TD.drag.M : tdHvMap(W, H);
+        g.fillStyle="#141c22"; g.fillRect(0, 0, W, H);
+        if(M.S){ const top=M.S.yc+M.S.H/2/M.S.s, y=M.to(0, top)[1]; g.drawImage(M.S.cv, 0, y, W, M.S.H/M.S.s*M.sy); }
+        { const st=M.sy>200 ? 0.1 : M.sy>60 ? 0.5 : 1, a=M.fy(H), b=M.fy(0);   // 左の目もり（遺構面から m）
+          g.font="11px sans-serif"; g.textAlign="left"; g.textBaseline="middle";
+          for(let y=Math.ceil(a/st)*st; y<=b; y+=st){ const py=M.to(0, y)[1]; g.strokeStyle="rgba(255,255,255,.10)"; g.lineWidth=1; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke();
+            g.fillStyle="rgba(255,255,255,.55)"; g.fillText((Math.round(y*100)/100)+"", 4, py-7); } }
+        const used=[];
+        tdLines().forEach(L=>{ const py=M.to(0, L.y)[1], on=TD.drag && TD.drag.key===L.key;
+            g.setLineDash(L.dash||[]); g.lineWidth=on ? L.w+2 : L.w; g.strokeStyle=L.col; g.beginPath(); g.moveTo(0, py); g.lineTo(W, py); g.stroke(); g.setLineDash([]);
+            if(!L.label) return;
+            const t=L.label+(L.key ? " ↕" : ""); g.font="bold 13px sans-serif"; g.textBaseline="bottom"; const tw=g.measureText(t).width;
+            const left=used.some(u=>!u.left && Math.abs(u.y-py)<18), x=left ? 44 : W-tw-10; used.push({ y:py, left });
+            g.textAlign="left"; g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(x-4, py-18, tw+8, 16); g.fillStyle=L.col; g.fillText(t, x, py-3); });
+        tdMarks().forEach(m=>{ const [x, py]=M.to(m.h, m.y), col="#"+artColor(m.i).toString(16).padStart(6, "0");
+            g.beginPath(); if(m.key==="spot") g.arc(x, py, 6, 0, Math.PI*2); else { g.moveTo(x, py-7); g.lineTo(x+6, py); g.lineTo(x, py+7); g.lineTo(x-6, py); g.closePath(); }
+            g.fillStyle=col; g.globalAlpha=0.85; g.fill(); g.globalAlpha=1; g.lineWidth=1.2; g.strokeStyle="#1a1208"; g.stroke(); });
+    }
+    function tdHvSet(D, v, fin){
+        const C=CFG.course, cl=(x, a, b)=>+Math.min(b, Math.max(a, x)).toFixed(2), k=TD_HV[D.key];
+        const x=D.key==="amp" ? cl(v-C.h, 0, Math.min(5, ampMax())) : D.key==="eye" ? cl((v-C.h)*C.scale-0.2, 0.5, 3) : D.key==="at" ? cl(v-C.ab, 0, 5) : D.key==="ct" ? cl(v-C.ch, 0.1, 10)
+            : D.key==="ab" ? cl(v, -5, 5) : D.key==="card" ? cl(v, -2, 10) : cl(v, -2, 5);
+        cfgSet(k, x, fin); tdSync(fin); cfPaintAll();
+    }
+    { const cv=$("tdHv"), at=e=>{ const r=cv.getBoundingClientRect(); return (e.clientY-r.top)/r.height*cv.height; };
+      cv.addEventListener("pointerdown", e=>{ const M=tdHvMap(cv.width, cv.height), y=at(e); let hit=null, bl=10;
+          tdLines().forEach(L=>{ if(!L.key) return; const d=Math.abs(M.to(0, L.y)[1]-y); if(d<bl){ bl=d; hit=L.key; } });
+          if(!hit) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){ }
+          TD.drag={ key:hit, y0:y, moved:false, M }; tdHvDraw(); });
+      cv.addEventListener("pointermove", e=>{ const D=TD.drag; if(!D) return; const y=at(e);
+          if(!D.moved){ if(Math.abs(y-D.y0)<4) return; D.moved=true; tdMark(); }
+          tdHvSet(D, D.M.fy(y), false); });
+      const up=()=>{ const D=TD.drag; if(!D) return; TD.drag=null; if(D.moved){ cfgSaveEdits([TD_HV[D.key]]); tdSync(true); } else tdHvDraw(); };
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
+    $("tdHvDir").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; TD.dir=b.dataset.v; tdDirPaint(); tdHvDraw(); tdBarPaint(); };
+    const tdDirPaint=()=>paintSeg("tdHvDir", TD.dir);
+    // 上の帯：書き出していない変更・↶ ↷ ⟲ ⬇・🧹
+    const tdEdited=()=>!PROJ && TD_KEYS.some(k=>cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]));
+    const tdUiDiff=()=>[...document.querySelectorAll("#trlSetup details.tdSec")].some(d=>d.open) || (DDV.step|0)!==(DD_VIEW_DEF.step|0) || TD.dir!=="z";
+    function tdBarPaint(){
+        const dirty=ddDirtyList().some(f=>f.id==="cfg"), csv=dirty || TD.st.length>0 || TD.re.length>0, ui=tdUiDiff(), bar=$("tdBar");
+        bar.hidden=!(csv || ui); bar.classList.toggle("uiOnly", !csv); $("tdBarT").hidden=!csv; $("tdCsvB").hidden=!csv; $("tdUiTop").hidden=!ui;
+        $("tdUndo").disabled=!TD.st.length; $("tdRedo").disabled=!TD.re.length; $("tdRevert").disabled=$("tdRv").disabled=!tdEdited();
+        $("tdBarT").textContent=PROJ ? "つくっている遺跡（直すとすぐ保存）" : dirty ? "書き出していない変更：設定" : "変更は書き出し済み";
+        const ex=$("tdBarEx"); ex.innerHTML="";
+        if(dirty){ const b=document.createElement("button"); b.type="button"; b.className="tdIc"; b.textContent="⬇設定"; b.title=APP_CONFIG_FILE+" を書き出す"; b.onclick=tdExport; ex.append(b); }
+        document.querySelectorAll("#trlSetup details.tdSec").forEach(d=>{ const s=+d.dataset.s, on=dirty && !!TD_SEC[s] && TD_SEC[s].some(k=>cfNorm(APP_CFG[k])!==cfNorm(APP_CFG_FILE[k]));
+            d.querySelector(".ddBadge").textContent=on ? "● 書き出していない変更" : ""; });
+        $("tdFileN").textContent=APP_CONFIG_FILE.split("/").pop();
+        $("tdFileS").textContent=dirty ? "書き出していない変更があります" : tdEdited() ? "直した値は書き出し済み" : "CSV の値のまま";
+    }
+    function tdExport(){ ddExport("cfg", tdMsg); tdBarPaint(); }
+    async function tdRevert(){   // この端末で直したトロッコの値をけす（戻す先：GitHub の今の CSV／ページを開いた時に読んだ CSV）
+        if(!tdEdited()) return;
+        const how=await askRevert("この端末で直したトロッコの値（"+APP_CONFIG_FILE+" の trolley〜）をけして、CSV の値に戻します。本格発掘の開発パネルで直した値はそのままです。どちらの CSV に戻しますか？");
+        if(!how) return;
+        if(how==="net"){
+            try{ const e=JSON.parse(LS.getItem(CFG_EDIT_KEY)||"null");
+                if(e && e.vals){ TD_KEYS.forEach(k=>{ delete e.vals[k]; }); if(Object.keys(e.vals).length) LS.setItem(CFG_EDIT_KEY, JSON.stringify(e)); else LS.removeItem(CFG_EDIT_KEY); }
+                sessionStorage.setItem(TRL_DEV_REOPEN, "1"); }catch(_){ }
+            ddExportedDrop(["cfg"]); location.reload(); return;
+        }
+        tdMark(); TD_KEYS.forEach(k=>{ APP_CFG[k]=cfNorm(APP_CFG_FILE[k]); }); cfgSaveEdits(TD_KEYS); ddExportedDrop(["cfg"]); tdSync(true, true); cfPaintAll();
+        tdMsg("📄 トロッコの値をページを開いた時に読んだ CSV の値に戻しました（↶ で元に戻せます）");
+    }
+    $("tdUndo").onclick=()=>tdUndo(-1); $("tdRedo").onclick=()=>tdUndo(1); $("tdRevert").onclick=$("tdRv").onclick=tdRevert; $("tdEx").onclick=tdExport;
+    $("tdUiTop").onclick=()=>{ document.querySelectorAll("#trlSetup details.tdSec").forEach(d=>{ d.open=false; }); DDV.step=DD_VIEW_DEF.step; ddViewSave(); ddStepPaint(); TD.dir="z"; tdDirPaint(); tdBarPaint(); };
+    document.querySelectorAll("#trlSetup details.tdSec").forEach(d=>d.addEventListener("toggle", ()=>{ tdBarPaint(); if(d.open) tdHvDraw(); }));
+    // 📂 app_config.csv を読み込む：トロッコの行（trolley〜）だけ（前の版の高さ＝遺構モデルの y=0 からの時は遺構面からに直す）
+    $("tdIm").onclick=()=>{ $("tsFile").value=""; $("tsFile").click(); };
     $("tsFile").onchange=async()=>{ const f=$("tsFile").files[0]; if(!f) return;
         try{ const t=csvParse(await f.text()), h=(t[0]||[]).map(v=>String(v).trim().toLowerCase());
             if(h[0]!=="key" || h[1]!=="value") throw new Error("1行目を key,value,memo にしてください");
-            const m=new Map(t.slice(1).map(r=>[String(r[0]||"").trim().toLowerCase(), r[1]])), get=k=>m.get(k.toLowerCase());
-            const n=TRL_CSV_T.filter(x=>String(get(x[0])==null ? "" : get(x[0])).trim()!=="").length;
-            if(!n) throw new Error("トロッコの行（trolley〜）がありません");
-            const v=cfgFrom(get, CFG); setupApply(v.course, v.speeds);   // 書いていない行はいまのまま
-            tsMsg("「"+f.name+"」の "+n+" 項目を読みこみました（この端末に保存）。");
-        }catch(e){ tsMsg("読みこめません："+(e && e.message || e)); } };
-    function openSetup(){ if(renderer.xr.isPresenting) return;
+            const m=new Map(t.slice(1).map(r=>[String(r[0]||"").trim().toLowerCase(), String(r[1]==null ? "" : r[1]).trim()])), get=k=>m.get(k.toLowerCase())||"";
+            const keys=TD_KEYS.filter(k=>get(k)!==""); if(!keys.length) throw new Error("トロッコの行（trolley〜）がありません");
+            const old=!TRL_NEW_KEYS.some(k=>get(k)!==""), gy=digGroundY();
+            tdMark(); keys.forEach(k=>{ const v=get(k); APP_CFG[k]=old && (k==="trolleyRailHeight" || k==="trolleyArtifactHeight") && isFinite(parseFloat(v)) ? String(+(parseFloat(v)-gy).toFixed(3)) : v; });
+            cfgSaveEdits(keys); tdSync(true, true); cfPaintAll();
+            tdMsg("「"+f.name+"」のトロッコの "+keys.length+" 項目を読み込みました"+(old ? "（前の版の高さを遺構面からの高さに直しました）" : "")+"。");
+        }catch(e){ tdMsg("読み込めません："+(e && e.message || e)); } };
+    function tdPaint(){ paintSeg("tsCurve", CFG.curve); tdDirPaint(); ddStepPaint(); cfPaintAll(); tdAfter(); }
+    function openDev(msg){ if(renderer.xr.isPresenting || !DEV_MODE) return;
         resetAll(); closeRes(); setupOn=true; panelOpen=true; demo=true; hold.slow=hold.fast=keyUp=keyDown=false;
         document.body.classList.remove("trlPanelOpen"); document.body.classList.add("trlSetup");
-        tsMsg(""); paintSetup(); applyMode(); applyCam(); }
-    function closeSetup(){ if(!setupOn) return; setupOn=false; document.body.classList.remove("trlSetup"); applyCam(); openPanel(); }
-    $("trlSetupBtn").onclick=openSetup;
-    $("trlSetupDone").onclick=closeSetup;
+        tdMsg(typeof msg==="string" ? msg : ""); applyMode(); applyCam(); tdPaint(); }
+    function closeDev(){ if(!setupOn) return; setupOn=false; TD.drag=null; document.body.classList.remove("trlSetup"); applyCam(); openPanel(); }
+    $("trlSetupRow").hidden=!DEV_MODE;
+    $("trlSetupBtn").onclick=openDev;
+    $("trlSetupDone").onclick=closeDev;
 
     // 操作方法
     const sphDot=k=>'<b style="color:#'+SPH_COL[k].toString(16).padStart(6, "0")+';text-shadow:0 0 2px #000">●</b>';
     const sphLegend=()=>[...new Set(ROWS.map((_, i)=>sphKind(i)))].map(k=>"<li>"+sphDot(k)+" "+(k==="model" ? "出土品のある地点" : "出土品のない地点（その場所・範囲が光ります）")+"</li>").join("");   // 出ている球の種類だけ
     const HELP={
         learning:()=>'<h4>📚 学びモード</h4><p>レールの上をすすみながら <b>球</b> をおして発掘！ぜんぶ（'+N+'こ）の出土品を発掘するまでのタイムをきそいます。</p>'
-            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>おすたびに <b style="color:#22cc44">みどり</b>にちかづく</li><li><b style="color:#ffee00">黄（点滅）</b>：発掘まち（もうすぐ！）</li><li>発掘すると球はきえて、出土品と説明パネルが出ます（モデルのない地点は、まわりの遺構を切りぬいた<b>模型</b>）</li></ul>'
+            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>おすたびに <b style="color:#22cc44">みどり</b>にちかづく</li><li><b style="color:#ffee00">黄（点滅）</b>：発掘まち（もうすぐ！）</li><li>発掘すると球はきえて、出土品と説明パネルが出ます（モデルのない地点は、まわりの遺構を切りぬいた<b>模型</b>）。説明パネルは遺跡の周りに立ち、球の所から白い線がのびます</li></ul>'
             +'<h4>⛏ 発掘のしかた</h4><ul><li>おすたびに土がとびちり、球を <b>20回</b> おすと発掘の演出（出土品カード）</li><li>演出中はトロッコも時間もとまります</li><li><b>GO</b> をおすとつぎへ</li></ul>',
         game:()=>'<h4>🎮 ゲームモード</h4><p>制限時間 <b>60秒</b> で、レールぞいにうかぶ <b>球</b> をできるだけたくさんうちましょう！</p>'
-            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>うつと <b style="color:#ff4444">赤</b>（はじめて）・<b style="color:#ff8800">オレンジ</b>（2回目から）に光ります</li><li>土のかけらと光のつぶがとびちります（出土品のある地点は出土品も。モデルのない地点は、はじめてうつと遺構の切りぬき模型がうかびます）</li></ul>'
+            +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'<li>うつと <b style="color:#ff4444">赤</b>（はじめて）・<b style="color:#ff8800">オレンジ</b>（2回目から）に光ります</li><li>土のかけらと光のつぶがとびちります（出土品のある地点は出土品が高くとびちり、土と光は低く横へ。モデルのない地点は、はじめてうつと遺構の切りぬき模型がうかびます）</li></ul>'
             +'<h4>📊 得点</h4><ul><li>はじめてうつ：<b>+5pt</b></li><li>同じ球をもう一度：<b>+1pt</b></li><li>ぜんぶの球をうつ：<b>+50pt ボーナス🎊</b></li></ul>',
-        tour:()=>'<h4>🚃 ツアーモード</h4><p>時間の制限なし。出土品（モデルのない地点は、まわりの遺構を切りぬいた模型）と説明パネルをながめながら、レールの上をのんびり走ります（球はおせません。得点もありません）。</p>'
+        tour:()=>'<h4>🚃 ツアーモード</h4><p>時間の制限なし。出土品と説明パネルをながめながら、レールの上をのんびり走ります（球はおせません。得点もありません）。</p>'
             +'<h4>🔵 球のいろ</h4><ul>'+sphLegend()+'</ul>'
     };
     const OPS={
@@ -14550,7 +14792,7 @@ async function trolleyBuild(){
         paintSeg("trlHelpTabs", m);
         const li=a=>"<ul>"+a.map(t=>"<li>"+t+"</li>").join("")+"</ul>";
         $("trlHelpBody").innerHTML=HELP[m]()+"<h4>🥽 VR（ヘッドセット）</h4>"+li(OPS[m].vr)+"<h4>📱 がめん（スマホ・PC）</h4>"+li(OPS[m].scr)
-            +'<p class="trlNote">がめんはドラッグでまわりを見られます。遺構とコースの大きさ・高さ・形、出土品の高さ・大きさ、説明パネル・球の大きさ、はじめのスピードは「🛠 コースをきめる」で変えられます（外から見ながら。ドラッグでまわす・ピンチ（ホイール）で近づく）。</p>';
+            +'<p class="trlNote">がめんはドラッグでまわりを見られます。'+(DEV_MODE ? '遺構とコースの大きさ・形、レール・出土品・球・光る範囲・カードの高さと大きさ、はじめのスピードは「🛠 開発パネル（トロッコ）」で変えられます（外から見ながら。ドラッグでまわす・ピンチ（ホイール）で近づく）。' : '')+'</p>';
     }
     $("trlHelpTabs").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(b) paintHelp(b.dataset.v); };
     $("trlHelpBtn").onclick=()=>{ paintHelp(CFG.mode); $("trlHelp").style.display="flex"; };
@@ -14599,7 +14841,7 @@ async function trolleyBuild(){
         if(setupOn){ setupOn=false; document.body.classList.remove("trlSetup"); }
         document.body.classList.add("trlVR"); closeRes(); panelOpen=false; demo=false; hold.slow=hold.fast=keyUp=keyDown=false;
         if(orbit){ orbit.dispose(); orbit=null; } cam.clearViewOffset();
-        train.add(cam); cam.position.set(0,0,0); cam.rotation.set(0,0,0);
+        seat.add(cam); cam.position.set(0,0,0); cam.rotation.set(0,0,0);
         controllers.forEach(c=>{ xrRig.add(c); if(c.userData.grip) xrRig.add(c.userData.grip); if(c.userData.line) c.userData.line.visible=false; });
         dexHolder.visible=false; toolHolder.visible=false;
         floorCalApply();   // 床キャリブレーション：メイン画面と同じ床の高さ（ページを開いている間は覚えている）
@@ -14671,9 +14913,10 @@ async function trolleyBuild(){
         cam.getWorldPosition(camW);
         models.forEach((o,i)=>{ if(o && o.visible && i!==excIdx){ if(o.userData.cut) cutFloat(o, dts); else o.rotation.y+=0.005; } });
         areaGlowTick(areas.filter(g=>g && g.visible), now); cutTick(now);
-        auras.forEach((a,i)=>{ a.rotation.y+=0.002; a.position.y=AH+(-0.6+Math.sin(now*0.001+i)*0.04)*MS; a.scale.setScalar((0.2+Math.sin(now*0.002+i)*0.005)*MS); });
+        auras.forEach((a,i)=>{ a.rotation.y+=0.002; a.position.y=home[i].y+(-0.6+Math.sin(now*0.001+i)*0.04)*MS; a.scale.setScalar((0.2+Math.sin(now*0.002+i)*0.005)*MS); });
         anchors.forEach((a,i)=>a.scale.setScalar((1+Math.sin(now*0.002+i)*0.05)*S*PS));
-        panels.forEach(p=>{ if(p && p.visible) p.rotation.y=Math.atan2(camW.x-p.position.x, camW.z-p.position.z); });   // 説明パネルはのる人の方へ（y じくだけ）
+        panels.forEach(p=>{ if(!p) return; const site=!!p.userData.link; if(site) p.userData.link.visible=p.visible;   // 真上のカードと、trolleyCardFace が player の遺跡の周りのカードはのる人の方へ（y じくだけ）
+            if(p.visible) p.rotation.y=site && CFG.course.face!=="player" ? p.userData.yaw : Math.atan2(camW.x-p.position.x, camW.z-p.position.z); });
         lodTick();
         if(isLearn){ spheres.forEach((s,i)=>learnSphere(i, now)); tickExc(dts); handGrp.children.forEach(h=>{ h.rotation.y+=0.012; }); }
         else spheres.forEach((s,i)=>s.scale.setScalar((0.9+Math.sin(now*0.003+i*0.8)*0.1)*PS));
@@ -14682,7 +14925,7 @@ async function trolleyBuild(){
             c.m.position.set(c.p.x+c.vx*e, c.p.y+c.vy*e-0.5*g*e*e, c.p.z+c.vz*e); c.m.rotation.y+=0.2; c.m.rotation.x+=0.1;
             const peak=c.vy/g; if(e>peak){ const fr=Math.max(0, 1-(e-peak)/(c.dur-peak)); c.m.traverse(o=>{ if(o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x=>{ x.opacity=fr; }); }); }
             if(e>=c.dur){ dropCoin(c); coins.splice(k,1); } }
-        debrisTick(dts);
+        fx.tick(dts);
         // VR：レーザー・ボタン
         let bA=false, bB=false, tR=false, tL=false, hR=[], hL=[];
         if(SAY.mesh.visible && now>sayUntil) SAY.mesh.visible=false;
@@ -14733,10 +14976,11 @@ async function trolleyBuild(){
     let titleWas="";
     function enter(){
         if(trlOn) return;
+        const cfgCh=cfgSig!==trlCfgSig(); if(cfgCh) cfgSync();   // 本格発掘の開発パネルで app_config.csv を読み込んだ・戻した
         const moved=siteSig!==siteLayoutVer; if(moved) buildSite();   // 開発パネルで遺構を動かした
         if(worldKey()!==worldSig) buildWorld();   // 開発パネルで dig_spots.csv を直した
-        else if(moved || posKey()!==posSig){ layoutWorld(); applyMode(); }   // 開発パネルで発掘場所を動かした
-        if(ovSig!==panelsVer) buildOverview();   // 開発パネルで遺跡全体の説明パネルを直した
+        else if(moved || cfgCh || posKey()!==posSig){ layoutWorld(); applyMode(); }   // 開発パネルで発掘場所を動かした
+        if(ovSig!==ovKey()) buildOverview();   // 開発パネルで遺跡全体の説明パネルを直した
         trlOn=true; titleWas=document.title; document.title=ttl;
         document.body.classList.add("trolley","trlPanelOpen");
         $("trlNoArt").style.display=N ? "none" : "";
@@ -14755,7 +14999,7 @@ async function trolleyBuild(){
         document.body.classList.remove("trolley","trlPanelOpen","trlVR","trlSetup"); if(titleWas) document.title=titleWas;
         renderer.setAnimationLoop(gameLoop); requestTitleDraw(1000);
     }
-    return { enter, leave, say:vrSay };
+    return { enter, leave, say:vrSay, dev:openDev };
 }
 </script>
 </body>

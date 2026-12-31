@@ -20,7 +20,8 @@ sitePos,0 -1.07 0,遺構モデルだけのずらし：x y z（m）。y は遺構
 siteScale,1,遺構モデルの倍率（ふつうは1）
 sphereHeight,0.3,球の面：球のまん中の高さ（遺構面から m。ゲームの m で倍率を変えても同じ）。地点ごとの差は dig_spots.csv の y
 modelHeight,0.8,出土品の面：うかんだ出土品の底の高さ（遺構面から m）。地点ごとの差は dig_spots.csv の modelY
-cardPlace,site,掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所・むき）／above＝出土品の真上（いつも自分の方を向く）。名札はどちらも labels の場所。地点ごとに panel を above と書くとその地点だけ真上
+cardPlace,site,掘った後のカードの置き方：site＝遺跡の周り（dig_spots.csv の panel の場所・むき）／above＝出土品の真上（いつも自分の方を向く）。名札はどちらも labels の場所。地点ごとに panel を above と書くとその地点だけ真上。トロッコはいつも遺跡の周り
+cardFace,fixed,遺跡の周りのカードのむき：fixed＝dig_spots.csv の panel のむき／player＝プレイヤーの方へ（y じくのまわりだけ回す）
 cardHeight,0.8,カードの面（遺跡の周りの時）：カードの下のはしの高さ（遺構面から m）。地点ごとの差は panel の y
 panelSize,1.5,カードの高さ（遺跡の周りの時。m。はばは高さの約0.69倍）
 labelSize,0.145,名札の文字の大きさ（m）
@@ -49,11 +50,19 @@ trolleySiteScale,5,トロッコ：遺構の大きさ（倍率。1〜10）
 trolleySiteHeading,0,トロッコ：遺構のむき（度。右回りが＋。-180〜180）
 trolleyCourseWidthPct,70,トロッコ：コースの横はば（遺構の横はばの何%。10〜100）
 trolleyCourseDepthPct,45,トロッコ：コースのおくゆき（遺構のおくゆきの何%。10〜100）
-trolleyRailHeight,1.7,トロッコ：レールの高さ（地面から。遺構モデル上の m。0.3〜4）
-trolleyArtifactHeight,1.5,トロッコ：出土品の高さ（地面から。遺構モデル上の m。0〜4）
+trolleyRailHeight,0.63,トロッコ：レールの高さ（遺構面から。遺構モデル上の m。-2〜5）
+trolleyArtifactHeight,0.43,トロッコ：出土品の高さ（遺構面から。遺構モデル上の m。-2〜5。地点ごとの差は dig_spots.csv の modelY）
+trolleySphereHeight,0.18,トロッコ：球の高さ（遺構面から。遺構モデル上の m。-2〜5。地点ごとの差は dig_spots.csv の y）
+trolleyAreaBottom,-0.4,トロッコ：光る範囲の底（遺構面から。遺構モデル上の m。-5〜5。範囲ごとの差は dig_spots.csv の area の y=）
+trolleyAreaHeight,0.72,トロッコ：光る範囲の壁の高さ（底から。遺構モデル上の m。0〜5）
+trolleyCardHeight,0.8,トロッコ：遺跡の周りのカードの下のはし（遺構面から。遺構モデル上の m。-2〜10。地点ごとの差は dig_spots.csv の panel の y）
+trolleyCardSize,1.5,トロッコ：遺跡の周りのカードの高さ（遺構モデル上の m。0.1〜10。はばはその0.69倍）
+trolleyCardFace,fixed,トロッコ：遺跡の周りのカードのむき（fixed＝dig_spots.csv の panel のむき／player＝のる人の方へ。y じくのまわりだけ回す）
 trolleyArtifactScale,5,トロッコ：出土品の大きさ（倍率。1〜10。遺構の大きさを変えても変わらない）
-trolleyPanelScale,100,トロッコ：説明パネル・球の大きさ（%。50〜200。遺構の大きさを変えても変わらない）
-trolleyCoasterAmp,0.8,トロッコ：COASTER の上下のはば（遺構モデル上の m。レールの高さ−0.3 まで）
+trolleyPanelScale,100,トロッコ：球と真上のカードの大きさ（%。50〜200。遺構の大きさを変えても変わらない）
+trolleyCardGap,1.5,トロッコ：真上のカードの下のはしと出土品の上のはしのすきま（のる人から見た m。0〜10。trolleyPanelScale をかける）
+trolleyCoasterAmp,0.8,トロッコ：COASTER の上下のはば（遺構モデル上の m。0〜5。レールのいちばん低い所が遺構の基準（モデルの y=0）より0.3m上になるまで）
+trolleyEyeHeight,1.2,トロッコ：画面（スマホ・PC）で乗っている時の目の高さ（トロッコの床から。のる人から見た m。0.5〜3。VR は本当の頭の高さ）
 trolleyShapeTrolley,3 2,トロッコ：TROLLEY のかたち（係数2こ。スペースで区切る）
 trolleyShapeCoaster,3 4 1 4 10 17,トロッコ：COASTER のかたち（係数6こ。スペースで区切る）
 trolleySpeedTrolley,0.5,トロッコ：TROLLEY のはじめのスピード（0.1〜2）
